@@ -274,15 +274,35 @@ test("soterai-lite: license scope and all three reference downloads stay explici
   const files = [...source.matchAll(/file: "([^"]+)"/g)].map((match) => match[1]);
   assert.deepEqual(files.sort(), ["LICENSE.md", "PRIVACY.md", "THIRD-PARTY-NOTICES.md"].sort());
   assert.ok(source.includes("href={`/soterai-lite/0.7.0/${document.file}`}"));
+  const archivedDigests: Record<string, string> = {
+    "LICENSE.md": "50850df5d69907a09666f7ce40740b5bb54d1b6bbdd5c39ed9ad7b7e9f86a253",
+    "PRIVACY.md": "ff186d5461d6410f9db57640636ec9b1139e3e96cf65a56fc56a1ee9fb935b11",
+    "THIRD-PARTY-NOTICES.md": "c47fa210f58f8770db058d3c0b0b16f70892191f47900e06fa3e68986ee15c3d",
+  };
   for (const file of files) {
     const published = readFileSync(resolve(root, "public/soterai-lite/0.7.0", file));
+    assert.equal(createHash("sha256").update(published).digest("hex"), archivedDigests[file], `${file}: archived 0.7.0 reference changed`);
     if (file === "THIRD-PARTY-NOTICES.md") {
       // Notices are generated per build, not a package-root source document.
       assert.match(published.toString("utf8"), /^# Third-party notices/);
       assert.match(published.toString("utf8"), /License: MIT/);
-    } else {
-      const packageDocument = readFileSync(resolve(root, "packages/soterai-lite", file));
-      assert.ok(published.equals(packageDocument), `${file}: the versioned website copy diverged from the source document`);
+    }
+  }
+});
+
+test("soterai-lite: current reference downloads match the stable VSIX and current source", () => {
+  const currentRelease = "1.2.0";
+  const releasedDigests = {
+    "LICENSE.md": "50850df5d69907a09666f7ce40740b5bb54d1b6bbdd5c39ed9ad7b7e9f86a253",
+    "PRIVACY.md": "2424288d27565c65193f5626a96f6eecce06f7a0d5355b4260858ab100a521fd",
+    "THIRD-PARTY-NOTICES.md": "b90f9ce6db93ced5ffaf6416cbc9e1eca726702626ef0ee002a0c0ac3419317a",
+  };
+  for (const [file, digest] of Object.entries(releasedDigests)) {
+    const published = readFileSync(resolve(root, "public/soterai-lite", currentRelease, file));
+    assert.equal(createHash("sha256").update(published).digest("hex"), digest, `${file}: download diverged from the released VSIX`);
+    if (file !== "THIRD-PARTY-NOTICES.md") {
+      const sourceDocument = readFileSync(resolve(root, "packages/soterai-lite", file));
+      assert.ok(published.equals(sourceDocument), `${file}: the current website copy diverged from the source document`);
     }
   }
 });

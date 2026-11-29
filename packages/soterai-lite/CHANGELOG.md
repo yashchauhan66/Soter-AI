@@ -1,6 +1,125 @@
 # Changelog
 
+## 1.2.0 — Windows x64 release
+
+- Promote the Windows package to the regular release channel. The extension identity, settings and vault storage keys are unchanged.
+
+## 1.1.1 — Windows x64 pre-release
+
+- Vault migration reports the file it masked; generating a blank `.env.example` is a separate owner action.
+- Workspace review, the per-file confirmation and the walkthrough agree on file-level approval.
+- Correct the documented machine-scoped settings count and check it against the packaged manifest.
+- Completed vault tasks identify the owned process next to released output. Reviewed apps do not need permission to inspect process IDs.
+
+## 1.1.0 — Windows x64 pre-release
+
+- Preserve recognized public API base origins without exempting credential-bearing URLs or frontend-prefixed secret keys.
+- Verify masked disk, real Node hydration and exact owner recovery in the isolated first-run demo; surface the reviewed restore workflow.
+- Offer an opt-in, revocable ten-minute GitHub deployment-status MCP grant with state-only output and optional host-only private credentials.
+- Verify hydrated panel state rather than the loading shell.
+
+## 1.0.0 — 24 November 2026
+
+- Clipboard and copied-log redaction with fresh vault authorization and bounded deduplication.
+- Read-only staged Git diagnostics and explicit pinned pre-commit installation preserving custom hooks.
+- Isolated Test My Shield with encrypted masking, real Node digest and verified cleanup.
+- Stable APIs only; existing Smooth/Cooperative Node IPC, masked-parser, MCP and paste boundaries retained.
+- Focused Command Palette with 11 visible workflows and six Quick Setup settings; all 96 machine-scoped settings and existing command registrations preserved.
+- Refreshed Marketplace README and versioned User Guide, with the uploaded high-resolution logo, transparent listing icon and matching themeable sidebar glyph.
+
+## 0.8.3 - 2026-11-22
+
+- Support dotenv colon assignments and withhold malformed higher overrides with visible diagnostics.
+- Apply Windows case-equivalent env shadowing and remove obsolete collection casing.
+- Vault detected comment credentials as noninjectable records during migration and secure saves.
+- Preserve masked parser results and promote four installed probes into the native release gate.
+
+## 0.8.2 - 2026-11-21
+
+- Shared nonpersistent runtime ownership and revoked asynchronous leases.
+- Root development env selection, whole-environment dirty deferral and fresh F5 authorization.
+- Vault-backed secure editing, explicit template generation and honest Cooperative Node IPC boundaries.
+- Runtime panel, compatible checked executable discovery, coalesced status requests and corrected release verification.
+
+# Changelog
+
+## 0.8.1 - service report redaction
+
+- Redact secret-bearing memory excerpts before truncating or displaying them.
+- Keep credential-bearing dependency commands and package URLs out of advisory UI while preserving risk analysis.
+
+## Unreleased: automatic Node npm environment loading
+
+- Detect supported trusted Node packages and register existing npm workflows automatically, without editing package scripts or adding app dependencies.
+- Resolve saved protected ENV values locally for supported dotenv and native Node loads. Keep saved files and parse results masked while the application environment receives originals.
+- Keep application source edits and supported watcher restarts independent of the reviewed launcher lifecycle; display cooperative development logs with bounded masking of registered representations.
+- Preserve existing `.npmrc` content and literal Node options in an owned block containing only a public extension preload path. Refuse ambiguous configuration and unsafe paths; remove only unchanged owned entries on explicit disable.
+- Retain runtime sources and project registration across extension-host reloads. Document active-workspace/vault requirements, machine-specific configuration, uninstall cleanup and unsupported custom loaders or command overrides.
+- Preserve the distinction between masked file reads and app/process access: AI-controlled application code can inspect originals supplied to that app; automatic npm integration is not an OS sandbox.
+
+## 0.7.8 - local automatic masking candidate
+
+- Preserve ENV templates with example, sample or template markers in any suffix position, including `.env.production.example`; continue automatically masking saved runtime ENV files.
+- Keep unsupported MCP syntax in the partial discovery summary. Silent discovery respects notification settings and avoids per-file recovery errors.
+- Show syntax review counts and Review files in the control panel; reserve its recovery action for a pending migration.
+- Offer Open file for syntax or ordinary file blockers; keep Recover vault for interrupted migrations and custody failures.
+
+## 0.7.7 — local MCP recovery candidate
+
+- Use MCP JSON/TOML parsers for manual vault migration and workspace-secret review, preserving configuration syntax and owner confirmation.
+- Withhold malformed legacy MCP recovery outcomes instead of completing a broken saved configuration. Preserve encrypted originals and source edits.
+- Offer original recovery with separate disclosure approval, then a separately confirmed migration. Report restored but unmasked state if masking is cancelled or fails.
+
+## 0.7.6 — local recovery candidate
+
+- Route recovery to the authenticated pending source instead of the later blocked file. Open the recorded workspace in a separate window when necessary.
+- Add owner-approved missing-file recovery archiving. Retain encrypted originals and generations without recreating deleted sources.
+- Show a persistent recovery blocker in the control panel and distinguish blocked Unmask all from user cancellation.
+- Retry automatic masking after the profile's pending recovery journal is cleared.
+- Keep static setup-stage diagnostics without displaying private exception details.
+
 [Overview](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/README.md) · [User guide](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/USER-GUIDE.md) · [Privacy](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/PRIVACY.md)
+
+## 0.7.5 — Windows preview candidate
+
+- Repair automatic saved `.env` masking with encrypted recovery, template preservation and dirty-file deferral. Expose safe actionable migration failure reasons.
+- Add Unmask all with a persistent workspace pause so restored values are not immediately masked again.
+- Put secret controls first in a compact theme-aware panel; collapse detailed AI setup and remove the duplicate Cancel button from setup review.
+- Add a reviewed Node development app launcher with vault environment injection, ordinary HTTP/dependency support, Stop app and completed-output redaction.
+- Advance the extension package to version 0.7.5 for a new Marketplace upload after version 0.7.1 was deleted.
+- Update the packaged README, user guide and release identity to the new version.
+
+## 0.7.1 — Windows preview candidate
+
+- Preserve the current Cline session across checked atomic state-file replacement races by retrying a bounded fresh read. Unsafe aliases, malformed state, actual selector/configuration changes and exhausted reads remain withheld.
+- Compare Cline file identifiers and timestamps at full precision, and close the owned broker's remaining client connections during shutdown so an incomplete request cannot delay generation revocation.
+- Use the approved pink/purple faceted logo in the extension listing, README and Control Panel, with a theme-aware outline in the activity bar.
+- Make the Control Panel the primary workspace dashboard, with native theme colors, clear section navigation, compact setup disclosure and accessible status icons. Keep native Protection Center companion views available.
+- Rewrite the packaged README around installation, reviewed context and reversible vault workflows, with a portable text opening and explicit preview/integration boundaries. Include prepared artwork separately for later publication.
+- Fix vault key generation and AES-GCM operations on VS Code 1.85's Node 18 runtime when global WebCrypto is absent. Use Node's secure crypto primitives without changing ciphertext format or browser behavior.
+- Generate valid SHA-256 vault metadata on Node 18 while preserving the existing normalization and modern fingerprints. Incomplete or malformed historical records remain refused.
+- Keep Settings and Coverage usable while a reviewed action is pending, preserving the active operation and its result message.
+- Make Sentinel and Protected Workspace follow effective VS Code settings, including administrator policy. Direct actions verify the effective result; legacy preferences migrate without replacing explicit choices.
+- Keep live scans from mutating shared cached results. Preserve detected findings when normalization is incomplete, locate decoded findings on their original source lines, and withhold in-place edits when the source range is approximate.
+- Stop discovery reads after cancellation and invalidate discovered counts and reviews when the workspace folders change.
+- Add isolated runtime rebuild verification and release-workflow checks that compare all four runtime bytes and their input inventories.
+- Keep the reviewed Codex IDE build available after a reinstall changes only VS Code's installation timestamp. All other manifest bytes and the JavaScript/native runtime hashes still require the reviewed pins.
+- Group saved restrictions and coverage details into collapsible native sections with stable expansion state; discard stale items after refresh or opt-out.
+- Preserve the quiet startup and migration repairs below, with categorized native settings and duplicate-action handling.
+- Keep installation instructions inside the packaged README and guide so the unpublished website install route is not required.
+- Add exact-candidate release validation, preserved public-link/advisory checks, and native upgrade/restart/recovery acceptance tooling. Tooling alone does not establish acceptance or publish a release.
+
+### Quiet startup and settings
+
+- Fix workspace migration stopping on a pre-existing `.env.example` or a second environment file with different names. Existing examples are retained unchanged.
+- Remove duplicate outer migration confirmations, coalesce repeated requests, and stop the batch when owner consent is cancelled or a file fails.
+- Show file-specific confirmation and accurate completed/failed batch results while retaining independent admission checks for guarded callers.
+
+- Keep first install and workspace reloads in the editor without automatically opening a walkthrough or migration dialog.
+- Replace per-file migration popups with sidebar discovery counts and optional, compact notifications, off by default.
+- Review workspace secrets in a searchable file selector, then confirm only the selected files. Cancellation never starts migration.
+- Add categorized settings shortcuts, order everyday preferences before advanced flags, and clarify background discovery behavior.
+- Bound background discovery by file count and size, coalesce file events, and apply the discovery setting without a reload.
 
 ## Unreleased: installation and documentation
 
