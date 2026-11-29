@@ -1,115 +1,130 @@
 # SoterAI Secret Guard
 
-## [Install in VS Code →](https://marketplace.visualstudio.com/items?itemName=soterai.soterai-ide-guard)
+**Keep recognized `.env` and MCP JSON secrets off AI-readable disk — while supported local apps keep working.**
 
-## [Download from Open VSX →](https://open-vsx.org/extension/soterai/soterai-ide-guard)
+**1.2.0 · Windows x64 · Minimum VS Code 1.148.0**
 
-**Open VSX IDEs: [Antigravity](https://soterai.in/extensions/ide?editor=antigravity#editors) · [Kiro](https://soterai.in/extensions/ide?editor=kiro#editors) · [Windsurf](https://soterai.in/extensions/ide?editor=windsurf#editors) · [VSCodium](https://soterai.in/extensions/ide?editor=vscodium#editors)**
+[Install in VS Code](https://marketplace.visualstudio.com/items?itemName=soterai.soterai-ide-guard) | [Download from Open VSX](https://open-vsx.org/extension/soterai/soterai-ide-guard) | [User Guide](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/USER-GUIDE.md) | [Changelog](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/CHANGELOG.md)
 
-For manual VSIX installation: **[Cursor](https://soterai.in/extensions/ide?editor=cursor#editors)** and **[other compatible desktop editors](https://soterai.in/extensions/ide?editor=other#editors)**, where supported.
+Registry links may serve an older version. This package targets Windows x64. Other editors, providers and operating systems are not independently certified.
 
-**[Choose your IDE on SoterAI →](https://soterai.in/extensions/ide)**
+## Why SoterAI for AI-Assisted Coding?
 
----
+Protect recognized secrets in env files, MCP configs, copied logs and staged changes locally. No SoterAI account, cloud sync or provider key required.
 
-![SoterAI Secret Guard — check secrets before your next AI prompt.](https://raw.githubusercontent.com/yashchauhan66/Soter-AI/main/packages/soterai-lite/media/readme-hero.png)
+| What you do | What stays on disk or gets checked | What your app gets |
+| --- | --- | --- |
+| Save `.env` or paste a recognized secret | Saved placeholders; originals in encrypted custody | Hydrated `process.env` / `os.environ` in supported Smooth launches |
+| Configure MCP JSON | Supported env credentials masked; unrelated JSON intact | Owned VS Code stdio definitions hydrate; direct launchers read placeholders |
+| Copy a terminal error log | Focused-window clipboard checks offer redaction of recognized secrets | A redacted copy you can review before pasting |
+| Stage with `git add` | In-memory additions scan, diagnostics and opt-in guard | Hooks only with explicit consent |
 
-**Review your code before it becomes an AI prompt.**
+## 60-Second Quick Start
 
-SoterAI checks code and logs locally for recognized secrets, then helps you review redacted text before pasting it into an AI assistant. Optional vault workflows replace approved values in saved files with placeholders and retain encrypted recovery.
+1. **Install the release version**, check its version and open a trusted local Windows project:
+   ```sh
+   code --install-extension soterai.soterai-ide-guard
+   ```
+2. **Run `SoterAI: Open Control Panel`.** Root development env files are discovered automatically. Wait for masking and review mode and resolved files.
+3. **Click Test My Shield (2s)** or run `SoterAI: Test My Shield (2s)` in Smooth mode. An isolated synthetic file shows what a file reader sees, what a real Node app receives, and whether the original can be restored from encrypted custody before cleanup. It never unmasks your workspace.
+4. **Code normally.** Open a new terminal or supported F5 debugger after shielding. Use `SoterAI: Open Masked .env Editor` for private edits.
 
-[Quick start](#quick-start) · [User guide](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/USER-GUIDE.md)
+Trust a workspace only if you trust its contents.
 
-**Windows x64 · VS Code 1.85 or later · 0.7.0 preview**
+## Core Protection Pillars
 
-Local scanning needs no SoterAI account. This preview is still undergoing release verification; installation does not automatically protect other AI tools.
+- **Deployment status:** In Tools, grant or revoke ten-minute MCP access to one GitHub deployment's latest state. The client gets no GitHub token.
+- **Public configuration:** A plain `VITE_API_BASE_URL` stays unmasked; credential-bearing URLs and frontend API keys do not.
 
-## Install
+- **Auto-Shield & Paste-to-Vault:** Mask recognized `KEY=value`, `KEY: value` and comments. Env pastes stay dirty until saved; JS/TS/Python get diagnostics and guarded env bindings.
+- **MCP JSON Shield:** Protect `mcpServers.*.env` / `servers.*.env` in `mcp.json`, `.cursor/mcp.json`, `.vscode/mcp.json` and opt-in `claude_desktop_config.json`. Preserve other fields/references.
+- **Clipboard & Terminal Guard:** Redact copied vault/provider tokens. Raw-secret-free alerts; polling every 2.5 seconds while focused, capped at 512 KiB.
+- **Staged Git Safety Net:** Get staged file/line findings. The opt-in hook checks provider/assignment patterns; live scans also match vault values.
+- **No unsolicited files:** Smooth creates no `.npmrc`, `.env.example`, `.git/hooks` or `.vscode/settings.json`. Owned files require opt-in.
 
-### VS Code
+## Honest Security Boundaries
 
-Open the [Marketplace listing](https://marketplace.visualstudio.com/items?itemName=soterai.soterai-ide-guard) and choose **Install Pre-Release** when available. Or run:
+| Area | Supported behavior | Boundary |
+| --- | --- | --- |
+| Saved env & MCP JSON | Recognized assignments/comments become placeholders; originals have authenticated encrypted custody | Unknown secrets, other file text, templates, Git history and copies can remain exposed. Editor startup scheduling can leave plaintext visible before masking |
+| Smooth runtime | New integrated terminals and supported F5 launches receive authorized values; dirty candidates defer resolution and malformed shadows withhold lower secrets | App code and same-user agents can inspect runtime values. Existing processes retain them; ordinary terminal/debug output is outside universal redaction |
+| Loader parser maps | Default `dotenv.config()` / `load_dotenv()` preserve injected values | `dotenv.config().parsed`, `dotenv.parse()` and Python `dotenv_values()` intentionally return masked saved-file placeholders; use `process.env` / `os.environ` |
+| MCP launch hydration | Owned VS Code stdio definitions hydrate exact bindings through the editor MCP provider API | Direct Cursor/Claude launchers read placeholders; HTTP/SSE is outside this bridge. Dirty files, pending recovery, Off or changed bindings withhold hydration |
+| AI traffic & sharing | Local masking, redaction and staged scans need no provider key | Coverage currently marks live AI-tool routes as Uncovered. Broker/adapters check only routed traffic. Configured provider requests reach providers; independent uploads remain outside |
+| OS & durability | Windows x64 acceptance; encrypted checkpoints and generations | macOS, Linux, remote and virtual hosts are outside release scope. File sync does not certify OS power-loss durability |
 
-```sh
-code --install-extension soterai.soterai-ide-guard --pre-release
+[Durability Scope](https://github.com/yashchauhan66/Soter-AI/blob/main/docs/soterai-lite/DURABILITY-SCOPE.md). Redaction cannot recall earlier copies or intercept every paste. Ordinary paste is visible to extensions, undo and possible autosave; the private masked editor offers stronger boundaries.
+
+## Clean Command Palette & Quick Setup
+
+**11 visible commands**, **6 Quick Setup settings**, 98 Advanced settings; all 99 machine scopes preserved. Hidden commands stay callable and listed in Marketplace Feature Contributions.
+
+### Visible Commands (`Ctrl+Shift+P`)
+
+| Command | What it does |
+| --- | --- |
+| `SoterAI: Open Control Panel` | Review mode, shielded files, diagnostics and self-test |
+| `SoterAI: Test My Shield (2s)` | Check isolated masking, Node hydration and cleanup |
+| `SoterAI: Switch Runtime Secret Mode` | Choose Smooth, Cooperative Node IPC or Off |
+| `SoterAI: Open Masked .env Editor` | Add, edit, rotate or delete vaulted fields |
+| `SoterAI: Mask Environment Secrets Now` | Trigger recognized env masking |
+| `SoterAI: Shield MCP JSON Config` | Shield supported MCP server env credentials |
+| `SoterAI: Copy Selection (Secrets Redacted)` | Copy recognized secrets as redaction tags |
+| `SoterAI: Redact Secrets in Clipboard Now` | Check and redact current clipboard content |
+| `SoterAI: Scan Clipboard for Leaked Secrets` | Manually scan supported clipboard text |
+| `SoterAI: Scan Staged Git Changes for Secrets` | Inspect staged textual additions |
+| `SoterAI: Install Opt-In Git Pre-Commit Guard` | Opt in to a hook that preserves custom hooks |
+
+### Quick Setup Settings
+
+| Setting | Default | Purpose |
+| --- | --- | --- |
+| `soterai.runtime.mode` | `smooth` | Runtime delivery: smooth, strict or off |
+| `soterai.autoVaultMigration.masking` | `true` | Mask recognized saved env values |
+| `soterai.pasteToVault.autoMaskEnv` | `true` | Guard recognized env pastes |
+| `soterai.mcpJsonShield.enabled` | `true` | Shield supported MCP env strings |
+| `soterai.clipboardGuard.enabled` | `true` | Inspect copied secrets locally |
+| `soterai.gitSafetyNet.enabled` | `true` | Scan supported staged Git additions |
+
+## Runtime Modes & Precedence
+
+### Smooth (default)
+
+Only workspace-root development files are selected automatically:
+
+```text
+.env -> .env.development -> .env.local -> .env.development.local
 ```
 
-### Open VSX or a preview VSIX
+Later files override earlier ones (case-insensitively on Windows). Select production, staging, test or nested files explicitly.
 
-[Choose your IDE on SoterAI](https://soterai.in/extensions/ide#editors) for Antigravity, Kiro, Windsurf, VSCodium, Cursor or another compatible desktop editor. Install separately in each IDE.
+Dirty candidates defer resolution; malformed or unterminated higher overrides withhold affected lower values. Review warnings and restart terminals/apps after changes.
 
-Use the [Open VSX listing](https://open-vsx.org/extension/soterai/soterai-ide-guard) in an editor that supports that registry. A compatible registry does not establish that the editor itself is supported.
+### Cooperative Node IPC (`strict` config value)
 
-If you received the preview package directly from the maintainer, open the Command Palette and choose **Extensions: Install from VSIX...**, then select that `.vsix` file. Only install a package from a source you trust.
+Compatible npm-started Node apps hydrate over IPC. Terminal shells stay secret-free, but app code and same-user agents are not isolated.
 
-> **Check the version after installing.** This page describes the 0.7.0 preview. Registry links may serve an older version until the maintainer publishes this candidate. If the preview is unavailable, use a maintainer-provided VSIX rather than assuming the registry version has these features.
+Remove the opt-in `.npmrc` preload registration before sharing or uninstalling.
 
-[Installation details and updates →](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/USER-GUIDE.md#installation-and-updates)
+### Off
 
-## Quick start
+Stops new runtime injection while saved files stay masked. Existing processes retain their environment.
 
-1. **Open a local Windows project.** Start with a test folder and synthetic credentials. Trust a workspace only if you trust its contents.
-2. **Open the guided setup.** Press `Ctrl+Shift+P` and run `SoterAI: Protect This Project Step by Step`. It offers the next action for your project; opening it does not approve changes.
-3. **Try a local check.** Run `SoterAI: Run Safe Demo Scan` for the built-in sample, or `SoterAI: Scan Current File` for the file you have open.
-4. **Review before sharing.** On a current live finding, open the lightbulb and choose **Preview sanitized lines before copying**. Inspect the preview, then choose **Copy reviewed text** only if it is suitable to share.
+## Loader Compatibility
 
-The reviewed-copy action filters recognized secrets in the affected lines. Check the remaining names, paths and private business information yourself. Editing the source or preview requires a new review.
+Read `process.env` / `os.environ`; parser maps stay masked. Loader overrides can replace injected values. Verify custom loaders, framework precedence and debug adapters.
 
-## Choose the workflow you need
+## Editing, Recovery & Safe Uninstall
 
-| I want to… | Start here |
-| --- | --- |
-| Ask an AI assistant about selected code | `SoterAI: Prepare Reviewed AI Context` |
-| Share a log or stack trace for debugging | `SoterAI: Preview Debug Context from Selection` |
-| Describe an environment without its real values | Choose the environment-contract option in **Prepare Reviewed AI Context** |
-| Review secrets stored in project files | `SoterAI: Protect Workspace Secrets` |
-| Inspect protected items and local check results | `SoterAI: Open Control Panel`, then **Coverage → Verify my setup** |
-| Undo owned configuration before uninstalling | `SoterAI: Restore changes before removal` |
+Encrypted generations retain private drafts and rotated/deleted originals. Comment records never inject into runtime.
 
-You can scan and prepare context without configuring an AI provider. The preview actions above do not send it to an AI service; you choose whether and where to paste it.
+Masking preserves `.env.example` and dirty buffers. Keep secret env files in `.gitignore`.
 
-[Step-by-step workflows →](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/USER-GUIDE.md#everyday-workflows)
+Uninstalling does not restore plaintext. Use panel cleanup/restore first; retain encrypted records and the same editor profile's SecretStorage key until recovery is verified. Portable recovery needs its password and an absent or empty destination; never merge snapshots.
 
-## Local by default, integrations by choice
+## Install, License & Support
 
-Live scanning is enabled by default. Local checks can inspect supported documents and sensitive files without asking before every scan. Vault migration and configuration changes require their own review.
-
-For supported AI tools, optional reviewed adapters and a local gateway can inspect supported traffic routed through SoterAI. Setup depends on the exact supported tool version and configuration.
-
-**The current Coverage view marks live AI-tool routes as Uncovered.** Local checks and a healthy broker do not verify Cline, Claude Code, Codex or Gemini traffic. Verify the actual configured route separately before relying on it.
-
-The documentation distinguishes these route types; they are not automatic passing states in Coverage:
-
-| Route type | What it means |
-| --- | --- |
-| **Gateway-routed** | Supported requests use the configured managed gateway; actual routing still needs verification. |
-| **Vendor-controls-only** | Controls rely on reviewed vendor configuration, not gateway inspection of every request. |
-| **Uncovered / NOT_TESTED** | The stated protection has not been established. |
-
-Cline, Claude Code, Codex and Gemini integrations have version-specific requirements. Checked Windows shells, Git/history reviews, isolated Docker tasks and portable vault recovery are optional advanced workflows, not prerequisites for a first scan.
-
-[Integrations, requirements and limits →](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/USER-GUIDE.md#supported-integrations)
-
-## Know the boundary
-
-- Detection is heuristic. Unknown secrets, unsupported formats and private prose can remain. Always review output before sharing.
-- Diagnostics are not interception. Other extensions, direct file reads, unmanaged terminals and independent uploads can bypass the managed routes.
-- Configured provider requests go to the provider you select. Dependency-advisory lookups have separate consent. Cloud and telemetry settings do not disable an independently configured provider route.
-- Keep recovery records and keys. An application given a secret can still disclose it; redaction cannot undo an earlier upload.
-- Linux, macOS, remote and virtual workspaces are not supported by this Windows x64 release. It is not an OS security boundary against other processes running as you.
-
-[Privacy and data handling](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/PRIVACY.md) · [Recovery and removal](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/USER-GUIDE.md#recovery-and-removal)
-
-## Documentation and help
-
-| Resource | What you will find |
-| --- | --- |
-| [User guide](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/USER-GUIDE.md) | Installation, everyday tasks, settings, integrations and troubleshooting |
-| [Privacy](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/PRIVACY.md) | Local processing, network routes, storage and retention |
-| [Changelog](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/CHANGELOG.md) | What changed in the preview |
-| [Report an issue](https://github.com/yashchauhan66/Soter-AI/issues) | Bugs and reproducible problems; include sanitized details only |
-| [Product information](https://soterai.in/vscode-ai-security) | SoterAI Secret Guard overview |
-
-**Release status:** this candidate is not release-ready or independently reviewed. Exact-package installed lifecycle checks, real-tool/provider checks and required human evidence remain publication requirements. A passing local self-check is not a coverage score or a universal protection guarantee.
-
-Free local use is subject to the [Business Source License 1.1](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/LICENSE.md); this is not an OSI-approved open-source license. The package includes third-party notices (`THIRD-PARTY-NOTICES.md`) and an offline software inventory (`SBOM.cdx.json`).
+- **Editors:** [Choose your editor](https://soterai.in/extensions/ide). Eligibility does not certify every fork/version.
+- [Privacy](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/PRIVACY.md)
+- **License:** Free local use is subject to [Business Source License 1.1](https://github.com/yashchauhan66/Soter-AI/blob/main/packages/soterai-lite/LICENSE.md), not an OSI-approved open-source license. Shipped notices and SBOM list bundled components.
+- **Support:** [GitHub Issues](https://github.com/yashchauhan66/Soter-AI/issues): include editor/version and a synthetic reproduction. Never attach secrets, vaults, recovery passwords or unsanitized logs.
