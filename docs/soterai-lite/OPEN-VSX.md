@@ -6,17 +6,17 @@
 
 The source is `output/soterai-1.2.0-stable/soterai-ide-guard-1.2.0-win32-x64.vsix` in the reviewed workflow commit. Its SHA-256 is `459ec042560b48eb5998a2e1c15c98e8aaeda5571b4218217162430936e1e259`. There is no source run ID, release tag, remote download URL or build of the older Lite package involved.
 
-1. Bring **only** these release files through a reviewed PR against `main`: the exact VSIX above, `.github/workflows/publish-openvsx.yml`, `scripts/openvsx_release.py`, `scripts/test_openvsx_release.py`, and this guide. Include the binary as-is; do not add the entire `output` directory, tokens, or private acceptance receipts. The real-package regression test fails if the file is missing or re-packed.
+1. Use the reviewed workflow, verifier, owner gate, their tests and exact VSIX on `main`. Do not add the entire `output` directory, tokens, or private acceptance receipts. The real-package regression test fails if the file is missing or re-packed.
 2. After merge, open **Actions > Publish to Open VSX > Run workflow**, select `main` and `stable`, leave the run ID and digest blank, and **leave Publish unchecked**. The equivalent CLI command is `gh workflow run publish-openvsx.yml --ref main -f channel=stable -f publish=false`. No publisher credential is used. Check `1.2.0`, `win32-x64`, `stable`, the reviewed commit, and the full VSIX SHA-256 in the summary. `absent` means the registry returned 404 for that version/target; it is not release authorization. `published` means the expected stable bytes are already served; stop there.
 3. Complete the owner setup below. Review the local `output/soterai-1.2.0-stable/RELEASE-QA.md` and the outstanding decisions in `PUBLISH-STATUS.json`. Record your actual acceptance of the minimum host, native workflows, populated vault upgrade, interrupted restart, identity and release evidence. Marketplace sign-off is not proof of **Open VSX** namespace access. A technical pass or a pending template is not human sign-off.
-4. Only after sign-off, start a new run on the same reviewed revision with `stable` and **Publish checked**. Have a required reviewer verify the summary and approve the `openvsx` deployment. The job rechecks the same run's VSIX, requires the registry version to be absent, uploads without a pre-release flag, then downloads and hashes the public `win32-x64` package and requires `preRelease: false`. Retain the successful run as evidence. Do not call a release live merely because upload was attempted.
+4. Under the independent-review policy, only after sign-off start a new run on the same reviewed revision with `stable` and **Publish checked**. Have a required reviewer verify the summary and approve the `openvsx` deployment. For a one-person release, use the explicit single-owner policy below instead: dispatch requests review; only the owner's personal deployment review records acceptance. Both paths recheck the same VSIX, require the registry version to be absent, upload without a pre-release flag, then verify the publicly served `win32-x64` bytes and `preRelease: false`. An attempted upload is not proof of publication.
 
 From the repository root, the following checks run locally without publishing:
 
 ```powershell
 $vsix = 'output/soterai-1.2.0-stable/soterai-ide-guard-1.2.0-win32-x64.vsix'
 $sha = '459ec042560b48eb5998a2e1c15c98e8aaeda5571b4218217162430936e1e259'
-python -B -m unittest discover -s scripts -p test_openvsx_release.py
+python -B -m unittest discover -s scripts -p 'test_openvsx_*.py'
 python -B scripts/openvsx_release.py inspect $vsix $sha --channel stable
 python -B scripts/openvsx_release.py check 1.2.0 $sha --channel stable
 ```
@@ -24,8 +24,17 @@ python -B scripts/openvsx_release.py check 1.2.0 $sha --channel stable
 ## One-time owner setup
 
 1. Follow the [Open VSX publishing guide](https://github.com/eclipse-openvsx/openvsx/wiki/Publishing-Extensions) to sign the publisher agreement and create an Open VSX personal access token. Confirm your account can publish to `soterai`: if the namespace exists, ask its owner for access; if unclaimed, the responsible owner creates it once. A matching manifest `publisher` is not authorization. Do not use a GitHub or Microsoft token.
-2. In GitHub **Settings > Environments**, create `openvsx`. Restrict deployment branches to the protected default branch, add a required release reviewer and prevent self-review. Store the token as the **environment secret** `OVSX_PAT`, not a repository secret, workflow input or committed file. Do not enable real publishing until these protections are in place.
-3. The protected `openvsx` environment must already exist: the publish path checks for required reviewers and prevention of self-review before requesting deployment. If you are the only maintainer, arrange for a trusted collaborator with repository access to review the deployment; they do not need the publishing token. Do not bypass the review or paste the token into chat.
+2. In **Settings > Environments**, restrict `openvsx` to deployments from `main` and retain a required release reviewer. Store `OVSX_PAT` as an environment secret; never pass it as input, put it in a file or paste it into chat. Check which workflows use any repository-level copy before changing that copy.
+3. Independent review is the default: enable **Prevent self-review**. Pre-releases always require the independent policy and cannot be published under the solo environment configuration. No mode allows unattended publication without a required reviewer.
+
+## Single-owner stable release
+
+This opt-in policy is limited to `yashchauhan66/Soter-AI`, its pinned individual owner, and the exact stable `1.2.0` above. It is a personal sign-off, not independent QA or Microsoft Marketplace authorization.
+
+1. Keep `openvsx` and its existing secret. Configure **only the repository owner** as required reviewer, allow that reviewer to approve their own deployment (uncheck **Prevent self-review**), and keep exactly one deployment rule: **branch `main`**, no tags. Do not remove the reviewer or use an admin bypass. Restore **Prevent self-review** before using the independent or pre-release publish path.
+2. As the owner, dispatch **Publish to Open VSX** on `main` with `channel=stable`, **Solo owner checked** and **Publish unchecked**. Check the run summary for the exact archive hash, `1.2.0`, `win32-x64`, `stable`, and registry state `absent`. This checks the live owner/environment configuration without uploading.
+3. On the same reviewed revision, dispatch a **fresh** run with **Solo owner** and **Publish** both checked. The publish job waits. Read its verification summary and the local `output/soterai-1.2.0-stable/RELEASE-QA.md` and `audit/technical/` evidence (including scope limits). Personally confirm the minimum host, native workflows, populated upgrade, interrupted restart, your `soterai` Open VSX publishing authority and your release acceptance. Do not approve anything you have not verified.
+4. If you accept, in that run choose **Review deployments**, check **openvsx**, paste the exact QA approval comment from **this run's summary**, and click **Approve and deploy**. No other GitHub account is needed. The job reads GitHub's review history and requires your numeric user ID, the same environment, an approved decision, and the comment bound to the run and VSIX digest before the publisher can access its token. The GitHub review is the Open VSX acceptance record; local historical Marketplace receipts are not changed. A generic approval, missing comment, admin bypass, stale approval or re-run does not authorize an upload. For a mistake start a fresh dispatch, not **Re-run jobs**. Check final public verification before calling the release live.
 
 ## Pre-release only
 

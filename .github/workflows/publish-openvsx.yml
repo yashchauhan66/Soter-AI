@@ -23,6 +23,10 @@ on:
         description: Publish the verified Windows x64 VSIX to Open VSX after owner approval
         type: boolean
         default: false
+      solo_owner:
+        description: Stable 1.2.0 only - require the repository owner's personal approval and QA comment
+        type: boolean
+        default: false
 
 permissions:
   actions: read
@@ -54,10 +58,12 @@ jobs:
           sparse-checkout: |
             /scripts/openvsx_release.py
             /scripts/test_openvsx_release.py
+            /scripts/openvsx_owner_gate.py
+            /scripts/test_openvsx_owner_gate.py
             /${{ env.STABLE_VSIX }}
           sparse-checkout-cone-mode: false
       - name: Test the verifier offline
-        run: python3 -B -m unittest discover -s scripts -p test_openvsx_release.py
+        run: python3 -B -m unittest discover -s scripts -p 'test_openvsx_*.py'
       - name: Select the reviewed source on the default branch
         id: source
         env:
@@ -113,8 +119,14 @@ jobs:
           if-no-files-found: error
           retention-days: 7
           compression-level: 0
-      - name: Require an existing protected publishing environment
-        if: ${{ inputs.publish }}
+      - name: Check single-owner policy and show the exact review comment
+        if: ${{ inputs.solo_owner }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOLO_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: python3 -B scripts/openvsx_owner_gate.py policy >> "$GITHUB_STEP_SUMMARY"
+      - name: Require independent approval outside single-owner mode
+        if: ${{ inputs.publish && !inputs.solo_owner }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -141,11 +153,18 @@ jobs:
           persist-credentials: false
           sparse-checkout: |
             /scripts/openvsx_release.py
+            /scripts/openvsx_owner_gate.py
             /package.json
             /package-lock.json
             /apps/*/package.json
             /packages/*/package.json
           sparse-checkout-cone-mode: false
+      - name: Verify the owner's personal QA and release approval
+        if: ${{ inputs.solo_owner }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          SOLO_TRIGGERING_ACTOR: ${{ github.triggering_actor }}
+        run: python3 -B scripts/openvsx_owner_gate.py approved
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
