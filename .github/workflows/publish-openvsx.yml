@@ -1,0 +1,175 @@
+name: Publish to Open VSX
+
+on:
+  workflow_dispatch:
+    inputs:
+      channel:
+        description: Stable 1.2.0 uses the pinned VSIX; pre-release uses a Cross-IDE Release run
+        type: choice
+        options:
+          - stable
+          - pre-release
+        default: stable
+        required: true
+      source_run_id:
+        description: Pre-release only - successful Cross-IDE Release run ID on the default branch
+        type: string
+        required: false
+      expected_sha256:
+        description: Required for pre-release only - reviewed VSIX SHA-256, not the artifact ZIP digest
+        type: string
+        required: false
+      publish:
+        description: Publish the verified Windows x64 VSIX to Open VSX after owner approval
+        type: boolean
+        default: false
+
+permissions:
+  actions: read
+  contents: read
+
+defaults:
+  run:
+    shell: bash
+
+env:
+  CHANNEL: ${{ inputs.channel }}
+  STABLE_VERSION: '1.2.0'
+  STABLE_VSIX: output/soterai-1.2.0-stable/soterai-ide-guard-1.2.0-win32-x64.vsix
+  STABLE_SHA256: 459ec042560b48eb5998a2e1c15c98e8aaeda5571b4218217162430936e1e259
+
+jobs:
+  verify:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    outputs:
+      version: ${{ steps.inspect.outputs.version }}
+      sha256: ${{ steps.source.outputs.sha256 }}
+      artifact_name: openvsx-verified-${{ github.run_attempt }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/openvsx_release.py
+            /scripts/test_openvsx_release.py
+            /${{ env.STABLE_VSIX }}
+          sparse-checkout-cone-mode: false
+      - name: Test the verifier offline
+        run: python3 -B -m unittest discover -s scripts -p test_openvsx_release.py
+      - name: Select the reviewed source on the default branch
+        id: source
+        env:
+          GH_TOKEN: ${{ github.token }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          SOURCE_RUN_ID: ${{ inputs.source_run_id }}
+          REVIEWED_SHA256: ${{ inputs.expected_sha256 }}
+        run: |
+          [[ "$GITHUB_REF" == "refs/heads/$DEFAULT_BRANCH" ]] || { echo 'Select the default branch for this workflow.' >&2; exit 1; }
+          mkdir -p "$RUNNER_TEMP/openvsx"
+          if [[ "$CHANNEL" == stable ]]; then
+            [[ -z "$SOURCE_RUN_ID" && ( -z "$REVIEWED_SHA256" || "${REVIEWED_SHA256,,}" == "$STABLE_SHA256" ) ]] || { echo 'Stable uses the pinned VSIX, not a source run or a different hash.' >&2; exit 1; }
+            [[ -f "$STABLE_VSIX" && ! -L "$STABLE_VSIX" ]] || { echo 'The reviewed stable VSIX is missing from this commit.' >&2; exit 1; }
+            cp -- "$STABLE_VSIX" "$RUNNER_TEMP/openvsx/approved.vsix"
+            echo "sha256=$STABLE_SHA256" >> "$GITHUB_OUTPUT"
+            printf 'Source: `%s` at commit `%s`\n' "$STABLE_VSIX" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          [[ "$CHANNEL" == pre-release && "$SOURCE_RUN_ID" =~ ^[1-9][0-9]*$ && "$REVIEWED_SHA256" =~ ^[[:xdigit:]]{64}$ ]] || { echo 'Pre-release requires a numeric run ID and a 64-character SHA-256.' >&2; exit 1; }
+          commit=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$SOURCE_RUN_ID" | jq -er --arg repo "$GITHUB_REPOSITORY" --arg branch "$DEFAULT_BRANCH" '
+            select(.path == ".github/workflows/cross-ide-release.yml" and .event == "workflow_dispatch"
+              and .head_repository.full_name == $repo and .head_branch == $branch
+              and .status == "completed" and .conclusion == "success") | .head_sha | select(test("^[a-f0-9]{40}$"))') || {
+            echo 'Run must be a successful manual Cross-IDE Release on the default branch.' >&2; exit 1;
+          }
+          relation=$(gh api "repos/$GITHUB_REPOSITORY/compare/$commit...$GITHUB_SHA?per_page=1" --jq .status)
+          [[ "$relation" == identical || "$relation" == ahead ]] || { echo 'Source commit is not in the default branch history.' >&2; exit 1; }
+          gh run download "$SOURCE_RUN_ID" --repo "$GITHUB_REPOSITORY" --name vscode-vsix --dir "$RUNNER_TEMP/vsix"
+          candidates=("$RUNNER_TEMP/vsix/"*.vsix)
+          [[ ${#candidates[@]} == 1 && -f "${candidates[0]}" && ! -L "${candidates[0]}" ]] || { echo 'Expected exactly one regular VSIX.' >&2; exit 1; }
+          cp -- "${candidates[0]}" "$RUNNER_TEMP/openvsx/approved.vsix"
+          echo "sha256=${REVIEWED_SHA256,,}" >> "$GITHUB_OUTPUT"
+          printf 'Source: [run %s](%s/%s/actions/runs/%s), commit `%s`\n' "$SOURCE_RUN_ID" "$GITHUB_SERVER_URL" "$GITHUB_REPOSITORY" "$SOURCE_RUN_ID" "$commit" >> "$GITHUB_STEP_SUMMARY"
+      - name: Verify VSIX identity, checksum and public registry state
+        id: inspect
+        env:
+          PUBLISH: ${{ inputs.publish }}
+          EXPECTED_SHA256: ${{ steps.source.outputs.sha256 }}
+        run: |
+          version=$(python3 scripts/openvsx_release.py inspect "$RUNNER_TEMP/openvsx/approved.vsix" "$EXPECTED_SHA256" --channel "$CHANNEL")
+          [[ "$CHANNEL" != stable || "$version" == "$STABLE_VERSION" ]] || { echo 'Unexpected stable version.' >&2; exit 1; }
+          state=$(python3 scripts/openvsx_release.py check "$version" "$EXPECTED_SHA256" --channel "$CHANNEL")
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          printf '\n`soterai.soterai-ide-guard@%s` | `win32-x64` | `%s`\n\nVSIX SHA-256: `%s`\n\nOpen VSX: **%s**\n' "$version" "$CHANNEL" "$EXPECTED_SHA256" "$state" >> "$GITHUB_STEP_SUMMARY"
+          if [[ "$PUBLISH" == true && "$state" != absent ]]; then
+            echo 'Already published. Refusing a duplicate upload.' >&2; exit 1
+          fi
+      - name: Save only the verified VSIX for this run
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: openvsx-verified-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/openvsx/approved.vsix
+          if-no-files-found: error
+          retention-days: 7
+          compression-level: 0
+      - name: Require an existing protected publishing environment
+        if: ${{ inputs.publish }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api "repos/$GITHUB_REPOSITORY/environments/openvsx" | jq -e 'any(.protection_rules[]?; .type == "required_reviewers" and .prevent_self_review == true and (.reviewers | length) > 0)' >/dev/null || {
+            echo 'Configure required reviewers and prevent self-review on the openvsx environment before publishing.' >&2; exit 1;
+          }
+
+  publish:
+    if: ${{ inputs.publish }}
+    needs: verify
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    environment: openvsx
+    concurrency:
+      group: openvsx-soterai-ide-guard
+      cancel-in-progress: false
+    env:
+      VERSION: ${{ needs.verify.outputs.version }}
+      EXPECTED_SHA256: ${{ needs.verify.outputs.sha256 }}
+    steps:
+      - uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout: |
+            /scripts/openvsx_release.py
+            /package.json
+            /package-lock.json
+            /apps/*/package.json
+            /packages/*/package.json
+          sparse-checkout-cone-mode: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
+        with:
+          node-version: '22'
+      - name: Install locked publishing CLI without running install scripts
+        run: npm ci --workspace=packages/soterai-lite --include=dev --ignore-scripts --no-audit --no-fund
+      - name: Download the verified artifact from this run
+        uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+        with:
+          name: ${{ needs.verify.outputs.artifact_name }}
+          path: ${{ runner.temp }}/openvsx
+      - name: Recheck the reviewed bytes and version after approval
+        run: |
+          version=$(python3 scripts/openvsx_release.py inspect "$RUNNER_TEMP/openvsx/approved.vsix" "$EXPECTED_SHA256" --channel "$CHANNEL")
+          [[ "$version" == "$VERSION" ]] || { echo 'Approved version changed.' >&2; exit 1; }
+          state=$(python3 scripts/openvsx_release.py check "$VERSION" "$EXPECTED_SHA256" --channel "$CHANNEL")
+          [[ "$state" == absent ]] || { echo 'Version already exists. Refusing to upload.' >&2; exit 1; }
+      - name: Publish the prebuilt VSIX
+        env:
+          OVSX_PAT: ${{ secrets.OVSX_PAT }}
+          OVSX_REGISTRY_URL: https://open-vsx.org
+        run: |
+          : "${OVSX_PAT:?Configure OVSX_PAT in the openvsx environment}"
+          node node_modules/ovsx/bin/ovsx publish "$RUNNER_TEMP/openvsx/approved.vsix"
+      - name: Verify the bytes served by Open VSX
+        run: |
+          python3 scripts/openvsx_release.py confirm "$VERSION" "$EXPECTED_SHA256" --channel "$CHANNEL"
+          printf 'Verified public VSIX: `soterai.soterai-ide-guard@%s` (`win32-x64`, `%s`), SHA-256 `%s`.\n' "$VERSION" "$CHANNEL" "$EXPECTED_SHA256" >> "$GITHUB_STEP_SUMMARY"
