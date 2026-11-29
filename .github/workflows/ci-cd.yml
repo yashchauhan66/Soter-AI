@@ -89,7 +89,11 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+        run: |
+          npm ci --include=optional
+          node -e "const ort = require('onnxruntime-node'); if (typeof ort.InferenceSession.create !== 'function' || new ort.Tensor('float32', Float32Array.of(1), [1]).size !== 1) process.exit(1)"
 
       - name: Validate Prisma schema
         run: npx prisma validate
@@ -153,7 +157,11 @@ jobs:
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
+        env:
+          ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+        run: |
+          npm ci --include=optional
+          node -e "const ort = require('onnxruntime-node'); if (typeof ort.InferenceSession.create !== 'function' || new ort.Tensor('float32', Float32Array.of(1), [1]).size !== 1) process.exit(1)"
 
       - name: Apply database migrations
         run: npx prisma migrate deploy
