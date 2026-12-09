@@ -1,0 +1,69 @@
+# Package only the bundled output + manifest + docs + icon.
+# Everything else (source, tests, symlinked monorepo, caches) is excluded so
+# vsce never walks the 60k-file symlinked node_modules tree.
+
+# Source & build config
+src/**
+benchmarks/**
+benchmark-results/**
+esbuild.js
+esbuild.host-tests.js
+tsconfig.json
+tsconfig.*.json
+.eslintrc*
+eslint.config.*
+**/*.map
+
+# Dependencies — guard-core is bundled into dist/extension.js, so none are needed
+node_modules/**
+
+# Tests, coverage, fixtures
+**/__tests__/**
+**/*.test.*
+coverage/**
+artifacts/**
+.nyc_output/**
+out/**
+# Host-test bundle and the downloaded VS Code it runs against — test-only,
+# and .vscode-test is a ~350MB unpacked editor. Neither belongs in a VSIX.
+dist-test/**
+.vscode-test/**
+# Extracted VSIX copies used only for artifact host verification.
+.marketplace-*-host/**
+.rebuilt-*-host/**
+
+# Repo / tooling noise
+.vscode/**
+.git/**
+.gitignore
+.vscodeignore
+**/.DS_Store
+# Root-level scratch/verification scripts. `canaryVerify.ts` was excluded by
+# name, which only worked until the next one appeared: `aadhaar-check.ts` was
+# shipping inside the VSIX because no pattern covered top-level TypeScript.
+# `src/**` does not match the package root, so exclude that whole class here.
+*.ts
+canaryVerify.ts
+test_output*.txt
+
+# Ad-hoc / large assets
+*.vsix
+
+# Internal engineering documents. README.md, CHANGELOG.md and LICENSE.md are the
+# only markdown a user should receive; anything else at the package root is for
+# contributors and must not travel inside the VSIX.
+FINAL-MASTER-PROMPT.md
+
+# Stale test/typecheck logs — `*.log` is gitignored, but vsce does not read
+# .gitignore, so these were shipping inside the VSIX (0.4.1 shipped a 160 KB
+# .tmp-test.log to every install).
+*.log
+.tmp-*
+
+# Marketplace screenshots are intentionally not bundled or shown in the README.
+media/screenshots/**
+# Retired historical captures contain claims that current evidence does not establish.
+media/marketplace/**
+
+# Helper scripts (not needed by users)
+scripts/**

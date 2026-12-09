@@ -1,0 +1,176 @@
+{
+  "generatedAt": "2026-08-03T15:11:35.481Z",
+  "startedAt": "2026-08-03T15:09:42.378Z",
+  "completedAt": "2026-08-03T15:11:35.481Z",
+  "localGatePassed": false,
+  "passed": 11,
+  "total": 12,
+  "results": [
+    {
+      "id": "root-typecheck",
+      "command": "npm",
+      "args": [
+        "run",
+        "typecheck"
+      ],
+      "required": true,
+      "status": "PASS",
+      "durationMs": 23225,
+      "exitCode": 0
+    },
+    {
+      "id": "guard-core-typecheck",
+      "command": "npm",
+      "args": [
+        "--prefix",
+        "packages/guard-core",
+        "run",
+        "typecheck"
+      ],
+      "required": true,
+      "status": "PASS",
+      "durationMs": 6070,
+      "exitCode": 0
+    },
+    {
+      "id": "guard-core-test",
+      "command": "npm",
+      "args": [
+        "--prefix",
+        "packages/guard-core",
+        "run",
+        "test"
+      ],
+      "required": true,
+      "status": "PASS",
+      "durationMs": 11458,
+      "exitCode": 0
+    },
+    {
+      "id": "guard-core-build",
+      "command": "npm",
+      "args": [
+        "--prefix",
+        "packages/guard-core",
+        "run",
+        "build"
+      ],
+      "required": true,
+      "status": "PASS",
+      "durationMs": 7322,
+      "exitCode": 0
+    },
+    {
+      "id": "broker-typecheck",
+      "command": "npm",
+      "args": [
+        "--prefix",
+        "apps/local-ai-broker",
+        "run",
+        "typecheck"
+      ],
+      "required": true,
+      "status": "PASS",
+      "durationMs": 7471,
+      "exitCode": 0
+    },
+    {
+      "id": "broker-test",
+      "command": "npm",
+      "args": [
+        "--prefix",
+        "apps/local-ai-broker",
+        "run",
+        "test"
+      ],
+      "required": true,
+      "status": "PASS",
+      "durationMs": 4779,
+      "exitCode": 0
+    },
+    {
+      "id": "vscode-extension-typecheck",
+      "command": "npm",
+      "args": [
+        "--prefix",
+        "packages/vscode-extension",
+        "run",
+        "typecheck"
+      ],
+      "required": true,
+      "status": "PASS",
+      "durationMs": 8780,
+      "exitCode": 0
+    },
+    {
+      "id": "vscode-extension-test",
+      "command": "npm",
+      "args": [
+        "--prefix",
+        "packages/vscode-extension",
+        "run",
+        "test"
+      ],
+      "required": true,
+      "status": "PASS",
+      "durationMs": 3621,
+      "exitCode": 0
+    },
+    {
+      "id": "vscode-extension-build",
+      "command": "npm",
+      "args": [
+        "--prefix",
+        "packages/vscode-extension",
+        "run",
+        "build"
+      ],
+      "required": true,
+      "status": "PASS",
+      "durationMs": 4715,
+      "exitCode": 0
+    },
+    {
+      "id": "vscode-isolated-install",
+      "command": "node",
+      "args": [
+        "scripts/test-vscode-family.mjs",
+        "code"
+      ],
+      "required": true,
+      "status": "PASS",
+      "durationMs": 27848,
+      "exitCode": 0
+    },
+    {
+      "id": "manifest-permissions",
+      "command": "npm",
+      "args": [
+        "run",
+        "validate:extension-permissions"
+      ],
+      "required": true,
+      "status": "PASS",
+      "durationMs": 1797,
+      "exitCode": 0
+    },
+    {
+      "id": "dependency-audit-high",
+      "command": "npm",
+      "args": [
+        "audit",
+        "--audit-level=high"
+      ],
+      "required": true,
+      "status": "FAIL",
+      "durationMs": 6013,
+      "exitCode": 1
+    }
+  ],
+  "claimEligibility": {
+    "security99Score": 95,
+    "canClaim99Plus": false,
+    "security100Score": 94,
+    "canClaim100": false
+  }
+}

@@ -1,0 +1,35 @@
+{
+  "name": "soterai-zapier",
+  "version": "0.2.0",
+  "private": true,
+  "description": "SoterAI is a comprehensive AI security platform that protects chatbots and agents from prompt injection, jailbreaks, PII leaks, and unsafe outputs.",
+  "author": "SoterAI <support@soterai.in>",
+  "license": "MIT",
+  "homepage": "https://soterai.in",
+  "bugs": {
+    "url": "https://soterai.in/support"
+  },
+  "keywords": [
+    "zapier",
+    "ai-security",
+    "prompt-injection",
+    "jailbreak",
+    "pii",
+    "soterai",
+    "guardrails"
+  ],
+  "main": "dist/index.js",
+  "scripts": {
+    "build": "tsc",
+    "test": "npm run build",
+    "validate": "zapier-platform validate",
+    "push": "zapier-platform push --skip-dep-install"
+  },
+  "dependencies": {
+    "zapier-platform-core": "19.0.0"
+  },
+  "devDependencies": {
+    "typescript": "^5.0.0",
+    "zapier-platform-cli": "19.0.0"
+  }
+}

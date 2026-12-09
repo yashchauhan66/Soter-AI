@@ -1,0 +1,38 @@
+{
+  "name": "soterai",
+  "label": "SoterAI",
+  "description": "SoterAI protects AI workflows from prompt injection, jailbreaks, PII leakage, and unsafe outputs.",
+  "version": "1.1.0",
+  "language": "en",
+  "categories": ["security", "ai"],
+  "icon": "soterai-icon-512.png",
+  "baseUrl": "https://api.soterai.in",
+  "connections": [
+    {
+      "name": "soterai-api-key",
+      "label": "SoterAI API Key",
+      "type": "apikey",
+      "parameters": [
+        {
+          "name": "apiKey",
+          "label": "API Key",
+          "type": "text",
+          "required": true
+        },
+        {
+          "name": "baseUrl",
+          "label": "Base URL",
+          "type": "text",
+          "required": false,
+          "default": "https://api.soterai.in"
+        },
+        {
+          "name": "projectId",
+          "label": "Project ID",
+          "type": "text",
+          "required": false
+        }
+      ]
+    }
+  ]
+}
