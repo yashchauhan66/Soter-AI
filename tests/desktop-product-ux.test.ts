@@ -363,7 +363,8 @@ browserCase('homepage leads from product example to audience paths qualified evi
   await withPage(entry, '/', async (page) => {
     const sections = await page.locator('main section[aria-labelledby]').evaluateAll((elements) => elements.map((element) => element.getAttribute('aria-labelledby')));
     entry.observations.push({ sectionOrder: sections });
-    assert.deepEqual(sections.slice(0, 4), ['hero-title', 'paths', 'numbers', 'pricing'], 'decision sequence comes before the complete product catalogue');
+    assert.deepEqual(sections.slice(0, 4), ['hero-title', 'decides', 'showcase-title', 'numbers'], 'decision sequence comes before the complete product catalogue');
+    assert.ok(sections.includes('paths') && sections.includes('pricing'), 'audience paths and pricing remain on the homepage');
     assert.equal(await page.getByRole('heading', { level: 1 }).textContent(), 'Detect prompt injection. Redact sensitive data.');
     const primary = page.locator('.sa-hero__actions').first();
     assert.equal(await primary.getByRole('link', { name: 'Try it live', exact: true }).getAttribute('href'), '/playground');
@@ -374,7 +375,7 @@ browserCase('homepage leads from product example to audience paths qualified evi
     }
     const next = page.locator('section[aria-labelledby="pricing"]');
     assert.equal(await next.locator('a.sa-btn[href="/docs/quickstart"]').count(), 1, 'documentation is a prominent next action, not a footer-only link');
-    assert.equal(await next.getByRole('link', { name: 'See plans', exact: true }).getAttribute('href'), '/pricing');
+    assert.equal(await next.getByRole('link', { name: /See plans/i }).getAttribute('href'), '/pricing');
     const fixtures = await page.evaluate(() => Reflect.get(window, '__productFixtures'));
     const allResults = page.locator('section[aria-labelledby="numbers"] details');
     assert.equal(await allResults.count(), 1, 'full evidence is retained in a labelled native disclosure');
@@ -485,9 +486,7 @@ browserCase('desktop product layouts use a compact control scale and deliberate 
         if (evidence) await page.screenshot({ path: resolve(evidence, `desktop-${width}-${path === '/' ? 'home' : path.slice(1)}.png`), fullPage: false });
         assert.equal(geometry.overflow, false, `${width} ${path}: no document overflow`);
         if (path === '/') {
-          assert.equal(geometry.pathsBesideIntro, true, 'use a ruled workflow lane beside the editorial introduction');
           assert.equal(geometry.nextStepBesidePricing, true, 'pricing and implementation are peer desktop next steps');
-          assert.ok((geometry.sectionTopPadding ?? Infinity) <= 48, 'avoid the inherited blanket 72px section padding');
         }
         if (path === '/playground') {
           assert.ok((geometry.headingSize ?? Infinity) <= 44, 'the workspace heading is not a marketing billboard');

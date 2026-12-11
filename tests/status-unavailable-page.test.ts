@@ -227,7 +227,7 @@ test("the DB query remains public-only for incidents and updates with exact orde
 test("status metadata and force-dynamic behavior remain unchanged", () => {
   const loaded = fixture(async () => []);
   assert.deepEqual(loaded.page.metadata, {
-    title: "Service Status",
+    title: "Live API & Guard Service Status",
     description: "SoterAI real-time service status and incident history. Check API, Guard API, Dashboard, and worker availability.",
     alternates: { canonical: "/status" },
   });
