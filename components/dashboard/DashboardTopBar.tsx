@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { signOut, useSession } from "next-auth/react";
-import { BookOpen, Compass, LogOut, Menu, Search, Settings } from "lucide-react";
+import { BookOpen, Compass, Home, LogOut, Menu, Search, Settings } from "lucide-react";
 import { useState, useRef, useEffect } from "react";
 import { Logo } from "@/components/layout/Logo";
 import { ThemeToggle } from "@/components/ui/ThemeToggle";
@@ -82,6 +82,15 @@ export function DashboardTopBar({
           <span className="hidden rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wider text-[var(--text-muted)] sm:inline-flex">
             Security Console
           </span>
+
+          <Link
+            href="/"
+            aria-label="Back to SoterAI Home"
+            className="inline-flex h-8 items-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 text-xs font-medium text-[var(--text-muted)] transition-colors hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+          >
+            <Home size={13} aria-hidden="true" />
+            <span>Home</span>
+          </Link>
         </div>
 
         {/* Center: Global Command Launcher */}

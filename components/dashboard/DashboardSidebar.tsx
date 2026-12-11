@@ -23,6 +23,7 @@ import {
   Gauge,
   Handshake,
   HelpCircle,
+  Home,
   KeyRound,
   Landmark,
   LifeBuoy,
@@ -438,7 +439,15 @@ export function DashboardSidebar({ onClose }: { onClose?: () => void }) {
 
       {/* Pinned Utility Footer */}
       <div className="border-t border-[var(--border)] px-3 py-3">
-        <div className="grid grid-cols-2 gap-1.5">
+        <div className="grid grid-cols-3 gap-1.5">
+          <Link
+            href="/"
+            onClick={onClose}
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2 py-1.5 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
+          >
+            <Home size={13} className="text-[var(--text-muted)]" aria-hidden="true" />
+            <span>Home</span>
+          </Link>
           <Link
             href="/dashboard/onboarding"
             onClick={onClose}

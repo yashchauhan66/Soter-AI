@@ -30,6 +30,12 @@ function toSafeHttpsUrl(url?: string): string | undefined {
   return url.startsWith('https://') ? url : undefined;
 }
 
+function getProtocolPrefix(uri?: string): string | undefined {
+  if (!uri) return undefined;
+  const idx = uri.indexOf(':');
+  return idx > 0 ? uri.slice(0, idx + 1) : undefined;
+}
+
 export function OpenIdeButton({
   ideName,
   href,
@@ -44,6 +50,8 @@ export function OpenIdeButton({
   const targetUri = href ?? deepLink ?? '#editors';
   const safeDownloadUrl = toSafeHttpsUrl(downloadUrl);
   const safeListingUrl = toSafeHttpsUrl(listingUrl);
+  const altProtocol = getProtocolPrefix(altDeepLink);
+  const showImmediateAlt = Boolean(altDeepLink && altDeepLink.startsWith('antigravity-ide:'));
   const [didNotOpen, setDidNotOpen] = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -102,6 +110,14 @@ export function OpenIdeButton({
       >
         {children ?? `Open in ${ideName}`}
       </a>
+      {showImmediateAlt && altDeepLink ? (
+        <a
+          href={altDeepLink}
+          className="mt-1.5 inline-flex min-h-9 w-full items-center justify-center gap-1.5 rounded-lg border border-[#D4D4D8] bg-white px-3 py-1.5 text-xs font-semibold text-[#09090B] transition hover:border-[#09090B] hover:bg-[#FAFAFA]"
+        >
+          Open in Antigravity IDE ({altProtocol})
+        </a>
+      ) : null}
       {didNotOpen ? (
         <div
           className="mt-2.5 rounded-lg border border-amber-200 bg-amber-50/90 p-2.5 text-xs leading-relaxed text-[#7A4113]"
@@ -111,6 +127,14 @@ export function OpenIdeButton({
             {ideName} didn&apos;t open ? install {ideName} first, then retry one-click install.
           </p>
           <div className="mt-2 flex flex-wrap items-center gap-2">
+            {altDeepLink && altProtocol ? (
+              <a
+                href={altDeepLink}
+                className="inline-flex items-center gap-1 rounded-md bg-[#1D4ED8] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[#1E40AF]"
+              >
+                Try {altProtocol}
+              </a>
+            ) : null}
             {safeDownloadUrl ? (
               <a
                 href={safeDownloadUrl}
