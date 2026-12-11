@@ -1,56 +1,44 @@
 "use client";
 
 import Link from "next/link";
-import { Plus, KeyRound, Play, FileText, Shield, Compass } from "lucide-react";
+import { ArrowUpRight, Compass, FileText, KeyRound, Play, Plus, Shield } from "lucide-react";
 
-/**
- * Quick actions row on the dashboard overview.
- *
- * The per-action `color` / `bg` pair was removed. Six actions carried six
- * different accent hues (cyan, yellow, emerald, purple, blue, slate) with
- * matching tinted icon chips, which meant this one card contained more colours
- * than the rest of the page combined — and the colours ranked nothing, since all
- * six actions are peers.
- *
- * Only "New project" keeps an accent, because it is the one action a new user
- * needs first.
- */
 const actions = [
   {
     label: "New project",
-    description: "Create a project and generate API keys",
+    description: "Create an environment & workspace",
     href: "/dashboard/projects/new",
     icon: Plus,
     primary: true,
   },
   {
     label: "Generate API key",
-    description: "Issue a scoped server-side key",
+    description: "Issue scoped server credentials",
     href: "/dashboard/api-keys",
     icon: KeyRound,
   },
   {
     label: "Test in playground",
-    description: "Send test prompts to the guard",
+    description: "Run live prompt & injection checks",
     href: "/playground",
     icon: Play,
   },
   {
     label: "Integration wizard",
-    description: "Copy-paste code for your stack",
+    description: "SDK & gateway setup snippets",
     href: "/dashboard/integrations",
     icon: FileText,
   },
   {
     label: "Take the tour",
-    description: "Explore all 40+ features",
+    description: "Interactive console walkthrough",
     href: "/docs/quickstart",
     icon: Compass,
     isTour: true,
   },
   {
     label: "View docs",
-    description: "Read integration documentation",
+    description: "API reference & SDK guides",
     href: "/docs",
     icon: Shield,
   },
@@ -59,24 +47,34 @@ const actions = [
 export function QuickActions() {
   return (
     <section className="card p-5">
-      <h2 className="mb-4 text-xs font-semibold uppercase tracking-micro text-slate-500">Quick actions</h2>
-      <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+      <div className="mb-3.5 flex items-center justify-between gap-2">
+        <h2 className="text-sm font-semibold text-[var(--text)]">Quick actions</h2>
+        <span className="text-[11px] font-medium text-[var(--text-muted)]">Shortcuts</span>
+      </div>
+      <div className="grid gap-2 sm:grid-cols-2 xl:grid-cols-1">
         {actions.map((action) => {
           const Icon = action.icon;
-          const content = (
-            <div className="surface flex h-full items-start gap-3 p-3 transition-colors hover:border-slate-700 hover:bg-slate-800/50">
+          const inner = (
+            <div className="group flex h-full items-start gap-3 rounded-lg border border-[var(--border)] bg-[var(--bg)] p-3 transition-colors hover:border-[var(--ec-border-hover)] hover:bg-[var(--surface-2)]">
               <span
-                className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-md border ${
+                className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border ${
                   action.primary
-                    ? "border-cyan/30 bg-cyan/10 text-cyan"
-                    : "border-slate-700/60 bg-slate-900/60 text-slate-400"
+                    ? "border-[var(--border)] bg-[var(--accent-soft)] text-[var(--accent)]"
+                    : "border-[var(--border)] bg-[var(--surface)] text-[var(--text-muted)] group-hover:text-[var(--text)]"
                 }`}
               >
-                <Icon size={17} aria-hidden="true" />
+                <Icon size={15} aria-hidden="true" />
               </span>
-              <div className="min-w-0">
-                <p className="text-sm font-medium text-slate-100">{action.label}</p>
-                <p className="mt-0.5 text-xs leading-5 text-slate-400">{action.description}</p>
+              <div className="min-w-0 flex-1">
+                <div className="flex items-center justify-between gap-1">
+                  <p className="truncate text-xs font-semibold text-[var(--text)]">{action.label}</p>
+                  <ArrowUpRight
+                    size={12}
+                    aria-hidden="true"
+                    className="shrink-0 text-[var(--text-muted)] opacity-0 transition-opacity group-hover:opacity-100"
+                  />
+                </div>
+                <p className="mt-0.5 truncate text-[11px] text-[var(--text-muted)]">{action.description}</p>
               </div>
             </div>
           );
@@ -85,20 +83,20 @@ export function QuickActions() {
             return (
               <button
                 key={action.label}
+                type="button"
                 onClick={() => {
-                  // Dispatch a custom event that the tour provider listens to
                   window.dispatchEvent(new CustomEvent("start-dashboard-tour"));
                 }}
                 className="text-left"
               >
-                {content}
+                {inner}
               </button>
             );
           }
 
           return (
             <Link key={action.href} href={action.href}>
-              {content}
+              {inner}
             </Link>
           );
         })}

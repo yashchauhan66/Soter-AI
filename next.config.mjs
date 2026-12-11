@@ -49,11 +49,20 @@ const nextConfig = {
       // Retain the approved index destinations for trimmed deep links.
       { source: "/extensions", destination: "/integrations", statusCode: 301 },
       { source: "/partners", destination: "/partners/agency", statusCode: 301 },
+      // Consolidate /benchmark into the stronger /benchmarks evidence hub (Phase 1 SEO).
+      { source: "/benchmark", destination: "/benchmarks", statusCode: 301 },
       {
         source: "/integrations/:path*",
         has: [{ type: "host", value: "api.soterai.in" }],
         destination: "https://soterai.in/integrations/:path*",
         permanent: true,
+      },
+      // Keep api.soterai.in/api/* working untouched, but 301 all other non-API web pages to apex.
+      {
+        source: "/:path((?!api(?:/|$)|_next/|favicon\\.ico).*)",
+        has: [{ type: "host", value: "api.soterai.in" }],
+        destination: "https://soterai.in/:path",
+        statusCode: 301,
       },
       // Redirect GitHub-style blob paths → /docs (bot/scraper traffic from aocr.org referrer spam)
       {
@@ -88,6 +97,7 @@ const nextConfig = {
 
     return [
       { source: "/:path*", headers: securityHeaders },
+      { source: "/:path*", has: [{ type: "host", value: "api.soterai.in" }], headers: noIndexHeaders },
       { source: "/admin/:path*", headers: noIndexHeaders },
       { source: "/dashboard/:path*", headers: noIndexHeaders },
       { source: "/signin", headers: noIndexHeaders },

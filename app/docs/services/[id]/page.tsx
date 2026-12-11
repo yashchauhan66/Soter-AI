@@ -24,8 +24,8 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const service = findService((await params).id);
   if (!service) return { title: "Service not found" };
   return {
-    title: `${service.title} — Setup Guide`,
-    description: clampDescription(service.longDescription),
+    title: service.seoTitle ?? `${service.title} — Setup Guide`,
+    description: service.seoDescription ?? clampDescription(service.longDescription),
     alternates: { canonical: `/docs/services/${service.id}` },
     openGraph: {
       images: [{ url: "/og-card/default.png", width: 1200, height: 630, alt: "SoterAI, the AI security command layer" }],

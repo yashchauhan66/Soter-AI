@@ -38,6 +38,8 @@ export interface ServiceDoc {
   title: string;
   description: string;
   longDescription: string;
+  seoTitle?: string;
+  seoDescription?: string;
   icon: LucideIcon;
   color: string;
   bg: string;
@@ -461,6 +463,8 @@ export const SERVICES: ServiceDoc[] = [
   {
     id: "intent-guard",
     title: "Intent Guard",
+    seoTitle: "Intent Guard: AI Agent Action Policy API",
+    seoDescription: "Compare proposed AI agent tool actions against stored user intent via POST /api/intent/action/check. Return ALLOW, BLOCK, or ASK_APPROVAL with logs.",
     description: "Compare declared tool actions with a stored user-intent record",
     longDescription: "Extract an intent record from a user request, then check proposed tool actions against its categories and constraints. Intent Guard uses rule-based inference and returns a decision for your executor; it is not continuous observation of everything an agent does.",
     icon: Crosshair,

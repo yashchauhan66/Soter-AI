@@ -2,13 +2,14 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PLAYGROUND_CTA_LABEL } from '@/lib/marketing/cta';
 import { Faq, faqJsonLd, type FaqItem } from '@/components/sa/Faq';
+import { ProofTrustCta, ProofTrustNav } from '@/components/sa/ProofTrustHub';
 import { Callout, DataTable, SaLinkButton, StatusBadge } from '@/components/sa/primitives';
 import { SaRoot } from '@/components/sa/SaRoot';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { BLIND_RECALL, BLIND_RECALL_INTERVAL } from '@/lib/sa/claims';
 import { STATUS_MEANING, SURFACES } from '@/lib/sa/surfaces';
 import { buildMetadata } from '@/lib/seo/metadata';
-import { breadcrumbList } from '@/lib/seo/schema';
+import { SITE_URL } from '@/lib/seo/schema';
 
 /**
  * The published limits. Every gap below was observed or recorded on the date shown,
@@ -124,15 +125,20 @@ export default function LimitationsPage() {
   return (
     <SaRoot>
       <JsonLd
-        data={breadcrumbList([
-          { name: 'Home', path: '/' },
-          { name: 'Known limits', path: '/limitations' },
-        ])}
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: 'Known Limits and Gaps: What SoterAI Misses',
+          url: `${SITE_URL}/limitations`,
+          inLanguage: 'en',
+          dateModified: REVIEWED,
+        }}
       />
       <JsonLd data={faqJsonLd(FAQ)} />
-      <main className="sa-page" style={{ paddingBlock: 'var(--sa-space-7) var(--sa-space-9)' }}>
+      <main className="sa-page" style={{ paddingBlock: 'var(--sa-space-6) var(--sa-space-9)' }}>
+        <ProofTrustNav active="/limitations" />
         <header>
-          <p className="sa-eyebrow">Evidence</p>
+          <p className="sa-eyebrow">Trust · Published Limitations</p>
           <h1 className="sa-h1" style={{ marginTop: 'var(--sa-space-3)' }}>
             What SoterAI misses today.
           </h1>
@@ -140,6 +146,28 @@ export default function LimitationsPage() {
             Security marketing leans on absolutes. This page lists the gaps we know about, with the date each one was observed, so you
             can weigh them before you rely on the product. Last reviewed {REVIEWED}.
           </p>
+          <div className="pt-kpi-grid" aria-label="Limitations summary">
+            <div className="pt-kpi-card">
+              <span className="pt-kpi-label">Last Reviewed</span>
+              <span className="pt-kpi-value">{REVIEWED}</span>
+              <span className="pt-kpi-note">Dated disclosure; fixed rows move to Changelog</span>
+            </div>
+            <div className="pt-kpi-card pt-kpi-card--warn">
+              <span className="pt-kpi-label">Blind Recall</span>
+              <span className="pt-kpi-value">{BLIND_RECALL.caught} / {BLIND_RECALL.of}</span>
+              <span className="pt-kpi-note">{Math.round(BLIND_RECALL_INTERVAL.low)}?{Math.round(BLIND_RECALL_INTERVAL.high)}% 95% CI on unseen paraphrases</span>
+            </div>
+            <div className="pt-kpi-card">
+              <span className="pt-kpi-label">Active Gaps</span>
+              <span className="pt-kpi-value">{GAPS.length} listed</span>
+              <span className="pt-kpi-note">Every observed miss paired with user impact</span>
+            </div>
+            <div className="pt-kpi-card">
+              <span className="pt-kpi-label">Design Rule</span>
+              <span className="pt-kpi-value">Defense in depth</span>
+              <span className="pt-kpi-note">Pair guardrails with RBAC, ACLs &amp; least privilege</span>
+            </div>
+          </div>
           <div className="sa-hero__actions">
             <SaLinkButton href="/playground" large>
               {PLAYGROUND_CTA_LABEL}
@@ -266,6 +294,7 @@ export default function LimitationsPage() {
             </ul>
           </nav>
         </section>
+        <ProofTrustCta />
       </main>
     </SaRoot>
   );

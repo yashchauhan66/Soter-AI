@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Privacy Policy",
+  title: "Privacy Policy & Data Handling Practices",
   description:
     "SoterAI privacy policy: minimized content retention, in-memory processing, encrypted API key storage and stateless platform integrations.",
   alternates: { canonical: "/privacy" },
@@ -472,3 +472,4 @@ export default function PrivacyPage() {
     </main>
   );
 }
+

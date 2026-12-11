@@ -2,11 +2,12 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PLAYGROUND_CTA_LABEL } from '@/lib/marketing/cta';
 import { Faq, faqJsonLd, type FaqItem } from '@/components/sa/Faq';
+import { ProofTrustCta, ProofTrustNav } from '@/components/sa/ProofTrustHub';
 import { Callout, DataTable, SaLinkButton } from '@/components/sa/primitives';
 import { SaRoot } from '@/components/sa/SaRoot';
 import { safeJsonLd } from '@/lib/seo/jsonLd';
 import { buildMetadata } from '@/lib/seo/metadata';
-import { breadcrumbList } from '@/lib/seo/schema';
+import { SITE_URL } from '@/lib/seo/schema';
 
 /**
  * Comparison. Written to be fair and checkable.
@@ -27,9 +28,9 @@ import { breadcrumbList } from '@/lib/seo/schema';
  * Title: 49 characters with the brand suffix. Description: 152.
  */
 export const metadata: Metadata = buildMetadata({
-  title: 'LLM Guardrail and Firewall Options Compared',
+  title: 'LLM Guardrail & Bedrock Alternatives Compared',
   description:
-    'Open-source libraries, cloud guardrails, vendor platforms and SoterAI side by side. Facts come from each product’s own docs, with links and dates.',
+    'Compare AWS Bedrock Guardrails, Lakera, NeMo, Guardrails AI, LLM Guard and SoterAI side by side. Facts verified from vendor docs with links and dates.',
   path: '/comparison',
 });
 
@@ -188,10 +189,14 @@ const SUBPAGES = [
 
 export default function ComparisonPage() {
   const ld = [
-    breadcrumbList([
-      { name: 'Home', path: '/' },
-      { name: 'Compare', path: '/comparison' },
-    ]),
+    {
+      '@context': 'https://schema.org',
+      '@type': 'WebPage',
+      name: 'LLM Guardrail & Bedrock Alternatives Compared',
+      url: `${SITE_URL}/comparison`,
+      inLanguage: 'en',
+      dateModified: READ,
+    },
     faqJsonLd(FAQ),
   ];
   return (
@@ -199,9 +204,10 @@ export default function ComparisonPage() {
       {ld.map((node, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(node as Record<string, unknown>) }} />
       ))}
-      <main className="sa-page" style={{ paddingBlock: 'var(--sa-space-7) var(--sa-space-9)' }}>
+      <main className="sa-page" style={{ paddingBlock: 'var(--sa-space-6) var(--sa-space-9)' }}>
+        <ProofTrustNav active="/comparison" />
         <header>
-          <p className="sa-eyebrow">Evidence</p>
+          <p className="sa-eyebrow">Proof · Dated Comparison</p>
           <h1 className="sa-h1" style={{ marginTop: 'var(--sa-space-3)' }}>
             How SoterAI compares, and where it does not.
           </h1>
@@ -209,7 +215,24 @@ export default function ComparisonPage() {
             Each row below comes from the product’s own documentation, with a link and the date it was read. There are no scores and no
             winners, because no head-to-head test has been run. Where another option is the better choice, this page says so.
           </p>
-          <div style={{ marginTop: 'var(--sa-space-6)', maxWidth: 'var(--sa-measure)' }}>
+          <div className="pt-kpi-grid" aria-label="Comparison verification rules">
+            <div className="pt-kpi-card">
+              <span className="pt-kpi-label">Docs Verified</span>
+              <span className="pt-kpi-value">{READ}</span>
+              <span className="pt-kpi-note">Primary vendor docs linked &amp; dated</span>
+            </div>
+            <div className="pt-kpi-card">
+              <span className="pt-kpi-label">Scoring Policy</span>
+              <span className="pt-kpi-value">No scores</span>
+              <span className="pt-kpi-note">No synthetic winner tags without head-to-head tests</span>
+            </div>
+            <div className="pt-kpi-card">
+              <span className="pt-kpi-label">Differentiator</span>
+              <span className="pt-kpi-value">IDE + DPDP</span>
+              <span className="pt-kpi-note">Native IDE Guard + Indian PII + self-host Docker</span>
+            </div>
+          </div>
+          <div style={{ marginTop: 'var(--sa-space-5)', maxWidth: 'var(--sa-measure)' }}>
             <Callout kind="limit" title="Read this first">
               SoterAI wrote this page, so it has a stake. Check the sources, and test each option on your own text.
             </Callout>
@@ -317,6 +340,11 @@ export default function ComparisonPage() {
             </ul>
           </nav>
         </section>
+        <ProofTrustCta
+          eyebrow="Run your own evaluation"
+          title="Benchmark SoterAI side-by-side on your own traffic."
+          description="Test your prompts and PII payloads in the live playground or self-host via Docker to evaluate latency and precision on your own stack."
+        />
       </main>
     </SaRoot>
   );

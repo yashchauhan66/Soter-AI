@@ -1,10 +1,12 @@
-import { readFileSync } from 'node:fs';
+﻿import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PLAYGROUND_CTA_LABEL } from '@/lib/marketing/cta';
 import { CodeBlock } from '@/components/sa/CodeBlock';
 import { Faq, faqJsonLd, type FaqItem } from '@/components/sa/Faq';
+import { CommandLayerDiagram } from '@/components/marketing/ArchitectureDiagram';
+import { ProofTrustCta, ProofTrustNav } from '@/components/sa/ProofTrustHub';
 import { Callout, DataTable, SaLinkButton } from '@/components/sa/primitives';
 import { SaRoot } from '@/components/sa/SaRoot';
 import {
@@ -17,7 +19,7 @@ import {
 } from '@/lib/sa/claims';
 import { safeJsonLd } from '@/lib/seo/jsonLd';
 import { buildMetadata } from '@/lib/seo/metadata';
-import { breadcrumbList, SITE_URL } from '@/lib/seo/schema';
+import { SITE_URL } from '@/lib/seo/schema';
 
 /**
  * Evidence hub. Three rules shape this page:
@@ -31,9 +33,9 @@ import { breadcrumbList, SITE_URL } from '@/lib/seo/schema';
  * Title: 54 characters with the brand suffix. Description: 154.
  */
 export const metadata: Metadata = buildMetadata({
-  title: 'Benchmarks: Numbers With Their Limits',
+  title: 'LLM Prompt Injection & PII Guard Benchmarks',
   description:
-    'Recall, false positives and latency for SoterAI, each next to its test and its limits. Self-written tests, no outside audit, weakest results first.',
+    'Measured recall, false-positive rates and latency for SoterAI beside each test set and limit. Self-written tests, no outside audit, weakest results first.',
   path: '/benchmarks',
 });
 
@@ -97,10 +99,6 @@ export default function BenchmarksPage() {
   const numbers = NUMBERS_WITH_LIMITS.filter((n) => !n.blocked);
 
   const pageLd: Record<string, unknown>[] = [
-    breadcrumbList([
-      { name: 'Home', path: '/' },
-      { name: 'Benchmarks', path: '/benchmarks' },
-    ]) as Record<string, unknown>,
     faqJsonLd(FAQ) as Record<string, unknown>,
   ];
 
@@ -167,9 +165,10 @@ export default function BenchmarksPage() {
       {pageLd.map((ld, i) => (
         <script key={i} type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(ld) }} />
       ))}
-      <main className="sa-page" style={{ paddingBlock: 'var(--sa-space-7) var(--sa-space-9)' }}>
+      <main className="sa-page" style={{ paddingBlock: 'var(--sa-space-6) var(--sa-space-9)' }}>
+        <ProofTrustNav active="/benchmarks" />
         <header>
-          <p className="sa-eyebrow">Evidence</p>
+          <p className="sa-eyebrow">Proof · Live Benchmarks</p>
           <h1 className="sa-h1" style={{ marginTop: 'var(--sa-space-3)' }}>
             Every number, with the test behind it and its limits.
           </h1>
@@ -177,12 +176,35 @@ export default function BenchmarksPage() {
             We wrote every test on this page ourselves, and nobody outside has audited them. The weakest results come first, and each
             number sits next to the reason not to over-trust it.
           </p>
-          <div style={{ marginTop: 'var(--sa-space-6)', maxWidth: 'var(--sa-measure)' }}>
+          <div className="pt-kpi-grid" aria-label="Benchmark headline telemetry">
+            <div className="pt-kpi-card">
+              <span className="pt-kpi-label">Adversarial Run</span>
+              <span className="pt-kpi-value">{pct(st.production.recall)}</span>
+              <span className="pt-kpi-note">{caught}/{attacks} attacks caught · ROC-AUC {st.rocAuc.toFixed(3)}</span>
+            </div>
+            <div className="pt-kpi-card pt-kpi-card--warn">
+              <span className="pt-kpi-label">Blind Held-Out</span>
+              <span className="pt-kpi-value">{BLIND_RECALL.caught} / {BLIND_RECALL.of}</span>
+              <span className="pt-kpi-note">Unseen 13-language set ({Math.round(BLIND_RECALL_INTERVAL.low)}?{Math.round(BLIND_RECALL_INTERVAL.high)}% 95% CI)</span>
+            </div>
+            <div className="pt-kpi-card">
+              <span className="pt-kpi-label">Benign FP Rate</span>
+              <span className="pt-kpi-value">{pct(st.production.falsePositiveRate)}</span>
+              <span className="pt-kpi-note">{flagged}/{fmtInt(benign)} benign prompts flagged</span>
+            </div>
+            <div className="pt-kpi-card">
+              <span className="pt-kpi-label">Corpus Size</span>
+              <span className="pt-kpi-value">{fmtInt(st.corpus.total)}</span>
+              <span className="pt-kpi-note">Generated {generated} · Local CPU</span>
+            </div>
+          </div>
+          <div style={{ marginTop: 'var(--sa-space-5)', maxWidth: 'var(--sa-measure)' }}>
             <Callout kind="limit" title="Read this first">
               {GENERAL_LIMIT} The 100% figures are on sets we wrote and tuned against. Treat them as regression checks.
             </Callout>
           </div>
         </header>
+        <CommandLayerDiagram />
 
         <section className="sa-section" aria-labelledby="numbers">
           <div className="sa-section__head">
@@ -204,13 +226,9 @@ export default function BenchmarksPage() {
             rows={numbers.map((n) => ({ number: n.number, test: n.test, limit: n.limit }))}
           />
           <p className="sa-body sa-muted" style={{ marginTop: 'var(--sa-space-4)' }}>
-            The 3,200-case public synthetic benchmark has its own report on the{' '}
-            <Link className="sa-link" href="/benchmark">
-              benchmark page
-            </Link>{' '}
-            and its method on the{' '}
+            Read the full 3,200-case synthetic dataset design and scoring rules on the{' '}
             <Link className="sa-link" href="/benchmark/methodology">
-              methodology page
+              benchmark methodology page
             </Link>
             .
           </p>
@@ -407,10 +425,13 @@ export default function BenchmarksPage() {
             </SaLinkButton>
           </div>
           <p className="sa-body sa-muted" style={{ marginTop: 'var(--sa-space-5)', fontSize: 'var(--sa-text-sm)' }}>
-            Raw results as JSON: <a className="sa-link" href="/api/benchmarks">/api/benchmarks</a>.
+            Raw results as JSON: <a className="sa-link" href="/api/benchmarks">/api/benchmarks</a> ?{' '}
+            <Link className="sa-link" href="/benchmark/methodology">Read full methodology</Link>.
           </p>
         </section>
+        <ProofTrustCta />
       </main>
     </SaRoot>
   );
 }
+

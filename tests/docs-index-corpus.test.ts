@@ -11,7 +11,7 @@ const index = parseDocsIndex(JSON.parse(readFileSync("public/docs-search-index.j
 test("generated search contains the exact complete guide and service URL set", () => {
   assert.ok(index);
   const expected = [...DOCS_SECTIONS.flatMap((section) => section.pages.map((page) => page.href)), ...SERVICES.map((service) => `/docs/services/${service.id}`)].sort();
-  assert.equal(expected.length, 53);
+  assert.equal(expected.length, 54);
   assert.deepEqual(index.map((page) => page.href).sort(), expected);
 });
 

@@ -130,22 +130,23 @@
  *   (on each colour's own 16% tint the lowest is block at 5.58:1)
  * Primary button in dark: dark ink #13110F on #F29A6F = 8.64:1.
  */
+:root[data-theme="dark"] .sa,
 .sa[data-sa-theme='dark'] {
-  --sa-paper: 19 17 15;
-  --sa-surface: 28 25 22;
-  --sa-sunken: 14 12 10;
-  --sa-ink: 244 240 232;
-  --sa-muted: 184 177 166;
-  --sa-on-brand: 19 17 15;
+  --sa-paper: 17 17 19;
+  --sa-surface: 24 24 27;
+  --sa-sunken: 12 12 14;
+  --sa-ink: 244 244 245;
+  --sa-muted: 161 161 170;
+  --sa-on-brand: 17 17 19;
   --sa-brand: 242 154 111;
   --sa-brand-press: 247 177 142;
   --sa-allow: 74 222 128;
   --sa-redact: 251 191 36;
   --sa-rewrite: 125 211 252;
   --sa-block: 251 113 133;
-  --sa-review: 184 177 166;
-  --sa-hairline: 58 53 46;
-  --sa-control: 138 131 121; /* 5.03:1 on paper, 4.67:1 on surface */
+  --sa-review: 161 161 170;
+  --sa-hairline: 39 39 42;
+  --sa-control: 113 113 122;
   --sa-focus: 125 211 252;
   color-scheme: dark;
 }

@@ -1,24 +1,8 @@
-/**
- * Brand colours as literals, for contexts that cannot read CSS.
+﻿/**
+ * Brand colours as literals, for contexts that cannot read CSS, plus centralized
+ * Phase -1 Naming Gate identity constants (`BRAND_IDENTITY`).
  *
- * Most of the product gets its colours from Tailwind, which resolves through
- * `tailwind.config.ts` — that indirection is what let the whole site switch from
- * dark to light by editing one file. Four contexts have no access to it:
- *
- *   - **Email HTML** (`app/api/admin/queries/reply`). Mail clients strip
- *     `<style>` and none support CSS variables, so every colour has to be an
- *     inline literal.
- *   - **The embeddable badge** (`app/badge.js`). It runs on a *customer's* page,
- *     where our stylesheet does not exist.
- *   - **`next/og` cards.** Satori never loads the stylesheet. See `lib/og/theme.ts`.
- *   - **PDF and report generation**, which paints via a drawing API.
- *
- * Those four kept the old dark teal (`#31d7c8`) for exactly as long as nobody
- * noticed, because no config change can reach a literal. Naming them here makes
- * the next palette change one file instead of a search, and lets
- * `scripts/audit-hardcoded-colors.mjs` treat every *other* literal as a defect.
- *
- * Keep in sync with `:root` in app/globals.css.
+ * Keep colour tokens in sync with `:root` in app/globals.css.
  */
 
 /** Sampled from `public/logo_circle_whiter.png`. Graphic use only — 3.06:1 on white. */
@@ -26,11 +10,6 @@ export const BRAND_MARK = "#f96403";
 
 /**
  * The accessible brand step: 5.96:1 on white, and white-on-it is also 5.96:1.
- *
- * One notch darker than the obvious orange-700 (#c2410c) — see the note in
- * tailwind.config.ts. Brand text is frequently drawn on a brand *tint*, and that
- * tint stacks when a chip nests inside a tinted panel, which put #c2410c under
- * 4.5:1 on the real DOM.
  */
 export const BRAND = "#b23b0b";
 export const BRAND_DARK = "#9a3412";
@@ -52,10 +31,6 @@ export const INK = {
 
 /**
  * Severity ramp for reports and scan results.
- *
- * Every step clears 4.5:1 on white, so a severity label is legible as plain text
- * and does not depend on a coloured chip behind it. The old values were the
- * Tailwind 500/600 steps, which fail as text on a light background.
  */
 export const SEVERITY = {
   critical: "#be123c",
@@ -63,4 +38,35 @@ export const SEVERITY = {
   medium: "#b45309",
   low: "#4d7c0f",
   safe: "#15803d",
+} as const;
+
+/**
+ * Centralized Phase -1 Naming Gate configuration.
+ * Update here + `lib/seo/schema.ts` + 301 redirect map if a rebrand is confirmed.
+ */
+export const BRAND_IDENTITY = {
+  name: "SoterAI",
+  alternateNames: ["Soter AI", "soterai.in"] as const,
+  domain: "soterai.in",
+  siteUrl: process.env.NEXT_PUBLIC_APP_URL ?? "https://soterai.in",
+  apiHost: "api.soterai.in",
+  supportEmail: "support@soterai.in",
+  securityEmail: "security@soterai.in",
+  tagline: "AI Security Command Layer for LLMs and Agents",
+  logoPath: "/logo.svg",
+  defaultOgImage: "/og-card/default.png",
+  packages: {
+    jsSdk: "@soterai/core",
+    pythonSdk: "soter",
+    n8nNode: "n8n-nodes-soterai",
+    ideExtensionId: "soterai.soterai-ide-guard",
+    ideExtensionVersion: "1.3.1",
+  },
+  sameAs: [
+    "https://open-vsx.org/extension/soterai/soterai-ide-guard",
+    "https://marketplace.visualstudio.com/items?itemName=soterai.soterai-ide-guard",
+    "https://www.npmjs.com/package/@soterai/core",
+    "https://pypi.org/project/soter/",
+    "https://www.npmjs.com/package/n8n-nodes-soterai",
+  ] as const,
 } as const;

@@ -1,8 +1,8 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { ReadinessPage } from "@/lib/compliance/publicContent";
 
 export const metadata: Metadata = {
-  title: "SOC 2 Readiness",
+  title: "SOC 2 AI Security Readiness & Controls",
   description:
     "SoterAI SOC 2 readiness: access control, change management, vulnerability management, audit logging, backup/restore, incident response and vendor risk.",
   alternates: { canonical: "/compliance/soc2-readiness" },
@@ -16,3 +16,4 @@ export default function Soc2ReadinessPage() {
     </ReadinessPage>
   );
 }
+

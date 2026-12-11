@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
+import { useMemo, useState } from "react";
 import {
   BarChart3,
   BookOpen,
@@ -12,6 +12,7 @@ import {
   CodeXml,
   CreditCard,
   Crosshair,
+  DatabaseZap,
   Download,
   Eye,
   EyeOff,
@@ -45,25 +46,9 @@ import {
   Wallet,
   Webhook,
   Wifi,
-  DatabaseZap,
+  X,
 } from "lucide-react";
 
-// ── Hero product definitions ────────────────────────────────────────────
-
-/**
- * A top-level product area with its own sub-navigation.
- *
- * The `accent` / `gradient` / `border` / `iconBg` fields were removed. Each of
- * the two products carried its own colour identity — orange for Agent Control,
- * violet for Usage Governance — rendered as a gradient-filled, coloured-border
- * card in the sidebar, with the accent then re-used for that product's active
- * link colour.
- *
- * That is two competing brand colours inside the navigation of a product whose
- * brand colour is teal, and it meant "active" was a different colour depending
- * on which section you were in. Active state is now one colour everywhere,
- * which is the only way a user can learn to read it.
- */
 export interface HeroProduct {
   label: string;
   description: string;
@@ -111,8 +96,6 @@ export const heroProducts: HeroProduct[] = [
   },
 ];
 
-// ── Collapsed group definitions ─────────────────────────────────────────
-
 export interface NavGroup {
   label: string;
   items: { Icon: typeof Gauge; label: string; href: string; badge?: string; status?: "Stable" | "Beta" | "Labs" }[];
@@ -123,20 +106,19 @@ export const navGroups: NavGroup[] = [
     label: "Guard Operations",
     items: [
       { Icon: BarChart3, label: "Overview", href: "/dashboard" },
-      { Icon: ScrollText, label: "Guard logs", href: "/dashboard/logs", status: "Stable" },
+      { Icon: ScrollText, label: "Guard logs", href: "/dashboard/logs" },
       { Icon: FileBarChart, label: "Reports", href: "/dashboard/reports" },
       { Icon: TrendingUp, label: "Customer success", href: "/dashboard/customer-success" },
       { Icon: Eye, label: "Detection feedback", href: "/dashboard/detection-feedback" },
-      { Icon: Radio, label: "Agent Monitor", href: "/dashboard/agent-control", status: "Stable" },
     ],
   },
   {
     label: "Security Tools",
     items: [
-      { Icon: CodeXml, label: "AI Code Review", href: "/dashboard/code-security", badge: "NEW" },
-      { Icon: Puzzle, label: "Browser Extension", href: "/dashboard/browser-extension", badge: "NEW" },
+      { Icon: CodeXml, label: "AI Code Review", href: "/dashboard/code-security" },
+      { Icon: Puzzle, label: "Browser Extension", href: "/dashboard/browser-extension" },
       { Icon: DatabaseZap, label: "RAG security", href: "/dashboard/rag" },
-      { Icon: FileSearch, label: "Model scanner", href: "/dashboard/security/model-scan", badge: "NEW" },
+      { Icon: FileSearch, label: "Model scanner", href: "/dashboard/security/model-scan" },
       { Icon: EyeOff, label: "Shadow AI", href: "/dashboard/shadow-ai" },
       { Icon: Swords, label: "Red team lab", href: "/dashboard/redteam/lab" },
       { Icon: Wallet, label: "Cost firewall", href: "/dashboard/cost-firewall" },
@@ -153,7 +135,21 @@ export const navGroups: NavGroup[] = [
       { Icon: BookOpen, label: "Evidence vault", href: "/dashboard/evidence-vault" },
       { Icon: ShieldCheck, label: "Security badges", href: "/dashboard/badges" },
       { Icon: Download, label: "Audit exports", href: "/dashboard/exports" },
-      { Icon: ScrollText, label: "Audit Log", href: "/dashboard/usage-governance/audit", status: "Beta" },
+    ],
+  },
+  {
+    label: "Workspace & Account",
+    items: [
+      { Icon: FolderKanban, label: "Projects", href: "/dashboard/projects" },
+      { Icon: KeyRound, label: "API keys", href: "/dashboard/api-keys" },
+      { Icon: SlidersHorizontal, label: "Policy engine", href: "/dashboard/policy" },
+      { Icon: Webhook, label: "Webhooks", href: "/dashboard/webhooks" },
+      { Icon: Puzzle, label: "Integrations", href: "/dashboard/integrations" },
+      { Icon: Fingerprint, label: "SSO & SCIM", href: "/dashboard/enterprise/sso", status: "Beta" },
+      { Icon: CreditCard, label: "Pricing & billing", href: "/dashboard/billing" },
+      { Icon: ListChecks, label: "Onboarding", href: "/dashboard/onboarding" },
+      { Icon: LifeBuoy, label: "Support", href: "/dashboard/support" },
+      { Icon: Settings, label: "Settings", href: "/dashboard/settings" },
     ],
   },
   {
@@ -166,233 +162,301 @@ export const navGroups: NavGroup[] = [
       { Icon: Settings, label: "Branding", href: "/dashboard/agency/settings" },
     ],
   },
-  {
-    label: "Account",
-    items: [
-      { Icon: FolderKanban, label: "Projects", href: "/dashboard/projects", status: "Beta" },
-      { Icon: KeyRound, label: "API keys", href: "/dashboard/api-keys", status: "Stable" },
-      { Icon: SlidersHorizontal, label: "Policy engine", href: "/dashboard/policy" },
-      { Icon: Webhook, label: "Webhooks", href: "/dashboard/webhooks" },
-      { Icon: ListChecks, label: "Onboarding", href: "/dashboard/onboarding" },
-      { Icon: LifeBuoy, label: "Support", href: "/dashboard/support" },
-      { Icon: CreditCard, label: "Pricing & billing", href: "/dashboard/billing", status: "Beta" },
-      { Icon: Settings, label: "Settings", href: "/dashboard/settings" },
-      { Icon: Puzzle, label: "Integrations", href: "/dashboard/integrations", status: "Beta" },
-      { Icon: Fingerprint, label: "SSO & SCIM", href: "/dashboard/enterprise/sso", status: "Beta" },
-    ],
-  },
-  {
-    label: "Docs & Help",
-    items: [
-      { Icon: HelpCircle, label: "Docs & Help", href: "/docs" },
-    ],
-  },
 ];
-
-// ── Component ───────────────────────────────────────────────────────────
 
 export function DashboardSidebar({ onClose }: { onClose?: () => void }) {
   const pathname = usePathname();
-  const isActive = (href: string) =>
-    href === "/dashboard" ? pathname === href : pathname?.startsWith(href);
+  const [filter, setFilter] = useState("");
 
-  const [expandedHero, setExpandedHero] = useState<string | null>(() => {
-    for (const p of heroProducts) {
-      if (pathname?.startsWith(p.href) || p.items.some((i) => pathname?.startsWith(i.href))) {
-        return p.label;
+  const isActive = (href: string) =>
+    href === "/dashboard" ? pathname === href : pathname === href || pathname?.startsWith(`${href}/`);
+
+  const [expandedSections, setExpandedSections] = useState<Record<string, boolean>>(() => {
+    const initial: Record<string, boolean> = { "Guard Operations": true };
+    for (const product of heroProducts) {
+      if (isActive(product.href) || product.items.some((i) => isActive(i.href))) {
+        initial[product.label] = true;
       }
     }
-    return null;
+    for (const group of navGroups) {
+      if (group.items.some((i) => isActive(i.href))) {
+        initial[group.label] = true;
+      }
+    }
+    return initial;
   });
 
-  const [expandedGroup, setExpandedGroup] = useState<string | null>(() => {
-    for (const g of navGroups) {
-      if (g.items.some((i) => isActive(i.href))) return g.label;
-    }
-    return null;
-  });
+  const normalizedFilter = filter.trim().toLowerCase();
+
+  const filteredProducts = useMemo(() => {
+    if (!normalizedFilter) return heroProducts;
+    return heroProducts
+      .map((product) => {
+        const matchesHeader = product.label.toLowerCase().includes(normalizedFilter);
+        const items = matchesHeader
+          ? product.items
+          : product.items.filter((i) => i.label.toLowerCase().includes(normalizedFilter));
+        return { ...product, items, matchesHeader };
+      })
+      .filter((p) => p.matchesHeader || p.items.length > 0);
+  }, [normalizedFilter]);
+
+  const filteredGroups = useMemo(() => {
+    if (!normalizedFilter) return navGroups;
+    return navGroups
+      .map((group) => ({
+        ...group,
+        items: group.items.filter(
+          (i) =>
+            i.label.toLowerCase().includes(normalizedFilter) ||
+            group.label.toLowerCase().includes(normalizedFilter),
+        ),
+      }))
+      .filter((g) => g.items.length > 0);
+  }, [normalizedFilter]);
+
+  function toggleSection(key: string) {
+    setExpandedSections((prev) => ({ ...prev, [key]: !prev[key] }));
+  }
 
   return (
-    // No `card` wrapper. The sidebar is chrome, not content — giving it a card
-    // border and glow made it compete visually with the actual data panels beside
-    // it, and nested the sticky container inside a bordered box that then clipped
-    // its own scroll shadow.
-    <div className="pb-6">
-      <Link
-        href="/dashboard/onboarding"
-        onClick={onClose}
-        className="mb-4 flex items-center gap-3 rounded-lg border border-cyan/25 bg-cyan/10 px-3 py-2.5 text-sm font-semibold text-cyan transition-colors hover:border-cyan/40 hover:bg-cyan/15"
-      >
-        <ListChecks size={16} aria-hidden="true" className="shrink-0" />
-        <span className="flex-1">Start here</span>
-        <span className="text-[10px] font-bold uppercase tracking-micro">2 min</span>
-      </Link>
+    <div className="flex h-full flex-col">
+      {/* Sidebar Quick Filter */}
+      <div className="px-3 pt-4 pb-2">
+        <div className="relative">
+          <Search
+            size={13}
+            aria-hidden="true"
+            className="pointer-events-none absolute left-2.5 top-1/2 -translate-y-1/2 text-[var(--text-muted)]"
+          />
+          <input
+            id="sidebar-nav-filter"
+            name="sidebar-nav-filter"
+            type="text"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            placeholder="Filter navigation..."
+            aria-label="Filter dashboard navigation"
+            className="h-8 w-full rounded-lg border border-[var(--border)] bg-[var(--bg)] pl-8 pr-7 text-xs text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
+          />
+          {filter && (
+            <button
+              type="button"
+              onClick={() => setFilter("")}
+              aria-label="Clear navigation filter"
+              className="absolute right-1.5 top-1/2 -translate-y-1/2 rounded p-0.5 text-[var(--text-muted)] hover:text-[var(--text)]"
+            >
+              <X size={12} aria-hidden="true" />
+            </button>
+          )}
+        </div>
+      </div>
 
-      <nav className="space-y-3" aria-label="Dashboard navigation">
-        {/* ── Hero Products ── */}
-        {heroProducts.map((product) => {
-          const isExpanded = expandedHero === product.label;
+      {/* Scrollable Navigation */}
+      <nav className="flex-1 space-y-4 overflow-y-auto px-3 py-2" aria-label="Dashboard navigation">
+        {/* Core Operations */}
+        {!normalizedFilter && (
+          <div className="space-y-0.5">
+            <p className="px-2.5 pb-1 text-[10px] font-semibold uppercase tracking-eyebrow text-[var(--text-muted)]">
+              Workspace
+            </p>
+            {[
+              { Icon: BarChart3, label: "Overview", href: "/dashboard" },
+              { Icon: ScrollText, label: "Guard logs", href: "/dashboard/logs" },
+              { Icon: Gauge, label: "Agent control", href: "/dashboard/agent-control" },
+              { Icon: Landmark, label: "Usage governance", href: "/dashboard/usage-governance" },
+            ].map((item) => {
+              const active = isActive(item.href);
+              return (
+                <Link
+                  key={item.href}
+                  href={item.href}
+                  onClick={onClose}
+                  aria-current={active ? "page" : undefined}
+                  className={`flex items-center gap-2.5 rounded-r-md border-l-2 py-1.5 pl-2.5 pr-2.5 text-[13px] transition-colors ${
+                    active
+                      ? "border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent-soft-text)]"
+                      : "border-transparent font-medium text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+                  }`}
+                >
+                  <item.Icon size={15} aria-hidden="true" className="shrink-0" />
+                  <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                </Link>
+              );
+            })}
+          </div>
+        )}
+
+        {/* Control Plane Domains (Agent Control & Usage Governance) */}
+        {filteredProducts.map((product) => {
           const isProductActive =
             isActive(product.href) || product.items.some((i) => isActive(i.href));
+          const isExpanded = Boolean(normalizedFilter) || Boolean(expandedSections[product.label]);
 
           return (
-            <div
-              key={product.label}
-              className="rounded-card border border-slate-800 bg-slate-900/40 p-1"
-            >
-              {/* Product header */}
+            <div key={product.label} className="space-y-1">
               <button
-                onClick={() => setExpandedHero(isExpanded ? null : product.label)}
-                className="flex w-full items-center gap-3 rounded-md px-3 py-2.5 text-left transition-colors hover:bg-slate-800/60"
+                type="button"
+                onClick={() => toggleSection(product.label)}
                 aria-expanded={isExpanded}
+                className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors hover:bg-[var(--surface-2)]"
               >
-                <span
-                  className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-md border ${
-                    isProductActive
-                      ? "border-cyan/30 bg-cyan/10 text-cyan"
-                      : "border-slate-700/60 bg-slate-900/60 text-slate-400"
-                  }`}
-                >
-                  <product.Icon size={16} aria-hidden="true" />
-                </span>
-                <div className="min-w-0 flex-1">
-                  <p className={`text-sm font-semibold ${isProductActive ? "text-cyan" : "text-slate-100"}`}>
+                <span className="flex min-w-0 items-center gap-2">
+                  <product.Icon
+                    size={13}
+                    aria-hidden="true"
+                    className={isProductActive ? "text-[var(--accent)]" : "text-[var(--text-muted)]"}
+                  />
+                  <span
+                    className={`truncate text-[10px] font-semibold uppercase tracking-eyebrow ${
+                      isProductActive ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
+                    }`}
+                  >
                     {product.label}
-                  </p>
-                  <p className="text-[10px] text-slate-500">{product.description}</p>
-                </div>
-                <ChevronDown
-                  size={14}
-                  aria-hidden="true"
-                  className={`shrink-0 text-slate-500 transition-transform duration-200 ${isExpanded ? "rotate-180" : ""}`}
-                />
-              </button>
-
-              {/* Product overview link */}
-              <Link
-                href={product.href}
-                onClick={onClose}
-                className={`mx-1 flex items-center gap-3 rounded-md px-3 py-1.5 text-sm transition-colors ${
-                  isActive(product.href) && !product.items.some((i) => isActive(i.href))
-                    ? "bg-cyan/10 font-medium text-cyan"
-                    : "text-slate-300 hover:bg-slate-800/60 hover:text-slate-100"
-                }`}
-              >
-                <product.Icon size={14} aria-hidden="true" />
-                <span>Overview</span>
-              </Link>
-
-              {/* Expandable sub-items */}
-              <div
-                className={`overflow-hidden transition-all duration-200 ${
-                  isExpanded ? "max-h-[600px] opacity-100" : "max-h-0 opacity-0"
-                }`}
-              >
-                <ul className="mx-1 space-y-0.5 pb-1">
-                  {product.items.map((item) => (
-                    <li key={item.href}>
-                      <Link
-                        href={item.href}
-                        onClick={onClose}
-                        aria-current={isActive(item.href) ? "page" : undefined}
-                        className={`flex items-center gap-2.5 rounded-md px-3 py-1.5 text-xs transition-colors ${
-                          isActive(item.href)
-                            ? "bg-cyan/10 font-medium text-cyan"
-                            : "text-slate-400 hover:bg-slate-800/60 hover:text-slate-100"
-                        }`}
-                      >
-                        <item.Icon size={13} aria-hidden="true" className="shrink-0" />
-                        <span className="min-w-0 truncate">{item.label}</span>
-                      </Link>
-                    </li>
-                  ))}
-                </ul>
-              </div>
-            </div>
-          );
-        })}
-
-        {/* ── Collapsible Groups ── */}
-        {navGroups.map((group) => {
-          const isExpanded = expandedGroup === group.label;
-          const isGroupActive = group.items.some((i) => isActive(i.href));
-
-          return (
-            <div key={group.label}>
-              <button
-                onClick={() => setExpandedGroup(isExpanded ? null : group.label)}
-                className="flex w-full items-center justify-between rounded-md px-3 py-2 text-left transition-colors hover:bg-slate-900/50"
-                aria-expanded={isExpanded}
-              >
-                <span
-                  className={`text-[10px] font-bold uppercase tracking-micro ${
-                    isGroupActive ? "text-cyan" : "text-slate-500"
-                  }`}
-                >
-                  {group.label}
+                  </span>
                 </span>
                 <ChevronDown
                   size={12}
                   aria-hidden="true"
-                  className={`shrink-0 text-slate-500 transition-transform ${isExpanded ? "rotate-180" : ""}`}
+                  className={`shrink-0 text-[var(--text-muted)] transition-transform duration-150 ${
+                    isExpanded ? "rotate-180" : ""
+                  }`}
                 />
               </button>
 
-              <div
-                className={`overflow-hidden transition-all duration-200 ${
-                  isExpanded || isGroupActive ? "max-h-[600px] opacity-100" : "max-h-0 opacity-0"
-                }`}
-              >
+              {isExpanded && (
                 <ul className="space-y-0.5">
-                  {group.items.map((item) => {
-                    const { Icon, label, href } = item;
-                    const badge = item.badge ?? null;
-                    const status = item.status ?? null;
+                  <li>
+                    <Link
+                      href={product.href}
+                      onClick={onClose}
+                      aria-current={pathname === product.href ? "page" : undefined}
+                      className={`flex items-center gap-2.5 rounded-r-md border-l-2 py-1.5 pl-2.5 pr-2.5 text-[13px] transition-colors ${
+                        pathname === product.href
+                          ? "border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent-soft-text)]"
+                          : "border-transparent text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+                      }`}
+                    >
+                      <product.Icon size={14} aria-hidden="true" className="shrink-0" />
+                      <span className="min-w-0 flex-1 truncate">Control center</span>
+                    </Link>
+                  </li>
+                  {product.items.map((item) => {
+                    const active = isActive(item.href);
                     return (
-                      <li key={href}>
+                      <li key={item.href}>
                         <Link
-                          href={href}
+                          href={item.href}
                           onClick={onClose}
-                          aria-current={isActive(href) ? "page" : undefined}
-                          className={`flex items-center gap-3 rounded-lg border-l-2 py-2 pl-2.5 pr-3 text-sm transition-colors ${
-                            isActive(href)
-                              ? "border-cyan bg-cyan/10 font-medium text-slate-100"
-                              : "border-transparent text-slate-400 hover:border-slate-600 hover:bg-slate-900/60 hover:text-slate-100"
+                          aria-current={active ? "page" : undefined}
+                          className={`flex items-center gap-2.5 rounded-r-md border-l-2 py-1.5 pl-2.5 pr-2.5 text-[13px] transition-colors ${
+                            active
+                              ? "border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent-soft-text)]"
+                              : "border-transparent text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
                           }`}
                         >
-                          <Icon size={15} aria-hidden="true" className="shrink-0" />
-                          <span className="min-w-0 flex-1 truncate">{label}</span>
-                          {badge && (
-                            <span className="badge-brand shrink-0 !px-1.5 !py-0 !text-[9px] !font-bold">
-                              {badge}
-                            </span>
-                          )}
-                          {/* Maturity label. Kept as text rather than a colour dot:
-                              "Beta" is information the operator needs before relying
-                              on a control, and a bare coloured dot conveys nothing. */}
-                          {status && (
-                            <span
-                              className={`shrink-0 text-[10px] ${
-                                status === "Stable"
-                                  ? "text-emerald-400/90"
-                                  : status === "Beta"
-                                    ? "text-amber-400/90"
-                                    : "text-violet-400/90"
-                              }`}
-                            >
-                              {status}
-                            </span>
-                          )}
+                          <item.Icon size={14} aria-hidden="true" className="shrink-0" />
+                          <span className="min-w-0 flex-1 truncate">{item.label}</span>
                         </Link>
                       </li>
                     );
                   })}
                 </ul>
-              </div>
+              )}
             </div>
           );
         })}
+
+        {/* Remaining Collapsible Domain Groups */}
+        {filteredGroups
+          .filter((g) => normalizedFilter || g.label !== "Guard Operations")
+          .map((group) => {
+            const isGroupActive = group.items.some((i) => isActive(i.href));
+            const isExpanded = Boolean(normalizedFilter) || Boolean(expandedSections[group.label]) || isGroupActive;
+
+            return (
+              <div key={group.label} className="space-y-1">
+                <button
+                  type="button"
+                  onClick={() => toggleSection(group.label)}
+                  aria-expanded={isExpanded}
+                  className="flex w-full items-center justify-between gap-2 rounded-md px-2.5 py-1.5 text-left transition-colors hover:bg-[var(--surface-2)]"
+                >
+                  <span
+                    className={`truncate text-[10px] font-semibold uppercase tracking-eyebrow ${
+                      isGroupActive ? "text-[var(--accent)]" : "text-[var(--text-muted)]"
+                    }`}
+                  >
+                    {group.label}
+                  </span>
+                  <ChevronDown
+                    size={12}
+                    aria-hidden="true"
+                    className={`shrink-0 text-[var(--text-muted)] transition-transform duration-150 ${
+                      isExpanded ? "rotate-180" : ""
+                    }`}
+                  />
+                </button>
+
+                {isExpanded && (
+                  <ul className="space-y-0.5">
+                    {group.items.map((item) => {
+                      const active = isActive(item.href);
+                      return (
+                        <li key={item.href}>
+                          <Link
+                            href={item.href}
+                            onClick={onClose}
+                            aria-current={active ? "page" : undefined}
+                            className={`flex items-center gap-2.5 rounded-r-md border-l-2 py-1.5 pl-2.5 pr-2.5 text-[13px] transition-colors ${
+                              active
+                                ? "border-[var(--accent)] bg-[var(--accent-soft)] font-semibold text-[var(--accent-soft-text)]"
+                                : "border-transparent text-[var(--text-muted)] hover:bg-[var(--surface-2)] hover:text-[var(--text)]"
+                            }`}
+                          >
+                            <item.Icon size={14} aria-hidden="true" className="shrink-0" />
+                            <span className="min-w-0 flex-1 truncate">{item.label}</span>
+                            {item.status && (
+                              <span className="shrink-0 rounded border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 text-[10px] font-medium text-[var(--text-muted)]">
+                                {item.status}
+                              </span>
+                            )}
+                          </Link>
+                        </li>
+                      );
+                    })}
+                  </ul>
+                )}
+              </div>
+            );
+          })}
+
+        {normalizedFilter && filteredProducts.length === 0 && filteredGroups.length === 0 && (
+          <p className="px-2.5 py-4 text-xs text-[var(--text-muted)]">No matching controls.</p>
+        )}
       </nav>
+
+      {/* Pinned Utility Footer */}
+      <div className="border-t border-[var(--border)] px-3 py-3">
+        <div className="grid grid-cols-2 gap-1.5">
+          <Link
+            href="/dashboard/onboarding"
+            onClick={onClose}
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
+          >
+            <ListChecks size={13} className="text-[var(--accent)]" aria-hidden="true" />
+            <span>Setup</span>
+          </Link>
+          <Link
+            href="/docs"
+            onClick={onClose}
+            className="flex items-center justify-center gap-1.5 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-2.5 py-1.5 text-xs font-medium text-[var(--text)] transition-colors hover:bg-[var(--surface-2)]"
+          >
+            <HelpCircle size={13} className="text-[var(--text-muted)]" aria-hidden="true" />
+            <span>{"Docs & Help"}</span>
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

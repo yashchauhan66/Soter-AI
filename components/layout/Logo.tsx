@@ -7,8 +7,8 @@ export const BRAND_ICON_PATH = "/brand/selected/symbol.png";
 export function getBrandPreviewIcon(): string | undefined {
   const image = process.env.NEXT_PUBLIC_SOTER_PREVIEW_ICON_DATA;
   return process.env.NODE_ENV === "development" &&
-    process.env.NEXT_PUBLIC_SOTER_BRAND_PREVIEW === "option-2" &&
-    image?.startsWith("data:image/png;base64,")
+    typeof image === "string" &&
+    image.startsWith("data:image/")
     ? image
     : undefined;
 }
@@ -33,7 +33,12 @@ export function Logo({
 }) {
   const previewIcon = getBrandPreviewIcon();
   return (
-    <span data-brand-lockup="sentinel-s" data-brand-geometry="selected-hexagon" data-brand-lettering="signature" className={`inline-flex items-center gap-2 ${className ?? ""}`}>
+    <span
+      data-brand-lockup="sentinel-s"
+      data-brand-geometry="selected-hexagon"
+      data-brand-lettering="signature"
+      className={`inline-flex items-center gap-2 ${className ?? ""}`}
+    >
       <Image
         src={previewIcon ?? BRAND_ICON_PATH}
         alt=""
@@ -46,7 +51,7 @@ export function Logo({
       {showWordmark && (
         <span
           id={wordmarkId}
-          className="soter-wordmark whitespace-nowrap leading-none text-slate-100"
+          className="soter-wordmark whitespace-nowrap leading-none text-[var(--text)]"
           style={{ fontSize: size * 0.78 }}
         >
           SoterAI

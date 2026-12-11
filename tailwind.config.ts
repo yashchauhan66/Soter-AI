@@ -283,10 +283,10 @@ const config: Config = {
   theme: {
     extend: {
       fontFamily: {
-        sans: ["var(--font-sa-display)", "Nirmala UI", "Georgia", "serif"],
-        /** Headings and the editorial voice. Newsreader, weights 400-600 only. */
-        display: ["var(--font-sa-display)", "Iowan Old Style", "Palatino Linotype", "Palatino", "Georgia", "serif"],
-        mono: ["var(--font-sa-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
+        sans: ["var(--font-inter)", "Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        /** Crisp geometric sans-serif headings with tight tracking. */
+        display: ["var(--font-inter)", "Inter", "-apple-system", "BlinkMacSystemFont", "Segoe UI", "sans-serif"],
+        mono: ["var(--font-jetbrains-mono)", "var(--font-sa-mono)", "ui-monospace", "SFMono-Regular", "Menlo", "Consolas", "monospace"],
       },
 
       colors: {

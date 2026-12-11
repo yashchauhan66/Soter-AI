@@ -40,11 +40,12 @@ type SiteChromeProps = {
 export function SiteChrome({ children, footer }: SiteChromeProps) {
   const pathname = usePathname() ?? "/";
   const adminRoute = pathname === "/admin" || pathname.startsWith("/admin/");
+  const authRoute = pathname === "/signin" || pathname === "/signup";
   const dashboardRoute = pathname === "/dashboard" || pathname.startsWith("/dashboard/");
   const docsRoute = pathname === "/docs" || pathname.startsWith("/docs/");
 
-  // Admin ships its own full-bleed shell.
-  if (adminRoute) {
+  // Admin, auth, and dashboard console screens ship their own dedicated full-viewport shell.
+  if (adminRoute || authRoute || dashboardRoute) {
     return (
       <div id="main-content" tabIndex={-1}>
         {children}
@@ -57,8 +58,8 @@ export function SiteChrome({ children, footer }: SiteChromeProps) {
       {/* No announcement bar. The old one said "risk-free vibe coding", a security
           claim nothing supports, and it pushed the first screen down by 45px. The
           IDE extension has its own page and a place in the Integrations menu. */}
-      <header className={`site-header sticky top-0 z-header border-b border-slate-800 ${docsRoute ? "site-header--docs" : ""}`}>
-        <div className={`${docsRoute ? "site-docs-header-inner" : "container-page"} flex h-16 items-center gap-4`}>
+      <header className={`site-header sticky top-0 z-header border-b border-[var(--border)] ${docsRoute ? "site-header--docs" : ""}`}>
+        <div className={`${docsRoute ? "site-docs-header-inner" : "container-page"} flex h-16 items-center justify-between gap-6`}>
           <Link
             href="/"
             aria-label="soterai.in home"

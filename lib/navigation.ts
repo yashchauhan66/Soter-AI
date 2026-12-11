@@ -128,7 +128,7 @@ const evidenceGroups: NavGroup[] = [
     caption: "Each number comes with its test and its limits",
     links: [
       { href: "/benchmarks", label: "Benchmarks", desc: "Results, method and limits", icon: BarChart3 },
-      { href: "/benchmark", label: "Dataset and method", desc: "What the test set does and does not cover", icon: ScrollText },
+      { href: "/benchmark/methodology", label: "Dataset and method", desc: "What the test set does and does not cover", icon: ScrollText },
       { href: "/comparison", label: "Compare alternatives", desc: "A factual, dated comparison", icon: Scale },
       { href: "/case-studies", label: "Threat scenarios", desc: "How attacks unfold, step by step", icon: Newspaper },
     ],
@@ -268,7 +268,7 @@ export const FOOTER_NAV: NavGroup[] = [
     label: "Evidence",
     links: [
       { href: "/benchmarks", label: "Benchmarks" },
-      { href: "/benchmark", label: "Dataset and method" },
+      { href: "/benchmark/methodology", label: "Dataset and method" },
       { href: "/comparison", label: "Compare alternatives" },
       { href: "/case-studies", label: "Threat scenarios" },
       { href: "/limitations", label: "Known limitations" },

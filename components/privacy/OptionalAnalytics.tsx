@@ -34,7 +34,7 @@ function getSnapshot() {
 }
 const getServerSnapshot = () => 'unknown' as const;
 
-export function OptionalAnalytics({ gaId, cloudflareToken }: { gaId: string; cloudflareToken: string }) {
+export function OptionalAnalytics({ gaId, cloudflareToken, showBanner = true }: { gaId: string; cloudflareToken: string; showBanner?: boolean }) {
   const snapshot = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
   const [localChoice, setLocalChoice] = useState<AnalyticsConsent>(null);
   const [writeBlocked, setWriteBlocked] = useState(false);
@@ -73,6 +73,7 @@ export function OptionalAnalytics({ gaId, cloudflareToken }: { gaId: string; clo
 
   return (
     <>
+      {showBanner && (
       <section aria-label="Optional analytics preferences" className="border-t border-slate-800 bg-white text-sm text-slate-300">
         <div className="container-page flex flex-col gap-4 py-5 sm:flex-row sm:items-start sm:justify-between">
           <div className="max-w-2xl">
@@ -98,6 +99,7 @@ export function OptionalAnalytics({ gaId, cloudflareToken }: { gaId: string; clo
           </div>
         </div>
       </section>
+      )}
       {allowed && (
         <>
           {gaId ? <GoogleAnalytics gaId={gaId} /> : null}

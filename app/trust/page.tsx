@@ -1,11 +1,14 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import Link from 'next/link';
 import { PLAYGROUND_CTA_LABEL } from '@/lib/marketing/cta';
+import { ProofTrustCta, ProofTrustNav } from '@/components/sa/ProofTrustHub';
 import { Callout, DataTable, SaLinkButton } from '@/components/sa/primitives';
 import { SaRoot } from '@/components/sa/SaRoot';
 import { JsonLd } from '@/components/seo/JsonLd';
-import { buildMetadata } from '@/lib/seo/metadata';
-import { breadcrumbList } from '@/lib/seo/schema';
+import { CommandLayerDiagram } from '@/components/marketing/ArchitectureDiagram';
+import { Faq } from '@/components/sa/Faq';
+import { buildMetadata, faqPageLd } from '@/lib/seo/metadata';
+import { SITE_URL } from '@/lib/seo/schema';
 
 /**
  * Trust center. It lists what exists and what does not, in that order of honesty:
@@ -20,9 +23,9 @@ import { breadcrumbList } from '@/lib/seo/schema';
  * Title: 50 characters with the brand suffix. Description: 152.
  */
 export const metadata: Metadata = buildMetadata({
-  title: 'Trust Center: What We Hold and Do Not',
+  title: 'Trust Center: Security, Privacy & Controls',
   description:
-    'Certifications and audits we hold (none yet), how data is handled, the security controls we run, deployment options, and how to report a vulnerability.',
+    'Honest security posture: certifications (no SOC 2 or ISO 27001 yet), data handling, self-hosting options, active controls, and vulnerability disclosure.',
   path: '/trust',
 });
 
@@ -114,26 +117,71 @@ const DEPLOYMENT: Array<{ mode: string; detail: string }> = [
   { mode: 'Hybrid', detail: 'Check text in your own code with the SDK, with central policy and audit.' },
 ];
 
+const TRUST_FAQS: Array<{ q: string; a: string }> = [
+  {
+    q: 'Does SoterAI hold SOC 2 or ISO 27001 certification today?',
+    a: 'No. SoterAI publishes transparent readiness mappings and active security controls without claiming unissued certifications or external penetration tests.',
+  },
+  {
+    q: 'Can enterprises self-host SoterAI inside their own VPC?',
+    a: 'Yes. SoterAI can be self-hosted using Docker, PostgreSQL, and Redis so prompts, replies, and audit logs remain inside your own infrastructure.',
+  },
+  {
+    q: 'Does IDE Guard send source code or .env secrets to SoterAI servers?',
+    a: 'No. IDE Guard v1.3.1 runs 100% locally on the developer machine using AES-256-GCM vaulting and in-memory secret injection.',
+  },
+  {
+    q: 'How are audit logs exported for SIEM and compliance reviews?',
+    a: 'Decision records are redacted and exportable as HMAC-signed JSONL and CSV bundles for SIEM ingestion and internal security verification.',
+  },
+];
 export default function TrustPage() {
   return (
     <SaRoot>
       <JsonLd
-        data={breadcrumbList([
-          { name: 'Home', path: '/' },
-          { name: 'Trust center', path: '/trust' },
-        ])}
+        data={{
+          '@context': 'https://schema.org',
+          '@type': 'WebPage',
+          name: 'SoterAI Trust Center: Security, Privacy & Controls',
+          url: `${SITE_URL}/trust`,
+          inLanguage: 'en',
+        }}
       />
-      <main className="sa-page" style={{ paddingBlock: 'var(--sa-space-7) var(--sa-space-9)' }}>
+      <JsonLd data={faqPageLd(TRUST_FAQS)} />
+      <main className="sa-page" style={{ paddingBlock: 'var(--sa-space-6) var(--sa-space-9)' }}>
+        <ProofTrustNav active="/trust" />
         <header>
-          <p className="sa-eyebrow">Evidence</p>
+          <p className="sa-eyebrow">Trust · Security Posture</p>
           <h1 className="sa-h1" style={{ marginTop: 'var(--sa-space-3)' }}>
             What we hold, and what we do not.
           </h1>
           <p className="sa-lede" style={{ marginTop: 'var(--sa-space-4)' }}>
-            SoterAI is built and run by one person. This page lists the certifications and audits that exist (none yet), how data
-            is handled, the controls we run, and how to report a vulnerability. You remain responsible for secure design, access
-            control, monitoring and human oversight.
+            This Trust Center lists our actual certification status (no SOC 2 or ISO 27001 yet),
+            how data is handled, the runtime controls we enforce, and how to report a vulnerability.
+            You remain responsible for secure design, access control, monitoring, and human oversight.
           </p>
+          <div className="pt-kpi-grid" aria-label="Trust center summary">
+            <div className="pt-kpi-card pt-kpi-card--warn">
+              <span className="pt-kpi-label">SOC 2 / ISO 27001</span>
+              <span className="pt-kpi-value">Not held</span>
+              <span className="pt-kpi-note">Readiness guidance only · no unissued badge</span>
+            </div>
+            <div className="pt-kpi-card">
+              <span className="pt-kpi-label">Deployment</span>
+              <span className="pt-kpi-value">Self-Host</span>
+              <span className="pt-kpi-note">Docker / VPC option keeps prompts in your network</span>
+            </div>
+            <div className="pt-kpi-card">
+              <span className="pt-kpi-label">OWASP Alignment</span>
+              <span className="pt-kpi-value">LLM01?10</span>
+              <span className="pt-kpi-note">Mapped controls with explicit shared limits</span>
+            </div>
+            <div className="pt-kpi-card">
+              <span className="pt-kpi-label">Audit Trail</span>
+              <span className="pt-kpi-value">HMAC Signed</span>
+              <span className="pt-kpi-note">Tamper-evident decision &amp; redaction logs</span>
+            </div>
+          </div>
           <div className="sa-hero__actions">
             <SaLinkButton href="/benchmarks" large>
               Read the numbers and limits
@@ -218,6 +266,20 @@ export default function TrustPage() {
           </ul>
         </section>
 
+        <section className="sa-section" aria-labelledby="arch">
+          <div className="sa-section__head">
+            <h2 className="sa-h2" id="arch">Runtime control architecture</h2>
+          </div>
+          <CommandLayerDiagram />
+        </section>
+
+        <section className="sa-section" aria-labelledby="trust-faq">
+          <div className="sa-section__head">
+            <h2 className="sa-h2" id="trust-faq">Security &amp; trust questions</h2>
+          </div>
+          <Faq items={TRUST_FAQS} />
+        </section>
+
         <section className="sa-section" aria-labelledby="disclosure">
           <div className="sa-section__head">
             <h2 className="sa-h2" id="disclosure">
@@ -245,7 +307,9 @@ export default function TrustPage() {
             </SaLinkButton>
           </div>
         </section>
+        <ProofTrustCta />
       </main>
     </SaRoot>
   );
 }
+

@@ -2,29 +2,26 @@ import { SkeletonDashboard } from "@/components/ui/Skeleton";
 
 export default function DashboardLoading() {
   return (
-    <div className="container-page py-8">
-      <div className="grid gap-7 lg:grid-cols-[240px_1fr]">
-        <aside className="card h-fit animate-shimmer overflow-hidden border-slate-800/50 p-3">
-          <div className="mb-3 space-y-3 px-3 py-3">
-            <div className="h-3 w-20 rounded-xl bg-slate-800" />
-            <div className="h-4 w-28 rounded-xl bg-slate-800" />
-          </div>
-          {/* Sidebar skeleton items */}
+    <div className="dashboard-console min-h-screen bg-[var(--bg)]">
+      <div className="h-14 border-b border-[var(--border)] bg-[var(--surface)]" />
+      <div className="mx-auto flex w-full max-w-[1680px]">
+        <aside className="hidden w-[256px] shrink-0 border-r border-[var(--border)] bg-[var(--surface)] p-3 lg:block">
+          <div className="mb-4 h-8 rounded-lg bg-[var(--surface-2)]" />
           <div className="space-y-5">
             {[1, 2, 3].map((group) => (
-              <div key={group} className="px-3">
-                <div className="mb-2 h-2.5 w-14 rounded-xl bg-slate-800" />
-                <div className="space-y-1">
-                  {Array.from({ length: 4 }).map((_, item) => (
-                    <div key={item} className="h-9 rounded-xl bg-slate-800/60" />
-                  ))}
-                </div>
+              <div key={group} className="space-y-1.5">
+                <div className="h-2.5 w-16 rounded bg-[var(--surface-2)]" />
+                {Array.from({ length: 4 }).map((_, item) => (
+                  <div key={item} className="h-8 rounded-md bg-[var(--surface-2)]" />
+                ))}
               </div>
             ))}
           </div>
         </aside>
-        <section className="min-w-0">
-          <SkeletonDashboard />
+        <section className="min-w-0 flex-1 px-4 py-6 sm:px-6 lg:px-8 lg:py-8">
+          <div className="mx-auto w-full max-w-[1360px]">
+            <SkeletonDashboard />
+          </div>
         </section>
       </div>
     </div>

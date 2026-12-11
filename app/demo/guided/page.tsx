@@ -1,10 +1,10 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { ArrowRight, Clock } from "lucide-react";
 import { GuidedDemoFlow } from "@/components/marketing/GuidedDemoFlow";
 
 export const metadata: Metadata = {
-  title: "2-Minute Guided Demo",
+  title: "2-Minute Guided AI Firewall Walkthrough",
   description:
     "Watch one attack move through the control loop: a prompt injection attempt, a blocked tool action, human approval, an evidence report and an audit trace.",
   alternates: { canonical: "/demo/guided" },
@@ -12,7 +12,7 @@ export const metadata: Metadata = {
     images: [{ url: "/og-card/default.png", width: 1200, height: 630, alt: "SoterAI, the AI security command layer" }],
     title: "2-Minute Guided Demo | SoterAI",
     description:
-      "Injection → blocked tool call → human approval → evidence report → SIEM trace. The full agent-security loop in two minutes.",
+      "Injection â†’ blocked tool call â†’ human approval â†’ evidence report â†’ SIEM trace. The full agent-security loop in two minutes.",
     url: "/demo/guided",
   },
 };
@@ -30,7 +30,7 @@ export default function GuidedDemoPage() {
         </span>
       </div>
       <p className="mt-4 max-w-3xl text-slate-200">
-        This walkthrough follows a single prompt-injection attempt through every stage SoterAI runs in production — from
+        This walkthrough follows a single prompt-injection attempt through every stage SoterAI runs in production â€” from
         detection to a signed audit trace. It autoplays; pause or step through at your own pace. The scenario is
         illustrative and uses synthetic data.
       </p>
@@ -64,7 +64,7 @@ export default function GuidedDemoPage() {
         <div className="rounded-3xl bg-cyan p-10 text-center text-white">
           <h2 className="text-3xl font-black">Protect your agents in production.</h2>
           <p className="mx-auto mt-3 max-w-2xl text-[0.9375rem] leading-7 text-white">
-            Drop in the SDK, set a policy mode, and get this exact loop — block, approve, evidence, SIEM — out of the box.
+            Drop in the SDK, set a policy mode, and get this exact loop â€” block, approve, evidence, SIEM â€” out of the box.
           </p>
           <div className="mt-7 flex flex-col items-center justify-center gap-3 sm:flex-row">
             <Link href="/signup" className="inline-flex items-center gap-2 rounded-xl bg-ink px-6 py-3 font-semibold text-slate-100">
@@ -79,3 +79,4 @@ export default function GuidedDemoPage() {
     </main>
   );
 }
+

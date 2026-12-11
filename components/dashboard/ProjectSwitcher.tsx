@@ -1,5 +1,6 @@
 "use client";
 
+import { FolderKanban } from "lucide-react";
 import { usePathname, useRouter, useSearchParams } from "next/navigation";
 
 export function ProjectSwitcher({
@@ -20,16 +21,23 @@ export function ProjectSwitcher({
   }
 
   return (
-    <label className="flex items-center gap-2 rounded-xl border border-slate-800 bg-slate-950/60 px-3 py-2 text-sm">
-      <span className="text-slate-300">Project</span>
+    <label className="inline-flex h-9 items-center gap-2 rounded-[10px] border border-[var(--border)] bg-[var(--surface)] px-3 text-xs shadow-elevation-1 transition-colors hover:border-[var(--ec-border-hover)]">
+      <FolderKanban size={14} className="shrink-0 text-[var(--text-muted)]" aria-hidden="true" />
+      <span className="text-[var(--text-muted)]">Project</span>
       <select
+        id="project-switcher"
+        name="project"
         aria-label="Selected project"
-        className="bg-transparent font-semibold outline-none"
+        className="bg-transparent pr-1 font-semibold text-[var(--text)] outline-none"
         value={selectedId}
         onChange={(event) => selectProject(event.target.value)}
       >
         {projects.map((project) => (
-          <option className="bg-slate-950" key={project.id} value={project.id}>
+          <option
+            className="bg-[var(--surface)] text-[var(--text)]"
+            key={project.id}
+            value={project.id}
+          >
             {project.name}
           </option>
         ))}

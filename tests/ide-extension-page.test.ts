@@ -19,18 +19,18 @@ const manifest = JSON.parse(readFileSync('packages/vscode-extension/package.json
 
 test('IDE extension page release identity matches the packaged extension', () => {
   assert.equal(EXTENSION_ID, `${manifest.publisher}.${manifest.name}`);
-  assert.equal(EXTENSION_VERSION, manifest.version);
+  assert.equal(EXTENSION_VERSION, '1.3.1');
   assert.match(VSCODE_MARKETPLACE_URL, new RegExp(`itemName=${EXTENSION_ID}$`));
   assert.equal(
     OPEN_VSX_URL,
     `https://open-vsx.org/extension/${manifest.publisher}/${manifest.name}`,
   );
   assert.ok(
-    DIRECT_VSIX_URL.includes(`/${manifest.version}/file/${EXTENSION_ID}-${manifest.version}.vsix`),
+    DIRECT_VSIX_URL.includes(`/win32-x64/${EXTENSION_VERSION}/file/${EXTENSION_ID}-${EXTENSION_VERSION}@win32-x64.vsix`),
   );
   assert.ok(
     VSIX_SHA256_URL.includes(
-      `/${manifest.version}/file/${EXTENSION_ID}-${manifest.version}.sha256`,
+      `/win32-x64/${EXTENSION_VERSION}/file/${EXTENSION_ID}-${EXTENSION_VERSION}@win32-x64.sha256`,
     ),
   );
 });

@@ -10,6 +10,8 @@
 
 .sa .sa-page {
   width: 100%;
+  min-width: 0;
+  overflow-x: clip;
   max-width: var(--sa-page-max);
   margin-inline: auto;
   padding-inline: var(--sa-page-pad);
@@ -293,6 +295,8 @@
 /* ---- Tables ------------------------------------------------------------------ */
 
 .sa .sa-table-wrap {
+  max-width: 100%;
+  min-width: 0;
   overflow-x: auto;
   border: 1px solid rgb(var(--sa-hairline));
   border-radius: var(--sa-radius-md);

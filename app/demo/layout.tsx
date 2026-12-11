@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "AI Security Demos",
+  title: "Interactive AI Security & RAG Demos",
   description:
     "Explore SoterAI live demos: a guarded chatbot, a RAG workflow with document quarantine and ACL enforcement, and safe red-team scenarios.",
   alternates: { canonical: "/demo" },
@@ -17,3 +17,4 @@ export const metadata: Metadata = {
 export default function DemoLayout({ children }: { children: React.ReactNode }) {
   return children;
 }
+

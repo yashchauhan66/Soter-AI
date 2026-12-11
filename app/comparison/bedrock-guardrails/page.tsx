@@ -3,7 +3,7 @@ import { VsCompetitor, type VsContent } from "@/components/marketing/VsCompetito
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
-  title: "SoterAI vs Bedrock Guardrails: Facts",
+  title: "AWS Bedrock Guardrails Alternative vs SoterAI",
   description:
     "Amazon Bedrock Guardrails is AWS’s built-in guardrails service. Facts from AWS’s own docs, facts about SoterAI, and when each is the better choice.",
   path: "/comparison/bedrock-guardrails",

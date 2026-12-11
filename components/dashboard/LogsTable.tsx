@@ -1,3 +1,5 @@
+import Link from "next/link";
+import { KeyRound, Play, ShieldCheck } from "lucide-react";
 import { RiskBadge } from "@/components/guard/RiskBadge";
 import { Table, THead, TBody, TH, TR, TD } from "@/components/ui/DataTable";
 import { formatDate } from "@/lib/utils";
@@ -27,30 +29,29 @@ export interface LogRow {
 export function LogsTable({ logs }: { logs: LogRow[] }) {
   if (!logs.length) {
     return (
-      <div className="card p-10 text-center">
-        <h3 className="font-semibold text-slate-100">No guard decisions yet</h3>
-        <p className="mt-2 text-sm text-slate-400">Requests sent through input or output guard will appear here.</p>
+      <div className="card p-8 text-center">
+        <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-lg border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text-muted)]">
+          <ShieldCheck size={18} aria-hidden="true" />
+        </div>
+        <h3 className="mt-3 text-sm font-semibold text-[var(--text)]">No guard decisions yet</h3>
+        <p className="mx-auto mt-1 max-w-md text-xs leading-5 text-[var(--text-muted)]">
+          Input and output guard telemetry will stream here as soon as your application or playground sends its first guarded request.
+        </p>
+        <div className="mt-4 flex flex-wrap items-center justify-center gap-2.5">
+          <Link href="/dashboard/api-keys" className="button-primary button-sm">
+            <KeyRound size={13} aria-hidden="true" />
+            Create API key
+          </Link>
+          <Link href="/playground" className="button-secondary button-sm">
+            <Play size={13} aria-hidden="true" />
+            Test in Playground
+          </Link>
+        </div>
       </div>
     );
   }
 
   return (
-    /**
-     * Guard decision log.
-     *
-     * Uses the shared table primitives from `components/ui/DataTable.tsx`, which
-     * own the sticky header, the row rule weight, and the numeric-column
-     * alignment. Before that existed, this file was one of eleven different
-     * `<thead>` treatments in the codebase.
-     *
-     * Two conventions worth noting at this call site:
-     *
-     * - **Risk score is a numeric column** (`<TH numeric>` / `<TD numeric>`), so
-     *   it is right-aligned with tabular figures. It is the one column a reader
-     *   scans vertically, and proportional digits make that ragged.
-     * - **Rows are `interactive`** because each one opens a details disclosure.
-     *   A hover response on a row that does nothing would be a false affordance.
-     */
     <div className="card overflow-hidden">
       <div className="max-h-[70vh] overflow-auto">
         <Table label="Guard decisions" minWidth="54rem">
@@ -71,48 +72,50 @@ export function LogsTable({ logs }: { logs: LogRow[] }) {
               const displayText = log.redactedText ?? log.safeText;
               return (
                 <TR key={log.id} interactive>
-                  <TD numeric className="whitespace-nowrap">
+                  <TD numeric className="whitespace-nowrap text-xs text-[var(--text-muted)]">
                     {formatDate(log.createdAt)}
                   </TD>
-                  <TD className="text-slate-400">{log.direction}</TD>
+                  <TD className="text-xs font-medium text-[var(--text-muted)]">{log.direction}</TD>
                   <TD>
                     <RiskBadge action={log.action} />
                   </TD>
-                  <TD numeric className="font-semibold text-slate-100">
+                  <TD numeric className="font-semibold text-[var(--text)]">
                     {log.riskScore}
                   </TD>
-                  <TD className="max-w-48 text-xs text-slate-400">{log.riskTypes.join(", ")}</TD>
-                  <TD className="max-w-72">{log.reason}</TD>
+                  <TD className="max-w-48 text-xs text-[var(--text-muted)]">{log.riskTypes.join(", ")}</TD>
+                  <TD className="max-w-72 text-xs leading-5 text-[var(--text)]">{log.reason}</TD>
                   <TD>
                     <details className="min-w-64">
-                      <summary className="cursor-pointer text-sm font-medium text-cyan hover:underline">
+                      <summary className="cursor-pointer text-xs font-semibold text-[var(--accent)] hover:underline">
                         View details
                       </summary>
                       <div className="surface mt-3 space-y-3 p-4">
                         <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-micro text-slate-500">
+                          <p className="text-[11px] font-semibold uppercase tracking-micro text-[var(--text-muted)]">
                             Redacted / safe text
                           </p>
-                          <p className="mt-1.5 whitespace-pre-wrap break-words text-xs leading-5 text-slate-300">
+                          <p className="mt-1.5 whitespace-pre-wrap break-words text-xs leading-5 text-[var(--text)]">
                             {displayText ?? "No text retained for this decision."}
                           </p>
                         </div>
                         <div>
-                          <p className="text-[11px] font-semibold uppercase tracking-micro text-slate-500">Findings</p>
+                          <p className="text-[11px] font-semibold uppercase tracking-micro text-[var(--text-muted)]">
+                            Findings
+                          </p>
                           {findings.length ? (
                             findings.map((finding, index) => (
                               <div
-                                className="mt-2 border-t border-slate-800 pt-2 first:mt-1.5 first:border-t-0 first:pt-0"
+                                className="mt-2 border-t border-[var(--border)] pt-2 first:mt-1.5 first:border-t-0 first:pt-0"
                                 key={`${finding.label}-${index}`}
                               >
-                                <p className="text-xs font-semibold text-slate-200">
+                                <p className="text-xs font-semibold text-[var(--text)]">
                                   {finding.label} · {finding.severity}
                                 </p>
-                                <p className="mt-1 text-xs leading-5 text-slate-400">{finding.message}</p>
+                                <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">{finding.message}</p>
                               </div>
                             ))
                           ) : (
-                            <p className="mt-1.5 text-xs text-slate-400">No material findings.</p>
+                            <p className="mt-1.5 text-xs text-[var(--text-muted)]">No material findings.</p>
                           )}
                         </div>
                         <FeedbackButtons guardLogId={log.id} />

@@ -5,17 +5,19 @@ import { getSession, signIn } from "next-auth/react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { Loader2, LogIn } from "lucide-react";
+import { GoogleSignInButton } from "./GoogleSignInButton";
 
 function authErrorMessage(error?: string) {
   if (!error) return "";
   if (error === "CredentialsSignin") return "Email or password is incorrect, or the account email is not verified.";
+  if (error === "GoogleEmailUnverified") return "Your Google account email must be verified before signing in.";
+  if (error === "GoogleSsoOnly") return "This workspace requires SAML SSO. Please sign in through your identity provider.";
+  if (error === "GoogleAuthFailed" || error === "OAuthCallbackError" || error === "OAuthSignin") {
+    return "Could not complete Google sign-in. Please try again.";
+  }
   return "Could not sign in. Please try again.";
 }
 
-// Client-side input validation so obviously-bad input is caught before a
-// network round-trip and the user gets a specific, actionable message instead
-// of a generic "incorrect" from the server. The server (zod in auth.ts) remains
-// the source of truth; this is a UX layer, not a security boundary.
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 function validateCredentials(email: string, password: string) {
@@ -38,7 +40,17 @@ function safeCallbackUrl(value: string) {
   }
 }
 
-export function SignInForm({ callbackUrl, initialError, initialNotice }: { callbackUrl: string; initialError?: string; initialNotice?: string }) {
+export function SignInForm({
+  callbackUrl,
+  initialError,
+  initialNotice,
+  googleEnabled = false,
+}: {
+  callbackUrl: string;
+  initialError?: string;
+  initialNotice?: string;
+  googleEnabled?: boolean;
+}) {
   const router = useRouter();
   const [error, setError] = useState(authErrorMessage(initialError));
   const [loading, setLoading] = useState(false);
@@ -74,43 +86,87 @@ export function SignInForm({ callbackUrl, initialError, initialNotice }: { callb
       router.push(safeCallbackUrl(callbackUrl));
       router.refresh();
     } catch {
-      // Network/offline: no response ever arrived. Show an actionable message
-      // instead of a raw "Failed to fetch".
-      setError("Couldn't reach the server. Check your connection and try again.");
+      setError("Could not reach the server. Check your connection and try again.");
     } finally {
       setLoading(false);
     }
   }
 
   return (
-    <form onSubmit={submit} className="mt-6 space-y-4">
-      <div>
-        <label className="mb-1.5 block text-sm font-medium" htmlFor="email">Email</label>
-        <input id="email" name="email" type="email" autoComplete="email" required maxLength={254} className="input" placeholder="you@example.com" />
+    <div className="mt-5 space-y-4">
+      <GoogleSignInButton
+        callbackUrl={safeCallbackUrl(callbackUrl)}
+        googleEnabled={googleEnabled}
+        label="Continue with Google"
+      />
+
+      <div className="relative flex items-center" role="separator" aria-label="or continue with email">
+        <div className="flex-1 border-t border-[var(--ec-border)]" />
+        <span className="px-3 text-xs text-[var(--ec-text-muted)]">or continue with email</span>
+        <div className="flex-1 border-t border-[var(--ec-border)]" />
       </div>
-      <div>
-        <label className="mb-1.5 block text-sm font-medium" htmlFor="password">Password</label>
-        <input id="password" name="password" type="password" autoComplete="current-password" required minLength={8} maxLength={200} className="input" placeholder="At least 8 characters" />
-      </div>
-      <div className="text-right text-sm">
-        <Link href="/forgot-password" className="text-cyan hover:text-cyan/80">
-          Forgot password?
-        </Link>
-      </div>
-      <button disabled={loading} className="button-primary w-full gap-2">
-        {loading ? <Loader2 className="animate-spin" size={16} /> : <LogIn size={16} />}
-        {loading ? "Signing in..." : "Sign in"}
-      </button>
-      {initialNotice && <p role="status" className="rounded-xl bg-emerald-500/10 p-3 text-sm text-emerald-300">{initialNotice}</p>}
-      {error && (
-        <p className="rounded-xl bg-red-500/10 p-3 text-sm text-red-300">
-          {error}{" "}
-          <Link href="/forgot-password" className="font-medium text-cyan hover:text-cyan/80">
-            Reset your password
-          </Link>
-        </p>
-      )}
-    </form>
+
+      <form onSubmit={submit} className="space-y-3.5">
+        <div>
+          <label className="mb-1 block text-xs font-medium text-[var(--ec-text)]" htmlFor="email">
+            Email
+          </label>
+          <input
+            id="email"
+            name="email"
+            type="email"
+            autoComplete="email"
+            required
+            maxLength={254}
+            className="h-10 w-full rounded-lg border border-[var(--ec-border)] bg-[var(--ec-subtle)] px-3 text-sm text-[var(--ec-text)] placeholder:text-[var(--ec-text-muted)] focus:border-[var(--ec-accent)] focus:bg-[var(--ec-card)] focus:outline-none focus:ring-2 focus:ring-[var(--ec-accent)]/20"
+            placeholder="you@example.com"
+          />
+        </div>
+        <div>
+          <div className="mb-1 flex items-center justify-between gap-2">
+            <label className="block text-xs font-medium text-[var(--ec-text)]" htmlFor="password">
+              Password
+            </label>
+            <Link
+              href="/forgot-password"
+              className="text-xs font-medium text-[var(--ec-accent)] hover:underline"
+            >
+              Forgot password?
+            </Link>
+          </div>
+          <input
+            id="password"
+            name="password"
+            type="password"
+            autoComplete="current-password"
+            required
+            minLength={8}
+            maxLength={200}
+            className="h-10 w-full rounded-lg border border-[var(--ec-border)] bg-[var(--ec-subtle)] px-3 text-sm text-[var(--ec-text)] placeholder:text-[var(--ec-text-muted)] focus:border-[var(--ec-accent)] focus:bg-[var(--ec-card)] focus:outline-none focus:ring-2 focus:ring-[var(--ec-accent)]/20"
+            placeholder="At least 8 characters"
+          />
+        </div>
+        <button
+          disabled={loading}
+          className="inline-flex h-10 w-full items-center justify-center gap-2 rounded-lg bg-[var(--ec-accent)] px-4 text-sm font-medium text-[var(--ec-accent-fg)] transition-colors hover:bg-[var(--ec-accent-hover)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ec-accent)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--ec-card)] disabled:cursor-not-allowed disabled:opacity-60"
+        >
+          {loading ? <Loader2 className="animate-spin" size={16} aria-hidden="true" /> : <LogIn size={16} aria-hidden="true" />}
+          {loading ? "Signing in..." : "Sign in"}
+        </button>
+        {initialNotice && (
+          <p role="status" className="rounded-lg border border-[var(--ec-verified-border)] bg-[var(--ec-verified-tint)] px-3 py-2 text-xs text-[var(--ec-verified)]">
+            {initialNotice}
+          </p>
+        )}
+        {error && (
+          <p role="alert" className="rounded-lg border border-red-500/30 bg-red-500/10 px-3 py-2 text-xs text-red-700 dark:text-red-300">
+            {error}{" "}
+            <Link href="/forgot-password" className="font-medium underline">
+              Reset your password
+            </Link>
+          </p>
+        )}
+      </form>
+    </div>
   );
-  
 }

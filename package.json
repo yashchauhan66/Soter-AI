@@ -139,7 +139,8 @@
     "validate-env": "tsx scripts/validate-env.ts",
     "test:e2e": "node scripts/runPlaywright.mjs",
     "test:e2e:ui": "node scripts/runPlaywright.mjs --ui",
-    "postinstall": "prisma generate"
+    "postinstall": "prisma generate",
+    "seo:indexnow": "node scripts/ping-indexnow.mjs"
   },
   "prisma": {
     "seed": "tsx prisma/seed.ts"

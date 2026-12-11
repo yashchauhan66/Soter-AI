@@ -85,6 +85,14 @@ export const DOCS_SECTIONS: DocsSection[] = [
         keywords: ["first steps", "tutorial", "5 minutes", "hello world", "setup"],
       },
       {
+        href: "/docs/ide-guard",
+        label: "IDE Guard Guide",
+        summary: "How Disk vs. Memory vaulting works, App-Only vs. Smooth vs. Strict modes, soterai CLI, and troubleshooting.",
+        minutes: 5,
+        icon: Terminal,
+        keywords: ["ide guard", "vscode", "cursor", "windsurf", "kiro", "antigravity", "soterai app", "soterai smooth", "soterai strict", "env", "vault", "modes"],
+      },
+      {
         href: "/docs/services",
         label: "All services",
         summary: "Searchable directory of every security control, each with its own setup guide.",

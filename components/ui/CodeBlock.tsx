@@ -1,7 +1,8 @@
 "use client";
 
-import React, { useCallback, useEffect, useRef, useState } from "react";
+import React, { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Check, Copy, Lightbulb, TriangleAlert } from "lucide-react";
+import { tokenizeCode } from "@/lib/syntaxHighlight";
 import "./code-block.css";
 
 interface CodeBlockProps {
@@ -65,25 +66,31 @@ export function CodeBlock({ children, language, className, title, showLineNumber
   const displayLang =
     langLabel === "ts" || langLabel === "typescript"
       ? "TypeScript"
-      : langLabel === "bash" || langLabel === "sh" || langLabel === "shell"
-        ? "Terminal"
-        : langLabel === "python" || langLabel === "py"
-          ? "Python"
-          : langLabel === "json"
-            ? "JSON"
-            : langLabel === "go"
-              ? "Go"
-              : langLabel === "java"
-                ? "Java"
-                : langLabel === "php"
-                  ? "PHP"
-                  : langLabel === "csharp" || langLabel === "c#"
-                    ? "C#"
-                    : langLabel === "html"
-                      ? "HTML"
-                      : langLabel === "text"
-                        ? ""
-                        : langLabel;
+      : langLabel === "js" || langLabel === "javascript"
+        ? "JavaScript"
+        : langLabel === "bash" || langLabel === "sh" || langLabel === "shell"
+          ? "Terminal"
+          : langLabel === "python" || langLabel === "py"
+            ? "Python"
+            : langLabel === "json"
+              ? "JSON"
+              : langLabel === "go"
+                ? "Go"
+                : langLabel === "java"
+                  ? "Java"
+                  : langLabel === "php"
+                    ? "PHP"
+                    : langLabel === "csharp" || langLabel === "c#"
+                      ? "C#"
+                      : langLabel === "ruby"
+                        ? "Ruby"
+                        : langLabel === "rust"
+                          ? "Rust"
+                          : langLabel === "html"
+                            ? "HTML"
+                            : langLabel === "text"
+                              ? ""
+                              : langLabel;
 
   const label = title ?? displayLang;
   const regionName = label ? `Code: ${label}` : "Code example";
@@ -92,14 +99,6 @@ export function CodeBlock({ children, language, className, title, showLineNumber
   // container the keyboard cannot reach fails WCAG 2.1.1 (axe:
   // scrollable-region-focusable), so a keyboard user could not read the end of a
   // long line.
-  //
-  // The block is made focusable only while it actually overflows. A tab stop on
-  // every block would add seven or eight stops to a page for no benefit, and the
-  // region role (which gives the stop a name) would turn each one into a landmark.
-  //
-  // Set on the element directly, not through state: it depends on layout, so it
-  // has to be re-measured when the width changes, and React does not render these
-  // attributes itself, so nothing overwrites them on re-render.
   useEffect(() => {
     const pre = codeRef.current;
     if (!pre) return;
@@ -119,9 +118,6 @@ export function CodeBlock({ children, language, className, title, showLineNumber
     sync();
     const observer = new ResizeObserver(sync);
     observer.observe(pre);
-    // The text can change width (web font swap) without the block resizing, and a
-    // ResizeObserver does not fire for an inline <code>. Measure again once fonts and
-    // the page have loaded.
     if (pre.firstElementChild) observer.observe(pre.firstElementChild);
     let active = true;
     document.fonts?.ready.then(() => {
@@ -135,9 +131,10 @@ export function CodeBlock({ children, language, className, title, showLineNumber
     };
   }, [regionName, children]);
 
-  const lines = children.split("\n");
-  // Remove trailing empty line
-  if (lines[lines.length - 1] === "") lines.pop();
+  const highlightedLines = useMemo(
+    () => tokenizeCode(children, langLabel),
+    [children, langLabel],
+  );
 
   const classes = `code-block ${className ?? ""}`;
 
@@ -157,17 +154,25 @@ export function CodeBlock({ children, language, className, title, showLineNumber
       <div role="status" className={copyFailed ? "code-block-status code-block-error" : "code-block-status sr-only"}>
         {copied ? "Copied to clipboard" : copyFailed ? "Copy failed. Select the code and copy it manually, or try again." : ""}
       </div>
-      <pre ref={codeRef} className="code-block-pre overflow-x-auto" style={{ tabSize: 2, MozTabSize: 2 }}>
+      <pre ref={codeRef} tabIndex={0} className="code-block-pre overflow-x-auto" style={{ tabSize: 2, MozTabSize: 2 }}>
         <code className={`language-${langLabel} font-mono`}>
-          {showLineNumbers
-            ? lines.map((line, i) => (
-                <React.Fragment key={i}>
-                  <span className="code-block-line-number" aria-hidden="true">{i + 1}</span>
-                  <span>{line || "\u00A0"}</span>
-                  {i < lines.length - 1 && "\n"}
-                </React.Fragment>
-              ))
-            : children}
+          {highlightedLines.map((tokens, i) => (
+            <React.Fragment key={i}>
+              {showLineNumbers && (
+                <span className="code-block-line-number" aria-hidden="true">{i + 1}</span>
+              )}
+              {tokens.length > 0
+                ? tokens.map((tok, j) => (
+                    <span key={j} className={`tok-${tok.type}`}>
+                      {tok.text}
+                    </span>
+                  ))
+                : showLineNumbers
+                  ? <span>{"\u00A0"}</span>
+                  : null}
+              {i < highlightedLines.length - 1 && "\n"}
+            </React.Fragment>
+          ))}
         </code>
       </pre>
     </div>
@@ -176,7 +181,7 @@ export function CodeBlock({ children, language, className, title, showLineNumber
 
 export function InlineCode({ children }: { children: string }) {
   return (
-    <code className="rounded-md border border-slate-700 bg-slate-800/60 px-1.5 py-0.5 text-xs font-medium text-cyan font-mono">
+    <code className="rounded-md border border-[var(--border)] bg-[var(--surface-2)] px-1.5 py-0.5 font-mono text-xs font-medium text-[var(--accent)]">
       {children}
     </code>
   );
@@ -195,7 +200,6 @@ export function TipBox({ children }: { children: React.ReactNode }) {
     <div className="tip-card mt-4 flex gap-3">
       <Lightbulb size={16} aria-hidden="true" className="mt-1 shrink-0 text-cyan" />
       <div>
-        {/* The icon is decorative, so the kind of note is stated in text. */}
         <span className="sr-only">Tip: </span>
         {children}
       </div>

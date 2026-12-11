@@ -35,10 +35,13 @@ function loadSource(filename: string): Record<string, unknown> {
   mod.require = Object.assign((request: string) => {
     // Build-time presentation adapters only; all React and component logic is real.
     if (request.endsWith('.css')) return {};
-    if (request === 'next/font/local') return (options: { variable: string }) => ({ variable: options.variable });
-    if (request.startsWith('.')) {
-      const stem = path.resolve(path.dirname(filename), request);
-      const resolved = [stem, stem + '.ts', stem + '.tsx'].find(candidate => /\.tsx?$/.test(candidate) && existsSync(candidate));
+    if (request === 'next/font/local') { const fn = (options: { variable: string }) => ({ variable: options.variable }); return Object.assign(fn, { default: fn }); }
+    if (request.startsWith('.') || request.startsWith('@/')) {
+      const stem = request.startsWith('@/')
+        ? path.resolve(root, request.slice(2))
+        : path.resolve(path.dirname(filename), request);
+      const resolved = [stem, stem + '.ts', stem + '.tsx', path.join(stem, 'index.ts'), path.join(stem, 'index.tsx')]
+        .find(candidate => /\.tsx?$/.test(candidate) && existsSync(candidate));
       if (resolved) return loadSource(resolved);
     }
     return nativeRequire(request);

@@ -86,7 +86,7 @@ const data: FeatureLandingData = {
     { label: "Prompt Injection Protection", href: "/prompt-injection-protection" },
     { label: "LLM Firewall", href: "/llm-firewall" },
     { label: "LLM Security", href: "/llm-security" },
-    { label: "Benchmark", href: "/benchmark" },
+    { label: "Benchmark", href: "/benchmarks" },
   ],
 };
 

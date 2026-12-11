@@ -1,0 +1,399 @@
+﻿/* ============================================================================
+   SoterAI Proof & Trust Enterprise Hub — Warm Precision Light & Dark Parity
+   ============================================================================ */
+
+.pt-hub-nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem 1.25rem;
+  padding: 0.75rem 1rem;
+  margin-bottom: var(--sa-space-6, 2rem);
+  border: 1px solid rgb(var(--sa-hairline));
+  border-radius: var(--sa-radius-md, 0.75rem);
+  background: rgb(var(--sa-surface));
+  box-shadow: 0 1px 2px rgba(20, 17, 15, 0.04);
+}
+
+.pt-hub-group {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.375rem;
+}
+
+.pt-hub-label {
+  font-family: var(--sa-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: rgb(var(--sa-muted));
+  padding-right: 0.375rem;
+}
+
+.pt-hub-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.35rem 0.7rem;
+  border-radius: 999px;
+  font-family: var(--sa-font-ui, system-ui, sans-serif);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  color: rgb(var(--sa-muted));
+  text-decoration: none;
+  border: 1px solid transparent;
+  transition: background 140ms ease, color 140ms ease, border-color 140ms ease;
+}
+
+.pt-hub-pill:hover {
+  color: rgb(var(--sa-ink));
+  background: rgb(var(--sa-bg));
+  border-color: rgb(var(--sa-hairline));
+}
+
+.pt-hub-pill[aria-current="page"] {
+  color: #ffffff;
+  background: #B23B0B;
+  border-color: #B23B0B;
+  font-weight: 600;
+}
+
+
+/* ---- Executive KPI Strip ---- */
+
+.pt-kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(12.5rem, 1fr));
+  gap: 0.875rem;
+  margin-top: var(--sa-space-5, 1.5rem);
+}
+
+.pt-kpi-card {
+  padding: 1rem 1.125rem;
+  border: 1px solid rgb(var(--sa-hairline));
+  border-radius: var(--sa-radius-md, 0.75rem);
+  background: rgb(var(--sa-surface));
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+}
+
+.pt-kpi-card--warn {
+  border-color: rgba(178, 59, 11, 0.35);
+  background: rgba(178, 59, 11, 0.04);
+}
+
+
+.pt-kpi-label {
+  font-family: var(--sa-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: rgb(var(--sa-muted));
+}
+
+.pt-kpi-value {
+  font-family: var(--sa-font-display, Georgia, serif);
+  font-size: 1.625rem;
+  font-weight: 600;
+  line-height: 1.15;
+  color: rgb(var(--sa-ink));
+}
+
+.pt-kpi-note {
+  font-size: 0.8125rem;
+  line-height: 1.45;
+  color: rgb(var(--sa-muted));
+}
+
+/* ---- Enterprise Bento Grid ---- */
+
+.pt-bento {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(17.5rem, 1fr));
+  gap: 1rem;
+  margin-top: var(--sa-space-5, 1.5rem);
+}
+
+.pt-card {
+  padding: 1.375rem;
+  border: 1px solid rgb(var(--sa-hairline));
+  border-radius: var(--sa-radius-md, 0.75rem);
+  background: rgb(var(--sa-surface));
+  display: flex;
+  flex-direction: column;
+  gap: 0.625rem;
+}
+
+.pt-card__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.pt-card__icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.25rem;
+  height: 2.25rem;
+  border-radius: 0.5rem;
+  background: rgba(178, 59, 11, 0.09);
+  color: #B23B0B;
+  flex-shrink: 0;
+}
+
+
+.pt-card__title {
+  font-family: var(--sa-font-display, Georgia, serif);
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: rgb(var(--sa-ink));
+  margin: 0;
+}
+
+.pt-card__body {
+  font-size: 0.9375rem;
+  line-height: 1.6;
+  color: rgb(var(--sa-muted));
+  margin: 0;
+}
+
+/* ---- Status Badges ---- */
+
+.pt-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+  padding: 0.2rem 0.6rem;
+  border-radius: 999px;
+  font-family: var(--sa-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 600;
+  letter-spacing: 0.05em;
+  text-transform: uppercase;
+  white-space: nowrap;
+}
+
+.pt-badge--direct {
+  background: #E8F5EE;
+  color: #165B3A;
+  border: 1px solid #B6DFC9;
+}
+
+
+.pt-badge--partial {
+  background: #FFF4E5;
+  color: #8A4200;
+  border: 1px solid #F2D0A4;
+}
+
+
+.pt-badge--shared {
+  background: #F3EFEA;
+  color: #4A443F;
+  border: 1px solid #DDD5CB;
+}
+
+
+.pt-badge--accent {
+  background: #FFF1EB;
+  color: #A23408;
+  border: 1px solid #F4C3AE;
+}
+
+
+/* ---- Threat Scenario 4-Stage Flow ---- */
+
+.pt-scenario {
+  border: 1px solid rgb(var(--sa-hairline));
+  border-radius: var(--sa-radius-md, 0.75rem);
+  background: rgb(var(--sa-surface));
+  padding: 1.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.125rem;
+}
+
+.pt-scenario__meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.pt-flow-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(13rem, 1fr));
+  gap: 0.75rem;
+}
+
+.pt-flow-step {
+  padding: 0.9rem 1rem;
+  border-radius: 0.5rem;
+  border: 1px solid rgb(var(--sa-hairline));
+  background: rgb(var(--sa-bg));
+}
+
+.pt-flow-step__num {
+  font-family: var(--sa-font-mono);
+  font-size: 0.6875rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #B23B0B;
+  margin-bottom: 0.3rem;
+}
+
+
+.pt-flow-step__text {
+  font-size: 0.875rem;
+  line-height: 1.5;
+  color: rgb(var(--sa-ink));
+  margin: 0;
+}
+
+/* ---- Changelog Timeline ---- */
+
+.pt-timeline {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+  margin-top: var(--sa-space-5, 1.5rem);
+  padding-left: 1.5rem;
+  border-left: 2px solid rgb(var(--sa-hairline));
+}
+
+.pt-release {
+  position: relative;
+  padding: 1.5rem;
+  border: 1px solid rgb(var(--sa-hairline));
+  border-radius: var(--sa-radius-md, 0.75rem);
+  background: rgb(var(--sa-surface));
+}
+
+.pt-release::before {
+  content: "";
+  position: absolute;
+  left: -1.95rem;
+  top: 1.65rem;
+  width: 0.75rem;
+  height: 0.75rem;
+  border-radius: 999px;
+  background: #B23B0B;
+  border: 2px solid rgb(var(--sa-bg));
+}
+
+
+.pt-release__list {
+  margin: 0.875rem 0 0;
+  padding-left: 1.125rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.45rem;
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: rgb(var(--sa-ink));
+}
+
+/* ---- Dark Enterprise Closing Banner ---- */
+
+.pt-closing {
+  margin-top: var(--sa-space-8, 3.5rem);
+  padding: 2rem;
+  border-radius: var(--sa-radius-lg, 1rem);
+  background: #141417;
+  color: #F7F5F0;
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1.5rem;
+}
+
+.pt-closing__eyebrow {
+  font-family: var(--sa-font-mono);
+  font-size: 0.75rem;
+  font-weight: 600;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #F28C5B;
+  margin: 0 0 0.4rem;
+}
+
+.pt-closing__title {
+  font-family: var(--sa-font-display, Georgia, serif);
+  font-size: clamp(1.375rem, 2.2vw, 1.875rem);
+  font-weight: 600;
+  line-height: 1.2;
+  color: #FFFFFF;
+  margin: 0 0 0.5rem;
+}
+
+.pt-closing__desc {
+  font-size: 0.9375rem;
+  line-height: 1.55;
+  color: #D4D1CA;
+  max-width: 56ch;
+  margin: 0;
+}
+
+.pt-closing__actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.pt-closing__btn-primary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 0.5rem;
+  background: #C84B17;
+  color: #FFFFFF;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 140ms ease;
+}
+
+.pt-closing__btn-primary:hover {
+  background: #B23B0B;
+}
+
+.pt-closing__btn-secondary {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.7rem 1.2rem;
+  border-radius: 0.5rem;
+  background: rgba(255, 255, 255, 0.08);
+  color: #F7F5F0;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+  transition: background 140ms ease;
+}
+
+.pt-closing__btn-secondary:hover {
+  background: rgba(255, 255, 255, 0.15);
+}
+
+@media (max-width: 48rem) {
+  .pt-hub-nav {
+    padding: 0.75rem;
+  }
+  .pt-closing {
+    padding: 1.5rem;
+  }
+}

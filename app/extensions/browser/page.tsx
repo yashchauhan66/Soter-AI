@@ -2,7 +2,9 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Callout, DataTable, SaLinkButton, StatusBadge } from '@/components/sa/primitives';
 import { SaRoot } from '@/components/sa/SaRoot';
+import { JsonLd } from '@/components/seo/JsonLd';
 import { buildMetadata } from '@/lib/seo/metadata';
+import { ORGANIZATION_ID, SITE_NAME, SITE_URL, breadcrumbList } from '@/lib/seo/schema';
 import { STATUS_MEANING, SURFACES } from '@/lib/sa/surfaces';
 
 const browserSurface = SURFACES.find((surface) => surface.href === '/extensions/browser')!;
@@ -25,9 +27,30 @@ const PRIVACY_PROOF = [
   { label: 'Backend audit event', value: 'Metadata, decision, risk score, redacted preview' },
 ];
 
+const browserSchema = [
+  {
+    '@context': 'https://schema.org',
+    '@type': 'SoftwareApplication',
+    name: `${SITE_NAME} Browser Guard`,
+    url: `${SITE_URL}/extensions/browser`,
+    applicationCategory: 'SecurityApplication',
+    operatingSystem: 'Chrome, Microsoft Edge',
+    provider: { '@id': ORGANIZATION_ID },
+    offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' },
+    description:
+      'Local-first browser extension for Chrome and Edge that scans prompts for injection, secrets, and PII before sending to AI tools.',
+  },
+  breadcrumbList([
+    { name: 'Home', path: '/' },
+    { name: 'Integrations', path: '/integrations' },
+    { name: 'Browser Guard', path: '/extensions/browser' },
+  ]),
+];
+
 export default function BrowserExtensionPage() {
   return (
     <SaRoot>
+      <JsonLd data={browserSchema} />
       <main className="sa-page" style={{ paddingBlock: 'var(--sa-space-7) var(--sa-space-9)' }}>
         <nav className="sa-label" aria-label="Breadcrumb" style={{ marginBottom: 'var(--sa-space-5)' }}><Link href="/" className="sa-link">SoterAI</Link> / Browser Guard</nav>
         <header>

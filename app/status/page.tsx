@@ -1,9 +1,9 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { Activity, CheckCircle2, AlertTriangle, Boxes, History } from "lucide-react";
 import { db } from "@/lib/db";
 
 export const metadata: Metadata = {
-  title: "Service Status",
+  title: "Live API & Guard Service Status",
   description:
     "SoterAI real-time service status and incident history. Check API, Guard API, Dashboard, and worker availability.",
   alternates: { canonical: "/status" },
@@ -52,7 +52,7 @@ export default async function StatusPage() {
 
   return (
     <main>
-      {/* ── Live status hero ──────────────────────────────────────── */}
+      {/* â”€â”€ Live status hero â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
       <section className="relative overflow-hidden hero-wash border-b border-slate-800 py-16">
         <div className="pointer-events-none absolute inset-0 -z-10 grid-fade-anim opacity-40" />
         <div className="container-page">
@@ -171,7 +171,7 @@ export default async function StatusPage() {
                       <span className="font-mono text-xs text-slate-300">
                         {update.createdAt.toLocaleString()}
                       </span>{" "}
-                      — {update.message}
+                      â€” {update.message}
                     </p>
                   ))}
                 </article>
@@ -188,3 +188,4 @@ export default async function StatusPage() {
     </main>
   );
 }
+

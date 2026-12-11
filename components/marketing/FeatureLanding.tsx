@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { PLAYGROUND_CTA_LABEL } from "@/lib/marketing/cta";
 import { Faq } from "@/components/sa/Faq";
 import { SaLinkButton } from "@/components/sa/primitives";
@@ -55,7 +55,7 @@ function primaryCta(path: string): { label: string; href: string; external: bool
     return { label: "Explore Browser Guard", href: "/extensions/browser", external: false };
   }
   if (IDE_PAGES.has(path)) {
-    return { label: "Install the VS Code extension", href: VSCODE_MARKETPLACE_URL, external: true };
+    return { label: "Install IDE Guard v1.3.1", href: "/extensions/ide", external: false };
   }
   // API and platform pages: let the visitor try the engine first.
   return { label: PLAYGROUND_CTA_LABEL, href: "/playground", external: false };
@@ -67,7 +67,7 @@ function secondaryCta(path: string): { label: string; href: string } {
     return { label: "Book a security review", href: "/contact-sales" };
   }
   if (IDE_PAGES.has(path)) {
-    return { label: "Read the docs", href: "/docs/quickstart" };
+    return { label: "Read IDE Guard docs", href: "/docs/ide-guard" };
   }
   if (path.includes("enterprise")) {
     return { label: "Book a security review", href: "/contact-sales" };
@@ -170,6 +170,35 @@ export function FeatureLanding({ data }: { data: FeatureLandingData }) {
               {" "}<Link className="sa-link" href="/limitations">Read the published limitations.</Link>
             </p>
           ) : null}
+
+          <div
+            style={{
+              marginTop: "var(--sa-space-6)",
+              padding: "1.1rem 1.25rem",
+              borderRadius: "12px",
+              border: "1px solid #E4DDD0",
+              background: "#FFFDF9",
+            }}
+            aria-label="Summary at a glance"
+          >
+            <p style={{ fontFamily: "var(--sa-font-mono)", fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "#B23B0B", margin: 0 }}>
+              At a glance · {data.productName}
+            </p>
+            <dl style={{ display: "grid", gap: "0.75rem 1.5rem", gridTemplateColumns: "repeat(auto-fit, minmax(210px, 1fr))", marginTop: "0.7rem", marginBottom: 0 }}>
+              <div>
+                <dt style={{ fontFamily: "var(--sa-font-mono)", fontSize: "0.72rem", color: "#6B655D" }}>Primary control</dt>
+                <dd style={{ margin: "0.2rem 0 0", fontSize: "0.9rem", color: "#14110F", fontWeight: 500 }}>{data.features[0]?.title ?? data.eyebrow}</dd>
+              </div>
+              <div>
+                <dt style={{ fontFamily: "var(--sa-font-mono)", fontSize: "0.72rem", color: "#6B655D" }}>Workflow steps</dt>
+                <dd style={{ margin: "0.2rem 0 0", fontSize: "0.9rem", color: "#14110F", fontWeight: 500 }}>{data.how.length} deterministic stages ({data.how[0]?.step ?? "Inspect"})</dd>
+              </div>
+              <div>
+                <dt style={{ fontFamily: "var(--sa-font-mono)", fontSize: "0.72rem", color: "#6B655D" }}>Published boundary</dt>
+                <dd style={{ margin: "0.2rem 0 0", fontSize: "0.88rem", color: "#4A453E" }}>{data.limitations[0] ?? "See /limitations for current boundaries."}</dd>
+              </div>
+            </dl>
+          </div>
         </header>
 
         <section className="sa-section" aria-labelledby="does">
@@ -340,3 +369,4 @@ export function FeatureLanding({ data }: { data: FeatureLandingData }) {
     </SaRoot>
   );
 }
+

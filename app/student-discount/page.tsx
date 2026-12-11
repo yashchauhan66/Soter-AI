@@ -382,7 +382,7 @@ export default function StudentDiscountPage() {
             </div>
             <p className="mt-6 text-sm text-slate-400">
               Methodology and raw results are public — verify them yourself in the{" "}
-              <Link href="/benchmark" className="text-cyan underline underline-offset-4 hover:text-cyan/80">
+              <Link href="/benchmarks" className="text-cyan underline underline-offset-4 hover:text-cyan/80">
                 benchmark report
               </Link>
               .

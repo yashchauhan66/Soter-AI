@@ -89,34 +89,38 @@ export function DialogContent({
         onOpenAutoFocus={onOpenAutoFocus}
         className={cn(
           "animate-scale-in fixed left-1/2 top-1/2 z-overlay w-[calc(100vw-2rem)]",
-          "-translate-x-1/2 -translate-y-1/2 rounded-panel border border-slate-700/70",
-          "bg-panel shadow-elevation-4",
+          "-translate-x-1/2 -translate-y-1/2 rounded-panel border border-[var(--border)]",
+          "bg-[var(--surface)] text-[var(--text)] shadow-elevation-4",
           SIZE[size],
           className,
         )}
       >
-        <div className="flex items-start justify-between gap-4 border-b border-slate-800 px-5 py-4">
-          <div className="min-w-0">
-            {titleVisuallyHidden ? (
-              <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
-            ) : (
-              <DialogPrimitive.Title className="text-base font-semibold text-slate-100">
-                {title}
-              </DialogPrimitive.Title>
-            )}
-            {description && (
-              <DialogPrimitive.Description className="mt-1 text-sm leading-6 text-slate-400">
-                {description}
-              </DialogPrimitive.Description>
+        {titleVisuallyHidden && hideClose && !description ? (
+          <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
+        ) : (
+          <div className="flex items-start justify-between gap-4 border-b border-[var(--border)] px-5 py-4">
+            <div className="min-w-0">
+              {titleVisuallyHidden ? (
+                <DialogPrimitive.Title className="sr-only">{title}</DialogPrimitive.Title>
+              ) : (
+                <DialogPrimitive.Title className="text-base font-semibold text-[var(--text)]">
+                  {title}
+                </DialogPrimitive.Title>
+              )}
+              {description && (
+                <DialogPrimitive.Description className="mt-1 text-sm leading-6 text-[var(--text-muted)]">
+                  {description}
+                </DialogPrimitive.Description>
+              )}
+            </div>
+
+            {!hideClose && (
+              <DialogPrimitive.Close className="button-icon shrink-0" aria-label="Close dialog">
+                <X size={15} aria-hidden="true" />
+              </DialogPrimitive.Close>
             )}
           </div>
-
-          {!hideClose && (
-            <DialogPrimitive.Close className="button-icon shrink-0" aria-label="Close dialog">
-              <X size={15} aria-hidden="true" />
-            </DialogPrimitive.Close>
-          )}
-        </div>
+        )}
 
         {children}
       </DialogPrimitive.Content>
@@ -168,13 +172,13 @@ export function SheetContent({
       <DialogPrimitive.Content
         className={cn(
           "animate-slide-in-right fixed inset-y-0 z-overlay flex w-full max-w-[320px] flex-col",
-          "border-slate-800 bg-ink shadow-elevation-4",
+          "border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-elevation-4",
           side === "right" ? "right-0 border-l" : "left-0 border-r",
           className,
         )}
       >
-        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-slate-800 px-4">
-          <DialogPrimitive.Title className="text-xs font-semibold uppercase tracking-micro text-slate-500">
+        <div className="flex h-14 shrink-0 items-center justify-between gap-3 border-b border-[var(--border)] px-4">
+          <DialogPrimitive.Title className="text-xs font-semibold uppercase tracking-micro text-[var(--text-muted)]">
             {title}
           </DialogPrimitive.Title>
           <DialogPrimitive.Close className="button-icon" aria-label="Close">

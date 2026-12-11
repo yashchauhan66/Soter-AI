@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { ShieldCheck, ArrowRight } from "lucide-react";
 
 export const trustPrinciples = [
@@ -22,37 +22,47 @@ export const owaspMappings = [
 
 export function ReadinessPage({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <main>
-      {/* Futuristic trust-center header, shared by all readiness pages. */}
-      <section className="relative overflow-hidden border-b border-slate-800 bg-[radial-gradient(ellipse_at_top,rgba(49,215,200,0.1),transparent_45%),linear-gradient(180deg,rgba(15,23,42,0.6),rgba(2,6,23,0))] py-14">
-        <div className="pointer-events-none absolute inset-0 -z-10 grid-fade-anim opacity-40" />
-        <div className="pointer-events-none absolute -right-32 -top-32 -z-10 h-[380px] w-[380px] rounded-full bg-cyan/10 blur-[110px]" />
-        <div className="container-page">
+    <main className="min-h-screen bg-[#F8F5EE] text-[#14110F]">
+      <section className="border-b border-[#E4DDD0] bg-[#FFFDF9] py-12 sm:py-16">
+        <div className="mx-auto max-w-5xl px-4 sm:px-6 lg:px-8">
+
           <Link
             href="/trust"
-            className="inline-flex items-center gap-2 rounded-full border border-cyan/30 bg-cyan/10 px-3 py-1 text-xs font-semibold text-cyan transition hover:bg-cyan/20"
+            className="inline-flex items-center gap-2 rounded-full border border-[#B23B0B]/30 bg-[#FFF5EE] px-3 py-1 font-mono text-xs font-semibold text-[#B23B0B] transition hover:bg-[#FCE8DA]"
           >
             <ShieldCheck size={14} aria-hidden="true" />
-            Trust Center
+            SoterAI Trust Center
           </Link>
-          <h1 className="mt-5 text-4xl font-bold tracking-tight sm:text-5xl">
-            <span className="bg-gradient-to-r from-cyan to-lime bg-clip-text text-transparent">{title}</span>
+          <h1 className="mt-5 font-serif text-3xl font-semibold tracking-tight text-[#14110F] sm:text-5xl">
+            {title}
           </h1>
         </div>
       </section>
 
-      <div className="container-page py-14">
-        <div className="card max-w-4xl space-y-5 p-7 leading-7 text-slate-300 sm:p-9">{children}</div>
-        <div className="mt-8 flex flex-wrap items-center gap-x-2 gap-y-1 text-xs text-slate-300">
-          <span>Part of the SoterAI Trust Center.</span>
-          <Link
-            href="/trust"
-            className="inline-flex items-center gap-1 font-semibold text-cyan hover:text-cyan/80"
-          >
-            Back to overview <ArrowRight size={13} aria-hidden="true" />
-          </Link>
+      <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 lg:px-8">
+        <div className="max-w-4xl space-y-5 rounded-xl border border-[#E4DDD0] bg-[#FFFDF9] p-7 text-[15px] leading-7 text-[#2D2926] shadow-sm sm:p-10 [&_a]:font-medium [&_a]:text-[#B23B0B] [&_a]:underline [&_h2]:mt-6 [&_h2]:font-serif [&_h2]:text-2xl [&_h2]:font-semibold [&_h2]:text-[#14110F] [&_h3]:mt-4 [&_h3]:text-base [&_h3]:font-semibold [&_h3]:text-[#14110F] [&_strong]:font-semibold [&_strong]:text-[#14110F] [&_ul]:list-disc [&_ul]:space-y-2 [&_ul]:pl-5">
+          {children}
+        </div>
+
+        <div className="mt-8 flex flex-wrap items-center justify-between gap-4 border-t border-[#E4DDD0] pt-6 text-sm text-[#5B5750]">
+          <span>Part of the SoterAI Trust Center. Alignment and readiness only — no unissued certification is claimed.</span>
+          <div className="flex flex-wrap items-center gap-5">
+            <Link
+              href="/compliance"
+              className="inline-flex items-center gap-1.5 font-semibold text-[#14110F] hover:text-[#B23B0B]"
+            >
+              Compliance hub <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+            <Link
+              href="/trust"
+              className="inline-flex items-center gap-1.5 font-semibold text-[#B23B0B] hover:underline"
+            >
+              Back to Trust Center <ArrowRight size={14} aria-hidden="true" />
+            </Link>
+          </div>
         </div>
       </div>
     </main>
   );
 }
+

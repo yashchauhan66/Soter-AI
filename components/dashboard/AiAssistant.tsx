@@ -821,36 +821,32 @@ export function AiAssistant({ initialOpen = false }: { initialOpen?: boolean } =
       {!isOpen && (
         <button
           onClick={() => setIsOpen(true)}
-          className="fixed bottom-[72px] right-5 z-30 flex items-center gap-2 rounded-full bg-cyan p-4 text-white shadow-lg shadow-cyan/20 transition hover:bg-cyan/90 hover:scale-105 hover:shadow-xl hover:shadow-cyan/30 lg:right-8"
+          className="fixed bottom-5 right-5 z-30 flex items-center gap-2 rounded-full border border-[var(--border)] bg-[var(--btn-primary-bg)] px-4 py-3 text-xs font-semibold text-[var(--btn-primary-text)] shadow-elevation-3 transition-colors hover:bg-[var(--btn-primary-hover)] lg:right-6"
           aria-label="Open AI assistant"
         >
-          <Bot size={22} />
-          <span className="hidden text-sm font-semibold sm:inline">AI Help</span>
-          <span className="absolute -right-1 -top-1 flex h-3 w-3">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-cyan opacity-75" />
-            <span className="relative inline-flex h-3 w-3 rounded-full bg-cyan" />
-          </span>
+          <Bot size={18} />
+          <span className="hidden sm:inline">Ask Soter</span>
         </button>
       )}
 
       {/* Chat panel */}
       {isOpen && (
-        <div className="fixed bottom-4 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-[400px] flex-col rounded-2xl border border-slate-700 bg-panel shadow-2xl shadow-black/40 backdrop-blur-xl sm:bottom-6 sm:right-6">
+        <div className="fixed bottom-4 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-[400px] flex-col rounded-panel border border-[var(--border)] bg-[var(--surface)] text-[var(--text)] shadow-elevation-4 sm:bottom-6 sm:right-6">
           {/* Header */}
-          <div className="flex items-center justify-between rounded-t-2xl border-b border-slate-700 bg-slate-900/50 px-4 py-3">
+          <div className="flex items-center justify-between rounded-t-panel border-b border-[var(--border)] bg-[var(--surface-2)] px-4 py-3">
             <div className="flex items-center gap-2">
-              <span className="rounded-lg bg-cyan/10 p-1.5 text-cyan">
+              <span className="rounded-lg bg-[var(--accent-soft)] p-1.5 text-[var(--accent)]">
                 <Sparkles size={16} />
               </span>
               <div>
-                <p className="text-sm font-semibold text-slate-100">SoterAI Assistant</p>
-                <p className="text-[10px] text-slate-300">AI Security Help</p>
+                <p className="text-sm font-semibold text-[var(--text)]">SoterAI Assistant</p>
+                <p className="text-[11px] text-[var(--text-muted)]">AI Security Help</p>
               </div>
             </div>
             <div className="flex items-center gap-1">
               <button
                 onClick={resetConversation}
-                className="rounded-lg p-1.5 text-slate-300 transition hover:bg-slate-800 hover:text-red-400"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--danger)]"
                 aria-label="Clear conversation"
                 title="Clear conversation"
               >
@@ -858,7 +854,7 @@ export function AiAssistant({ initialOpen = false }: { initialOpen?: boolean } =
               </button>
               <button
                 onClick={() => setIsOpen(false)}
-                className="rounded-lg p-1.5 text-slate-200 transition hover:bg-slate-800 hover:text-slate-100"
+                className="rounded-lg p-1.5 text-[var(--text-muted)] transition-colors hover:bg-[var(--surface)] hover:text-[var(--text)]"
                 aria-label="Close AI assistant"
               >
                 <X size={18} />
@@ -868,9 +864,9 @@ export function AiAssistant({ initialOpen = false }: { initialOpen?: boolean } =
 
           {/* Page context indicator */}
           {pageContext.section && messages.length <= 1 && (
-            <div className="flex items-center gap-1.5 border-b border-slate-800/50 px-4 py-2">
-              <Compass size={11} className="text-cyan" />
-              <span className="text-[10px] font-medium uppercase tracking-wider text-cyan/70">
+            <div className="flex items-center gap-1.5 border-b border-[var(--border)] px-4 py-2">
+              <Compass size={11} className="text-[var(--accent)]" />
+              <span className="text-[10px] font-semibold uppercase tracking-wider text-[var(--accent)]">
                 {pageContext.section}
               </span>
             </div>
@@ -885,16 +881,16 @@ export function AiAssistant({ initialOpen = false }: { initialOpen?: boolean } =
                   className={`flex ${msg.role === "user" ? "justify-end" : "justify-start"}`}
                 >
                   <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-sm leading-relaxed ${
+                    className={`max-w-[85%] rounded-panel px-4 py-2.5 text-sm leading-relaxed ${
                       msg.role === "user"
-                        ? "bg-cyan text-white"
+                        ? "bg-[var(--btn-primary-bg)] text-[var(--btn-primary-text)]"
                         : msg.variant === "warning"
-                          ? "border border-amber-500/40 bg-amber-950/40 text-amber-100"
-                        : "border border-slate-700 bg-slate-900/60 text-slate-200"
+                          ? "border border-amber-500/40 bg-amber-500/10 text-[var(--text)]"
+                        : "border border-[var(--border)] bg-[var(--surface-2)] text-[var(--text)]"
                     }`}
                   >
                     {msg.variant === "warning" && (
-                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-amber-300">
+                      <div className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-[var(--warning)]">
                         <ShieldAlert size={14} aria-hidden="true" />
                         <span>Security warning</span>
                       </div>
@@ -904,7 +900,7 @@ export function AiAssistant({ initialOpen = false }: { initialOpen?: boolean } =
                     ) : msg.content ? (
                       <ChatMarkdown content={msg.content} />
                     ) : (
-                      <span className="inline-block h-4 w-1.5 animate-pulse rounded-sm bg-cyan/70 align-middle" />
+                      <span className="inline-block h-4 w-1.5 animate-pulse rounded-sm bg-[var(--accent)] align-middle" />
                     )}
                   </div>
                 </div>
@@ -913,7 +909,7 @@ export function AiAssistant({ initialOpen = false }: { initialOpen?: boolean } =
               {/* Loading indicator — only until the first streamed token arrives */}
               {loading && messages[messages.length - 1]?.role === "user" && (
                 <div className="flex justify-start">
-                  <div className="flex items-center gap-2 rounded-2xl border border-slate-700 bg-slate-900/60 px-4 py-3 text-sm text-slate-200">
+                  <div className="flex items-center gap-2 rounded-panel border border-[var(--border)] bg-[var(--surface-2)] px-4 py-3 text-sm text-[var(--text)]">
                     <Loader2 size={14} className="animate-spinner" />
                     Thinking...
                   </div>
@@ -926,8 +922,8 @@ export function AiAssistant({ initialOpen = false }: { initialOpen?: boolean } =
 
           {/* Quick actions (shown only at start) */}
           {messages.length === 1 && !loading && (
-            <div className="border-t border-slate-800 px-4 py-3">
-              <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-slate-300">
+            <div className="border-t border-[var(--border)] px-4 py-3">
+              <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-[var(--text-muted)]">
                 Quick actions for this page
               </p>
               <div className="flex flex-wrap gap-1.5">
@@ -935,7 +931,7 @@ export function AiAssistant({ initialOpen = false }: { initialOpen?: boolean } =
                   <button
                     key={action.label}
                     onClick={() => handleQuickAction(action.prompt)}
-                    className="rounded-lg border border-slate-700 bg-slate-900/40 px-3 py-1.5 text-xs text-slate-300 transition hover:border-cyan/30 hover:bg-cyan/5 hover:text-cyan"
+                    className="rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 py-1.5 text-xs text-[var(--text)] transition-colors hover:border-[var(--accent)] hover:text-[var(--accent)]"
                   >
                     {action.label}
                   </button>
@@ -945,7 +941,7 @@ export function AiAssistant({ initialOpen = false }: { initialOpen?: boolean } =
           )}
 
           {/* Input */}
-          <form onSubmit={handleSubmit} className="border-t border-slate-800 p-3">
+          <form onSubmit={handleSubmit} className="border-t border-[var(--border)] p-3">
             <div className="flex items-center gap-2">
               <input
                 ref={inputRef}
@@ -954,14 +950,14 @@ export function AiAssistant({ initialOpen = false }: { initialOpen?: boolean } =
                 value={input}
                 onChange={(e) => setInput(e.target.value)}
                 placeholder="Ask me anything..."
-                className="input flex-1 rounded-xl py-2.5 text-sm"
+                className="h-10 flex-1 rounded-lg border border-[var(--border)] bg-[var(--bg)] px-3 text-sm text-[var(--text)] placeholder:text-[var(--text-muted)] focus:border-[var(--accent)] focus:outline-none"
                 disabled={loading}
                 maxLength={1000}
               />
               <button
                 type="submit"
                 disabled={!input.trim() || loading}
-                className="rounded-xl bg-cyan p-2.5 text-white transition hover:bg-cyan/90 disabled:cursor-not-allowed disabled:opacity-50"
+                className="rounded-lg bg-[var(--btn-primary-bg)] p-2.5 text-[var(--btn-primary-text)] transition-colors hover:bg-[var(--btn-primary-hover)] disabled:cursor-not-allowed disabled:opacity-50"
                 aria-label="Send message"
               >
                 {loading ? (

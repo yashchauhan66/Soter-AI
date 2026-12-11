@@ -128,7 +128,7 @@ export function Evidence() {
         </div>
 
         <div className="mt-10 flex flex-wrap justify-center gap-3">
-          <Link href="/benchmark" className="button-secondary">
+          <Link href="/benchmarks" className="button-secondary">
             Benchmark methodology <ArrowRight size={16} aria-hidden="true" />
           </Link>
           <Link href="/compliance" className="button-ghost">

@@ -91,8 +91,8 @@ export function THead({
   return (
     <thead
       className={cn(
-        "border-b border-slate-800",
-        sticky && "sticky top-0 z-10 bg-slate-900/95 backdrop-blur",
+        "border-b border-[var(--border)] bg-[var(--surface-2)]",
+        sticky && "sticky top-0 z-10 backdrop-blur",
         className,
       )}
     >
@@ -124,7 +124,7 @@ export function TH({
       colSpan={colSpan}
       style={width ? { width } : undefined}
       className={cn(
-        "whitespace-nowrap px-4 py-2.5 text-[11px] font-semibold uppercase tracking-micro text-slate-500",
+        "whitespace-nowrap px-4 py-2.5 text-[11px] font-semibold uppercase tracking-micro text-[var(--text-muted)]",
         numeric ? "text-right" : "text-left",
         className,
       )}
@@ -157,8 +157,8 @@ export function TR({
   return (
     <tr
       className={cn(
-        "border-b border-slate-800/60 align-top last:border-b-0",
-        interactive && "transition-colors hover:bg-slate-800/40",
+        "border-b border-[var(--border)] align-top last:border-b-0",
+        interactive && "transition-colors hover:bg-[var(--surface-2)]/70",
         className,
       )}
     >
@@ -186,7 +186,7 @@ export function TD({
       {...(numeric ? { "data-numeric": true } : {})}
       colSpan={colSpan}
       className={cn(
-        "px-4 py-3 text-slate-300",
+        "px-4 py-3 text-[var(--text)]",
         numeric && "text-right",
         truncate && "max-w-0 truncate",
         className,
@@ -218,7 +218,7 @@ export function TEmpty({
   return (
     <tr>
       <td colSpan={colSpan} className="px-4 py-12 text-center">
-        <p className="text-sm text-slate-400">{message}</p>
+        <p className="text-sm text-[var(--text-muted)]">{message}</p>
         {action && <div className="mt-4 flex justify-center">{action}</div>}
       </td>
     </tr>

@@ -170,10 +170,10 @@ export interface BarDatum {
 type BarTone = "danger" | "warning" | "neutral" | "brand";
 
 const BAR_FILL: Record<BarTone, string> = {
-  danger: "bg-rose-400/80",
-  warning: "bg-amber-400/80",
+  danger: "bg-rose-500/80",
+  warning: "bg-amber-500/80",
   neutral: "bg-slate-500",
-  brand: "bg-cyan/70",
+  brand: "bg-[var(--accent)]",
 };
 
 /**
@@ -199,7 +199,7 @@ export function BarList({
   className?: string;
 }) {
   if (data.length === 0) {
-    return <p className={cn("text-sm text-slate-400", className)}>{emptyMessage}</p>;
+    return <p className={cn("text-sm text-[var(--text-muted)]", className)}>{emptyMessage}</p>;
   }
 
   const max = Math.max(...data.map((d) => d.value), 1);
@@ -214,19 +214,16 @@ export function BarList({
         return (
           <li key={item.label}>
             <div className="mb-1.5 flex items-baseline justify-between gap-3 text-xs">
-              <span className="min-w-0 truncate text-slate-300">{item.label}</span>
-              <span data-numeric className="shrink-0 font-medium text-slate-400">
+              <span className="min-w-0 truncate text-[var(--text)]">{item.label}</span>
+              <span data-numeric className="shrink-0 font-medium text-[var(--text-muted)]">
                 {item.value}
                 {showShare && (
-                  <span className="ml-1.5 text-slate-600">{Math.round((item.value / total) * 100)}%</span>
+                  <span className="ml-1.5 opacity-70">{Math.round((item.value / total) * 100)}%</span>
                 )}
               </span>
             </div>
 
-            {/* The count above is the accessible value; the bar is decorative
-                reinforcement, hence role="presentation" rather than a redundant
-                aria-label that a screen reader would announce twice. */}
-            <div className="h-1.5 overflow-hidden rounded-full bg-slate-800" role="presentation">
+            <div className="h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]" role="presentation">
               <div className={cn("h-full rounded-full", BAR_FILL[tone])} style={{ width: `${width}%` }} />
             </div>
           </li>
@@ -262,13 +259,13 @@ export function CompositionBar({
   const total = visible.reduce((sum, s) => sum + s.value, 0);
 
   if (total === 0) {
-    return <p className={cn("text-sm text-slate-400", className)}>No decisions recorded yet.</p>;
+    return <p className={cn("text-sm text-[var(--text-muted)]", className)}>No decisions recorded yet.</p>;
   }
 
   return (
     <div className={className}>
       <div
-        className="flex h-1.5 overflow-hidden rounded-full bg-slate-800"
+        className="flex h-1.5 overflow-hidden rounded-full bg-[var(--surface-2)]"
         role="img"
         aria-label={`${label}: ${visible.map((s) => `${s.label} ${s.value}`).join(", ")}`}
       >
@@ -285,8 +282,8 @@ export function CompositionBar({
         {visible.map((segment) => (
           <li key={segment.label} className="flex items-center gap-2 text-xs">
             <span className={cn("h-2 w-2 shrink-0 rounded-full", BAR_FILL[segment.tone])} aria-hidden="true" />
-            <span className="text-slate-400">{segment.label}</span>
-            <span data-numeric className="font-medium text-slate-200">
+            <span className="text-[var(--text-muted)]">{segment.label}</span>
+            <span data-numeric className="font-semibold text-[var(--text)]">
               {segment.value}
             </span>
           </li>

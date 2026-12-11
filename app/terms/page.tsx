@@ -1,7 +1,7 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Terms of Service",
+  title: "Terms of Service & Platform Usage Rules",
   description:
     "SoterAI terms of service: defense-in-depth AI security software, acceptable use, API responsibilities, marketplace integrations, and service limitations.",
   alternates: { canonical: "/terms" },
@@ -503,3 +503,4 @@ export default function TermsPage() {
     </main>
   );
 }
+

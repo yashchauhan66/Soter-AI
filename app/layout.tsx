@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { OptionalAnalytics } from "@/components/privacy/OptionalAnalytics";
+import { inter, jetbrainsMono } from "@/app/fonts";
 import { saDisplay, saMono } from "@/components/sa/fonts";
 import { AuthProvider } from "@/components/auth/AuthProvider";
 import { SiteChrome } from "@/components/layout/SiteChrome";
@@ -38,10 +39,10 @@ export const viewport: Viewport = {
   // dark theme-color to a device in dark mode would tint the browser chrome
   // against a white page.
   themeColor: [
-    { media: "(prefers-color-scheme: dark)", color: "#fbfaf7" },
     { media: "(prefers-color-scheme: light)", color: "#fbfaf7" },
+    { media: "(prefers-color-scheme: dark)", color: "#111113" },
   ],
-  colorScheme: "light",
+  colorScheme: "light dark",
 };
 
 export const metadata: Metadata = {
@@ -64,7 +65,7 @@ export const metadata: Metadata = {
     { name: siteName, url: siteUrl },
   ],
   creator: "Yash Chauhan",
-  publisher: "Yash Chauhan",
+  publisher: siteName,
   robots: {
     index: true,
     follow: true,
@@ -131,24 +132,32 @@ export const metadata: Metadata = {
 
 export default async function RootLayout({ children }: Readonly<{ children: React.ReactNode }>) {
   return (
-    <html lang="en-IN" data-scroll-behavior="smooth" className={`${saDisplay.variable} ${saMono.variable}`}>
+    <html lang="en" suppressHydrationWarning data-scroll-behavior="smooth" className={`${inter.variable} ${jetbrainsMono.variable} ${saDisplay.variable} ${saMono.variable}`}>
       <head>
+        <link rel="alternate" type="application/rss+xml" title="SoterAI Blog & Security Updates" href="/feed.xml" />
+        <link rel="alternate" type="text/plain" title="SoterAI LLMs.txt AI Summary" href="/llms.txt" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `(function(){try{var s=localStorage.getItem('soter-theme');var t=(s==='dark'||s==='light')?s:(window.matchMedia&&window.matchMedia('(prefers-color-scheme: dark)').matches?'dark':'light');document.documentElement.dataset.theme=t;}catch(e){document.documentElement.dataset.theme='light';}})();`,
+          }}
+        />
         <link rel="preload" href="/brand/soterai-signature.woff" as="font" type="font/woff" crossOrigin="anonymous" />
       </head>
       <body className="font-sans">
         <JsonLd data={siteJsonLd} />
         <a
           href="#main-content"
-          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-cyan focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+          className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[100] focus:rounded-md focus:bg-[var(--btn-primary-bg)] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
         >
           Skip to main content
         </a>
         <AuthProvider>
           {/* The footer is passed as a prop, not imported by SiteChrome, so it
               stays a server component. See the note in SiteChrome. */}
-          <SiteChrome footer={<><SiteFooter currentYear={new Date().getFullYear()} /><OptionalAnalytics gaId={GA_ID} cloudflareToken="48b07d6eac054c2a9337aac571e5c563" /></>}>
+          <SiteChrome footer={<SiteFooter currentYear={new Date().getFullYear()} />}>
             {children}
           </SiteChrome>
+          <OptionalAnalytics gaId={GA_ID} cloudflareToken="48b07d6eac054c2a9337aac571e5c563" showBanner={false} />
         </AuthProvider>
 
       </body>

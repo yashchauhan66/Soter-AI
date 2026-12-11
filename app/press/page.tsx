@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import type { Metadata } from "next";
 import { ArrowRight, Download, Mail, Newspaper } from "lucide-react";
 import { buildMetadata } from "@/lib/seo/metadata";
@@ -7,7 +7,7 @@ import { breadcrumbList, ORGANIZATION_ID, SITE_URL } from "@/lib/seo/schema";
 import { safeJsonLd } from "@/lib/seo/jsonLd";
 
 export const metadata: Metadata = buildMetadata({
-  title: "Press & Media Kit",
+  title: "Press, Brand Assets & Media Information",
   description:
     "SoterAI press and media kit: company boilerplate, brand assets, verified product facts, and a media contact for the AI security platform built in India.",
   path: "/press",
@@ -70,11 +70,11 @@ const boilerplates: Array<{ label: string; text: string }> = [
     text: "Founded by Yash Chauhan in India, SoterAI is a runtime AI security platform that protects chatbots, RAG apps, and AI agents from prompt injection, data leakage, and unsafe actions.",
   },
   {
-    label: "Short (≈50 words)",
-    text: "SoterAI was founded by Yash Chauhan in India as an AI security command layer for teams shipping LLM applications, RAG pipelines, and autonomous agents. It inspects every AI input and output at runtime — blocking prompt injection, redacting secrets and Indian PII such as Aadhaar, PAN, and GSTIN, and gating risky agent tool calls — across IDEs, browsers, APIs, and automation platforms.",
+    label: "Short (â‰ˆ50 words)",
+    text: "SoterAI was founded by Yash Chauhan in India as an AI security command layer for teams shipping LLM applications, RAG pipelines, and autonomous agents. It inspects every AI input and output at runtime â€” blocking prompt injection, redacting secrets and Indian PII such as Aadhaar, PAN, and GSTIN, and gating risky agent tool calls â€” across IDEs, browsers, APIs, and automation platforms.",
   },
   {
-    label: "Long (≈100 words)",
+    label: "Long (â‰ˆ100 words)",
     text: "SoterAI builds runtime security infrastructure for AI applications. Founded by Yash Chauhan in India, SoterAI Guard sits between the application and the model to enforce security policies on every interaction: detecting prompt injection and jailbreaks, redacting secrets and Indian PII (Aadhaar, PAN, GSTIN, UPI, IFSC), inspecting retrieved context, and gating the tool calls an agent is allowed to make. It deploys as a cloud or self-hosted API, language SDKs, an IDE extension, and a browser extension. SoterAI is built in India with native support for the DPDP Act, and publishes an open benchmark and an explicit limitations page rather than marketing claims.",
   },
 ];
@@ -88,7 +88,7 @@ const products: Array<{ name: string; body: string; href: string }> = [
   },
   {
     name: "IDE Guard",
-    body: "A VS Code extension (also compatible with Cursor, Windsurf, and Kiro) that scans workspace context locally before it reaches an AI coding assistant — secrets, PII, prompt injection, and MCP config review, with no cloud connection required for core features. Currently in beta.",
+    body: "A VS Code extension (also compatible with Cursor, Windsurf, and Kiro) that scans workspace context locally before it reaches an AI coding assistant â€” secrets, PII, prompt injection, and MCP config review, with no cloud connection required for core features. Currently in beta.",
     href: "/extensions/ide",
   },
   {
@@ -212,7 +212,7 @@ export default function Page() {
         <h2 className="text-2xl font-bold">Facts, figures, and honest limits</h2>
         <p className="mt-4 leading-7 text-slate-200">
           For detection numbers, cite the{" "}
-          <Link href="/benchmark" className="text-cyan underline underline-offset-2">public benchmark</Link>{" "}
+          <Link href="/benchmarks" className="text-cyan underline underline-offset-2">public benchmark</Link>{" "}
           and its{" "}
           <Link href="/benchmark/methodology" className="text-cyan underline underline-offset-2">methodology</Link>.
           The benchmark is <strong>self-maintained on an in-repo corpus, not an independent third-party audit</strong>,
@@ -223,7 +223,7 @@ export default function Page() {
           To keep coverage accurate, please do not attribute to SoterAI any claim of{" "}
           <em>complete</em> or <em>100% security</em>, formal certifications it does not hold
           (SOC 2 and ISO 27001 pages describe <em>readiness</em>, not certification), or specific
-          customers, funding, or user counts — we do not publish figures we cannot stand behind.
+          customers, funding, or user counts â€” we do not publish figures we cannot stand behind.
           SoterAI&apos;s own security posture is documented on the{" "}
           <Link href="/security" className="text-cyan underline underline-offset-2">security page</Link>{" "}
           and{" "}
@@ -236,7 +236,7 @@ export default function Page() {
         <h2 className="text-2xl font-bold">Media &amp; analyst enquiries</h2>
         <p className="mx-auto mt-3 max-w-xl text-sm leading-6 text-slate-200">
           Interviews, product briefings, expert commentary on AI security, or anything you need
-          for a story — we respond to press quickly.
+          for a story â€” we respond to press quickly.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-3">
           <a
@@ -256,3 +256,4 @@ export default function Page() {
     </main>
   );
 }
+

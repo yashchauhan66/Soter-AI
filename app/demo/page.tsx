@@ -1,88 +1,170 @@
-"use client";
+﻿"use client";
 
 import { useEffect } from "react";
 import Link from "next/link";
+import { ArrowRight, Film, Play, ShieldCheck } from "lucide-react";
 import { PLAYGROUND_CTA_LABEL } from "@/lib/marketing/cta";
-import { Film } from "lucide-react";
 import { DemoVideo } from "@/components/marketing/DemoVideo";
 import { VideoPlayer } from "@/components/marketing/VideoPlayer";
 
-const demos=[["2-minute guided flow","Injection → tool blocked → human approval → evidence → SIEM trace.","/demo/guided"],["Sample chatbot","Inspect defensive input and output decisions.","/demo-chatbot"],["Sample RAG workflow","See document quarantine, ACL, and grounding stages.","/demo/rag"],["Red-team demo mode","Run safe scenarios only against an owned demo project.","/demo/red-team"],["Live playground","Test your own non-sensitive examples.","/playground"]];
-export default function DemoPage(){
+const demos = [
+  {
+    title: "2-minute guided flow",
+    copy: "Prompt injection detection, risky tool block, human approval queue, and HMAC-signed SIEM audit trace.",
+    href: "/demo/guided",
+    tag: "Guided",
+  },
+  {
+    title: "Sample guarded chatbot",
+    copy: "Inspect defensive input and output decisions on realistic chatbot messages before they reach an LLM.",
+    href: "/demo-chatbot",
+    tag: "Chatbot",
+  },
+  {
+    title: "Sample RAG workflow",
+    copy: "See retrieved-document scanning, quarantine, tenant ACL filtering, and grounding checks stage by stage.",
+    href: "/demo/rag",
+    tag: "RAG",
+  },
+  {
+    title: "Red-team demo mode",
+    copy: "Run safe defensive regression scenarios against an owned demo project with full verdict explanations.",
+    href: "/demo/red-team",
+    tag: "Regression",
+  },
+  {
+    title: "Live public playground",
+    copy: "Test your own non-sensitive examples directly against the production detection engine with zero signup.",
+    href: "/playground",
+    tag: "Live Engine",
+  },
+];
+
+export default function DemoPage() {
   useEffect(() => {
-    document.title = "AI Security Demos | SoterAI";
+    document.title = "Interactive AI Security & RAG Demos | SoterAI";
   }, []);
-  return <main className="container-page py-16"><p className="eyebrow">Product demos</p><h1 className="mt-2 text-4xl font-bold">Explore guarded AI workflows</h1><p className="mt-4 max-w-3xl text-slate-200">These demos illustrate risk reduction and defense-in-depth behavior. They do not demonstrate offensive exploitation or guarantee complete detection.</p><div className="mt-10 grid gap-4 md:grid-cols-2">{demos.map(([title,copy,href])=><Link className="card card-interactive p-6" href={href} key={title}><h2 className="text-xl font-semibold">{title}</h2><p className="mt-2 text-sm text-slate-200">{copy}</p></Link>)}</div>      {/* Demo Video Section */}
-      <section id="video" className="mt-16 scroll-mt-20 border-t border-slate-800 pt-10">
-        <p className="eyebrow text-center">Live walkthrough</p>
-        <h2 className="mt-2 text-center text-3xl font-bold">See SoterAI in action</h2>
-        <p className="mx-auto mt-3 max-w-2xl text-center text-slate-200">
-          Watch how SoterAI flags prompt injection, redacts Indian identifiers such as Aadhaar-like numbers and PAN, and catches leaked secrets. The animation is a scripted illustration, not live engine output.
-        </p>
 
-        {/* Tabs: Animated Demo | Recorded Video */}
-        <div className="mt-8 flex justify-center gap-2">
-          <button
-            onClick={() => document.getElementById("demo-animated")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            className="rounded-full border border-cyan/30 bg-cyan/10 px-4 py-2 text-sm font-medium text-cyan transition hover:bg-cyan/20"
-          >
-            🎮 Animated demo
-          </button>
-          <button
-            onClick={() => document.getElementById("demo-video")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-            className="rounded-full border border-slate-700 bg-slate-900/60 px-4 py-2 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:bg-slate-800"
-          >
-            🎬 Recorded video
-          </button>
-        </div>
+  return (
+    <main className="min-h-screen bg-[#F8F5EE] text-[#14110F]">
+      <section className="border-b border-[#E4DDD0] bg-[#FFFDF9] py-14 sm:py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <span className="inline-flex items-center gap-2 rounded-full border border-[#C84B17]/30 bg-[#FFF5EE] px-3 py-1 font-mono text-xs font-semibold text-[#C84B17]">
+            <ShieldCheck size={14} aria-hidden="true" />
+            Interactive Walkthroughs
+          </span>
+          <h1 className="mt-4 font-serif text-4xl font-semibold tracking-tight text-[#14110F] sm:text-5xl">
+            Explore guarded AI workflows
+          </h1>
+          <p className="mt-4 max-w-3xl text-lg leading-relaxed text-[#4A453E]">
+            See how SoterAI inspects prompts, redacts secrets and Indian PII, quarantines poisoned RAG documents, and
+            gates risky agent tool calls. These demos illustrate defense-in-depth risk reduction, not guaranteed complete
+            detection.
+          </p>
 
-        {/* Animated Demo */}
-        <div id="demo-animated" className="mt-10 max-w-5xl scroll-mt-20">
-          <div className="mb-4 flex items-center gap-2">
-            <span className="rounded-md bg-cyan/10 px-2.5 py-1 text-xs font-bold text-cyan">01</span>
-            <span className="text-sm font-medium text-slate-200">Interactive walkthrough</span>
+          <div className="mt-10 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+            {demos.map((demo) => (
+              <Link
+                key={demo.href}
+                href={demo.href}
+                className="group flex flex-col rounded-xl border border-[#E4DDD0] bg-[#F8F5EE] p-6 transition hover:border-[#C84B17]/50 hover:bg-[#FFFDF9] hover:shadow-md"
+              >
+                <span className="w-fit rounded-full border border-[#E4DDD0] bg-[#FFFDF9] px-2.5 py-0.5 font-mono text-[11px] font-semibold uppercase tracking-wide text-[#C84B17]">
+                  {demo.tag}
+                </span>
+                <h2 className="mt-3 font-serif text-xl font-semibold text-[#14110F]">{demo.title}</h2>
+                <p className="mt-2 flex-1 text-sm leading-6 text-[#4A453E]">{demo.copy}</p>
+                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-[#C84B17]">
+                  Open demo
+                  <ArrowRight size={14} aria-hidden="true" className="transition-transform group-hover:translate-x-0.5" />
+                </span>
+              </Link>
+            ))}
           </div>
-          <DemoVideo />
         </div>
+      </section>
 
-        {/* Real Recorded Video — placeholder for after user records */}
-        <div id="demo-video" className="mt-16 max-w-4xl scroll-mt-20">
-          <div className="mb-4 flex items-center gap-2">
-            <span className="rounded-md bg-cyan/10 px-2.5 py-1 text-xs font-bold text-cyan">02</span>
-            <span className="text-sm font-medium text-slate-200">Full walkthrough video</span>
-          </div>
-          {process.env.NEXT_PUBLIC_DEMO_VIDEO_ID ? (
-            <VideoPlayer
-              source={
-                process.env.NEXT_PUBLIC_DEMO_VIDEO_SRC
-                  ? { type: "local", src: process.env.NEXT_PUBLIC_DEMO_VIDEO_SRC }
-                  : { type: "youtube", videoId: process.env.NEXT_PUBLIC_DEMO_VIDEO_ID! }
-              }
-            />
-          ) : (
-            <div className="flex flex-col items-center justify-center rounded-xl border border-dashed border-slate-700 bg-slate-950/60 py-16 text-center">
-              <div className="mb-4 rounded-full bg-cyan/10 p-4">
-                <Film className="h-8 w-8 text-cyan" />
-              </div>
-              <p className="text-lg font-semibold text-slate-200">Prefer hands-on?</p>
-              <p className="mt-2 max-w-md text-sm text-slate-200">
-                Skip the video and try it yourself. Paste a prompt-injection or PII example into the live playground and see the verdict and how long the check took.
-              </p>
-              <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
-                <Link href="/playground" className="button-primary inline-flex items-center gap-2">{PLAYGROUND_CTA_LABEL}</Link>
-                <button
-                  onClick={() => document.getElementById("demo-animated")?.scrollIntoView({ behavior: "smooth", block: "start" })}
-                  className="button-secondary inline-flex items-center gap-2"
-                >
-                  Watch animated demo
-                </button>
-              </div>
-              {process.env.NODE_ENV !== "production" && (
-                <p className="mt-6 max-w-md text-xs text-slate-600">
-                  Dev note: drop a recording at <code className="rounded bg-slate-800 px-1 py-0.5">public/videos/soterai-demo.mp4</code> and set <code className="rounded bg-slate-800 px-1 py-0.5">NEXT_PUBLIC_DEMO_VIDEO_SRC</code> + <code className="rounded bg-slate-800 px-1 py-0.5">NEXT_PUBLIC_DEMO_VIDEO_ID</code> to embed it here.
-                </p>
-              )}
+      <section id="video" className="scroll-mt-20 py-16">
+        <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          <div className="text-center">
+            <p className="font-mono text-xs font-semibold uppercase tracking-[0.14em] text-[#C84B17]">Live Walkthrough</p>
+            <h2 className="mt-2 font-serif text-3xl font-semibold text-[#14110F] sm:text-4xl">See SoterAI in action</h2>
+            <p className="mx-auto mt-3 max-w-2xl text-base leading-relaxed text-[#4A453E]">
+              Watch how SoterAI flags prompt injection, redacts Indian identifiers such as Aadhaar-like numbers and PAN,
+              and catches leaked secrets. The animation is a scripted illustration; use the playground to test the live engine.
+            </p>
+
+            <div className="mt-7 flex flex-wrap justify-center gap-3">
+              <button
+                type="button"
+                onClick={() => document.getElementById("demo-animated")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                className="inline-flex items-center gap-2 rounded-lg bg-[#14110F] px-4 py-2.5 text-sm font-semibold text-white transition hover:bg-[#2D2926]"
+              >
+                <Play size={14} aria-hidden="true" />
+                Animated walkthrough
+              </button>
+              <button
+                type="button"
+                onClick={() => document.getElementById("demo-video")?.scrollIntoView({ behavior: "smooth", block: "start" })}
+                className="inline-flex items-center gap-2 rounded-lg border border-[#D4CBBF] bg-[#FFFDF9] px-4 py-2.5 text-sm font-semibold text-[#14110F] transition hover:border-[#C84B17]"
+              >
+                <Film size={14} aria-hidden="true" />
+                Recorded walkthrough
+              </button>
             </div>
-          )}
+          </div>
+
+          <div id="demo-animated" className="mx-auto mt-10 max-w-5xl scroll-mt-20">
+            <div className="mb-4 flex items-center gap-2.5">
+              <span className="rounded-md bg-[#FFF5EE] px-2.5 py-1 font-mono text-xs font-bold text-[#C84B17]">01</span>
+              <span className="text-sm font-semibold text-[#14110F]">Interactive scripted walkthrough</span>
+            </div>
+            <DemoVideo />
+          </div>
+
+          <div id="demo-video" className="mx-auto mt-16 max-w-4xl scroll-mt-20">
+            <div className="mb-4 flex items-center gap-2.5">
+              <span className="rounded-md bg-[#FFF5EE] px-2.5 py-1 font-mono text-xs font-bold text-[#C84B17]">02</span>
+              <span className="text-sm font-semibold text-[#14110F]">Try the live engine directly</span>
+            </div>
+            {process.env.NEXT_PUBLIC_DEMO_VIDEO_ID ? (
+              <VideoPlayer
+                source={
+                  process.env.NEXT_PUBLIC_DEMO_VIDEO_SRC
+                    ? { type: "local", src: process.env.NEXT_PUBLIC_DEMO_VIDEO_SRC }
+                    : { type: "youtube", videoId: process.env.NEXT_PUBLIC_DEMO_VIDEO_ID! }
+                }
+              />
+            ) : (
+              <div className="flex flex-col items-center justify-center rounded-2xl border border-[#E4DDD0] bg-[#FFFDF9] px-6 py-14 text-center shadow-sm">
+                <div className="mb-4 rounded-full bg-[#FFF5EE] p-4 text-[#C84B17]">
+                  <Film className="h-7 w-7" aria-hidden="true" />
+                </div>
+                <p className="font-serif text-2xl font-semibold text-[#14110F]">Prefer hands-on testing?</p>
+                <p className="mt-2 max-w-md text-sm leading-6 text-[#4A453E]">
+                  Paste a sample prompt injection, API key, or Indian PII payload into the live playground to inspect the
+                  verdict, matched rules, and latency yourself.
+                </p>
+                <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+                  <Link
+                    href="/playground"
+                    className="inline-flex items-center gap-2 rounded-lg bg-[#C84B17] px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-[#A73D11]"
+                  >
+                    {PLAYGROUND_CTA_LABEL}
+                    <ArrowRight size={14} aria-hidden="true" />
+                  </Link>
+                  <Link
+                    href="/extensions/ide"
+                    className="inline-flex items-center gap-2 rounded-lg border border-[#D4CBBF] bg-[#F8F5EE] px-5 py-2.5 text-sm font-semibold text-[#14110F] transition hover:border-[#C84B17]"
+                  >
+                    Install IDE Guard v1.3.1
+                  </Link>
+                </div>
+              </div>
+            )}
+          </div>
         </div>
-      </section></main>}
+      </section>
+    </main>
+  );
+}

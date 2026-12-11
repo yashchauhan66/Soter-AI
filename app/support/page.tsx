@@ -1,16 +1,16 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import type { Metadata } from "next";
 
 export const metadata: Metadata = {
-  title: "Support",
+  title: "Support Center & Technical Help",
   description:
-    "Get help with SoterAI — API issues, integration support, billing questions, and security vulnerability reporting.",
+    "Get help with SoterAI â€” API issues, integration support, billing questions, and security vulnerability reporting.",
   alternates: { canonical: "/support" },
   openGraph: {
     images: [{ url: "/og-card/default.png", width: 1200, height: 630, alt: "SoterAI, the AI security command layer" }],
     title: "Support | SoterAI",
     description:
-      "Get help with SoterAI — API issues, integration support, billing, and security.",
+      "Get help with SoterAI â€” API issues, integration support, billing, and security.",
   },
 };
 
@@ -153,3 +153,4 @@ export default function SupportPage() {
     </main>
   );
 }
+

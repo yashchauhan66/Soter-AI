@@ -1,4 +1,4 @@
-import Link from "next/link";
+﻿import Link from "next/link";
 import { PLAYGROUND_CTA_LABEL } from "@/lib/marketing/cta";
 import { FocusableOverflow } from "@/components/sa/FocusableOverflow";
 import { Faq } from "@/components/sa/Faq";
@@ -8,7 +8,6 @@ import { JsonLd } from "@/components/seo/JsonLd";
 import { articleLd, faqPageLd } from "@/lib/seo/metadata";
 import { breadcrumbList } from "@/lib/seo/schema";
 import type { BlogPostMeta } from "@/lib/blog/posts";
-import { VSCODE_MARKETPLACE_URL } from "@/components/marketing/FeatureLanding";
 
 /**
  * Prose wrapper: styles raw heading, paragraph, list, code and table children so blog
@@ -83,6 +82,23 @@ export function BlogArticle({
               <time dateTime={meta.datePublished}>{published}</time>
               <span>{meta.readingTime}</span>
             </p>
+            <div
+              style={{
+                marginTop: "var(--sa-space-5)",
+                padding: "1rem 1.25rem",
+                borderRadius: "12px",
+                border: "1px solid #E4DDD0",
+                background: "#FFFDF9",
+              }}
+              aria-label="Article summary"
+            >
+              <p style={{ fontFamily: "var(--sa-font-mono)", fontSize: "0.72rem", fontWeight: 600, letterSpacing: "0.08em", textTransform: "uppercase", color: "#B23B0B", margin: 0 }}>
+                Summary
+              </p>
+              <p style={{ margin: "0.4rem 0 0", fontSize: "0.95rem", lineHeight: 1.6, color: "#2D2926" }}>
+                {meta.description}
+              </p>
+            </div>
           </header>
 
           <div style={{ marginTop: "var(--sa-space-6)" }}>
@@ -112,9 +128,9 @@ export function BlogArticle({
                 {PLAYGROUND_CTA_LABEL}
               </SaLinkButton>
               {ideRelevant ? (
-                <a href={VSCODE_MARKETPLACE_URL} target="_blank" rel="noopener noreferrer" className="sa-btn sa-btn--ghost">
-                  Install the VS Code extension (Beta)
-                </a>
+                <SaLinkButton href="/extensions/ide" variant="secondary">
+                  Install IDE Guard v1.3.1
+                </SaLinkButton>
               ) : (
                 <SaLinkButton href="/limitations" variant="ghost">
                   Read what it misses
@@ -127,3 +143,5 @@ export function BlogArticle({
     </SaRoot>
   );
 }
+
+

@@ -1,4 +1,4 @@
-import type { Metadata } from 'next';
+﻿import type { Metadata } from 'next';
 import Link from 'next/link';
 import { Faq, faqJsonLd, type FaqItem } from '@/components/sa/Faq';
 import { PricingComparison, PricingPlans } from '@/components/sa/PricingPlans';
@@ -117,6 +117,27 @@ export default function PricingPage() {
           </p>
         </header>
 
+        <div
+          style={{
+            marginTop: 'var(--sa-space-5)',
+            padding: '1rem 1.25rem',
+            borderRadius: '12px',
+            border: '1px solid var(--border)',
+            background: 'var(--accent-soft)',
+            display: 'flex',
+            flexWrap: 'wrap',
+            alignItems: 'center',
+            justifyContent: 'space-between',
+            gap: '0.75rem',
+          }}
+        >
+          <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--text-muted)' }}>
+            <strong style={{ color: 'var(--text)' }}>IDE Guard v1.3.1 is free locally:</strong> Mask <code style={{ fontFamily: 'var(--sa-font-mono)' }}>.env</code> secrets on disk and inject them in memory across VS Code, Cursor, Windsurf, Kiro &amp; Antigravity — no API key required.
+          </p>
+          <Link href="/extensions/ide" className="sa-link" style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
+            Install IDE Guard v1.3.1 &rarr;
+          </Link>
+        </div>
         {/* The plan names are h3. A hidden h2 keeps the heading order h1, h2, h3 (Lighthouse heading-order). */}
         <h2 className="sa-sr-only" id="plans">
           Plans
@@ -215,3 +236,4 @@ export default function PricingPage() {
     </SaRoot>
   );
 }
+

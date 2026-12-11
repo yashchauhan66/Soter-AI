@@ -100,7 +100,7 @@ const data: FeatureLandingData = {
     { label: "AI Agent Security", href: "/ai-agent-security" },
     { label: "RAG Security", href: "/rag-security" },
     { label: "Enterprise AI Security", href: "/enterprise-ai-security" },
-    { label: "Benchmark", href: "/benchmark" },
+    { label: "Benchmark", href: "/benchmarks" },
   ],
 };
 

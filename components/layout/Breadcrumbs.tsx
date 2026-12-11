@@ -1,31 +1,19 @@
 import Link from "next/link";
-import { ChevronRight } from "lucide-react";
+import { ArrowLeft, ChevronRight } from "lucide-react";
 import { JsonLd } from "@/components/seo/JsonLd";
 import { buildCrumbs } from "@/lib/navigation";
 import { SITE_URL } from "@/lib/seo/schema";
 
 /**
- * Breadcrumb trail.
- *
- * Replaces the single "Back to Home" bar that used to sit under the header on
- * every non-home page. That bar told the visitor one thing ("home exists") and
- * gave search engines nothing. A real trail does three jobs at once:
- *
- *   1. Orientation — on a deep page like /compliance/owasp-llm-top-10 the
- *      visitor can see and reach the parent section, not just the root.
- *   2. Rich results — the emitted BreadcrumbList lets Google render the site
- *      hierarchy in the SERP instead of a bare URL.
- *   3. Internal linking — every page now links up to its section, which
- *      distributes authority toward the section hubs.
- *
- * Server component: the trail derives from the pathname, so there is no reason
- * to ship it to the client. `pathname` is passed in from the client shell.
+ * Enterprise in-page back navigation + SEO BreadcrumbList JSON-LD.
  */
 export function Breadcrumbs({ pathname }: { pathname: string }) {
   const crumbs = buildCrumbs(pathname);
 
   // A single "Home" crumb is noise, and Google ignores one-item lists.
   if (crumbs.length < 2) return null;
+
+  const parent = crumbs[crumbs.length - 2];
 
   return (
     <>
@@ -42,37 +30,41 @@ export function Breadcrumbs({ pathname }: { pathname: string }) {
         }}
       />
 
-      <nav aria-label="Breadcrumb" className="border-b border-slate-800/60 bg-slate-950/50">
-        {/* Horizontal scroll rather than wrapping: a wrapped trail on a phone
-            pushes the page heading below the fold. */}
-        <ol className="container-page flex items-center gap-1 overflow-x-auto py-2.5 text-xs [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
-          {crumbs.map((crumb, index) => {
-            const last = index === crumbs.length - 1;
+      <nav aria-label="Breadcrumb" className="bg-[var(--bg)]">
+        <div className="container-page flex items-center justify-between gap-4 pt-5 pb-1">
+          <Link
+            href={parent.path}
+            className="inline-flex items-center gap-1.5 rounded-full border border-[var(--border)] bg-[var(--surface)] px-3.5 py-1.5 font-sans text-xs font-medium text-[var(--text-muted)] shadow-[var(--shadow-1)] transition-colors hover:border-[var(--accent)] hover:text-[var(--text)]"
+          >
+            <ArrowLeft size={13} aria-hidden="true" className="text-[var(--accent)]" />
+            <span>Back to {parent.name}</span>
+          </Link>
 
-            return (
-              <li key={crumb.path} className="flex shrink-0 items-center gap-1">
-                {index > 0 && (
-                  <ChevronRight size={13} aria-hidden="true" className="shrink-0 text-slate-600" />
-                )}
-
-                {last ? (
-                  // The current page is not a link — a link to the page you are
-                  // already on is a dead control.
-                  <span aria-current="page" className="font-medium text-slate-200">
-                    {crumb.name}
-                  </span>
-                ) : (
-                  <Link
-                    href={crumb.path}
-                    className="rounded px-1 py-0.5 font-medium text-slate-400 transition-colors hover:text-cyan"
-                  >
-                    {crumb.name}
-                  </Link>
-                )}
-              </li>
-            );
-          })}
-        </ol>
+          <ol className="hidden items-center gap-1 overflow-x-auto font-mono text-[11px] text-[var(--text-muted)] sm:flex [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            {crumbs.map((crumb, index) => {
+              const last = index === crumbs.length - 1;
+              return (
+                <li key={crumb.path} className="flex shrink-0 items-center gap-1">
+                  {index > 0 && (
+                    <ChevronRight size={12} aria-hidden="true" className="shrink-0 opacity-60" />
+                  )}
+                  {last ? (
+                    <span aria-current="page" className="font-medium text-[var(--text)]">
+                      {crumb.name}
+                    </span>
+                  ) : (
+                    <Link
+                      href={crumb.path}
+                      className="rounded px-1 py-0.5 transition-colors hover:text-[var(--accent)]"
+                    >
+                      {crumb.name}
+                    </Link>
+                  )}
+                </li>
+              );
+            })}
+          </ol>
+        </div>
       </nav>
     </>
   );

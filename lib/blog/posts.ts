@@ -113,9 +113,9 @@ export const BLOG_POSTS: BlogPostMeta[] = [
   {
     slug: "pii-detection-indian-businesses-aadhaar-pan-gstin-compliance",
     title: "PII Detection for Indian Businesses: Aadhaar, PAN, GSTIN Compliance Guide",
-    seoTitle: "PII Detection in India: Aadhaar, PAN & GSTIN",
+    seoTitle: "Aadhaar, PAN & GSTIN PII Redaction (DPDP)",
     description:
-      "India-specific PII detection and redaction for AI apps: detect Aadhaar, PAN, GSTIN and UPI IDs, and align with India's data protection framework.",
+      "Redact Aadhaar, PAN, GSTIN, UPI & IFSC before prompts hit LLMs. Practical Indian PII patterns, API examples, known limits & DPDP Act checklist.",
     datePublished: "2026-07-22",
     excerpt:
       "Indian businesses processing PII through AI need India-specific detection. This guide covers Aadhaar, PAN, GSTIN, UPI, and mobile number detection for AI compliance.",

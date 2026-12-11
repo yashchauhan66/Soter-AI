@@ -1,11 +1,13 @@
 import NextAuth from "next-auth";
 import Credentials from "next-auth/providers/credentials";
+import Google from "next-auth/providers/google";
 import bcrypt from "bcryptjs";
 import { z } from "zod";
 import { db } from "./lib/db";
 import { authConfig } from "./auth.config";
 import { consumeSamlSessionExchange } from "./lib/enterprise/samlSessionExchange";
 import { canStartCredentialsSession } from "./lib/auth/signupPolicy";
+import { getGoogleOAuthConfig, provisionGoogleUser } from "./lib/auth/google";
 
 const credentialsSchema = z.object({
   email: z.string().trim().toLowerCase().email(),
@@ -24,18 +26,51 @@ const samlExchangeSchema = z.object({
 // has disappeared. Throttled so routine session polls don't hit the DB.
 const SESSION_REVALIDATE_MS = 60_000;
 
+const googleConfig = getGoogleOAuthConfig();
+
 export const { handlers, auth, signIn, signOut } = NextAuth({
   ...authConfig,
   callbacks: {
     ...authConfig.callbacks,
+    async signIn({ user, account, profile }) {
+      if (account?.provider === "google") {
+        const googleProfile = profile as { email?: string; name?: string; email_verified?: boolean } | undefined;
+        const result = await provisionGoogleUser({
+          email: googleProfile?.email ?? user.email,
+          name: googleProfile?.name ?? user.name,
+          emailVerified: googleProfile?.email_verified ?? false,
+        });
+        if (!result.ok) {
+          return `/signin?error=${result.code}`;
+        }
+        user.id = result.user.id;
+        user.email = result.user.email;
+        user.name = result.user.name ?? undefined;
+        (user as { isAdmin?: boolean }).isAdmin = result.user.isAdmin;
+        return true;
+      }
+      return true;
+    },
     // Node-runtime JWT callback with database revalidation. This overrides the
     // edge-safe callback in auth.config.ts (which middleware keeps using, since
     // Prisma cannot run on the edge). It backs auth(), /api/auth/session, and
     // every server guard, so invalidating here logs a zombie session out of the
     // header, the sign-in page, and the dashboard simultaneously.
-    async jwt({ token, user }) {
+    async jwt({ token, user, account }) {
       // Initial sign-in: persist identity and stamp the validation time.
       if (user) {
+        if (account?.provider === "google" && user.email) {
+          const dbUser = await db.user.findUnique({
+            where: { email: user.email.trim().toLowerCase() },
+            select: { id: true, email: true, isAdmin: true },
+          });
+          if (!dbUser) return null;
+          token.userId = dbUser.id;
+          token.email = dbUser.email;
+          token.isAdmin = dbUser.isAdmin;
+          token.checkedAt = Date.now();
+          return token;
+        }
         token.userId = user.id;
         token.email = user.email ?? token.email;
         token.isAdmin = (user as { isAdmin?: boolean }).isAdmin ?? false;
@@ -52,11 +87,11 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         where: { id: token.userId as string },
         select: { id: true, email: true, isAdmin: true, passwordChangedAt: true },
       });
-      // Subject is gone (DB re-seeded/restored/pruned) → invalidate the session.
+      // Subject is gone (DB re-seeded/restored/pruned) -> invalidate the session.
       // Returning null clears the cookie everywhere, so the UI can never show a
       // "signed in but no account" state again.
       if (!dbUser) return null;
-      // Password changed after this token was issued — invalidate the session.
+      // Password changed after this token was issued -> invalidate the session.
       if (dbUser.passwordChangedAt && token.iat) {
         const passwordChangedTimestamp = Math.floor(new Date(dbUser.passwordChangedAt).getTime() / 1000);
         if (passwordChangedTimestamp > (token.iat as number)) {
@@ -70,6 +105,19 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
     },
   },
   providers: [
+    ...(googleConfig
+      ? [
+          Google({
+            clientId: googleConfig.clientId,
+            clientSecret: googleConfig.clientSecret,
+            authorization: {
+              params: {
+                prompt: "select_account",
+              },
+            },
+          }),
+        ]
+      : []),
     Credentials({
       name: "Email and password",
       credentials: {

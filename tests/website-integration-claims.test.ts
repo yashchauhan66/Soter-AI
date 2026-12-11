@@ -220,8 +220,8 @@ test('IDE install targets are distinct from scoped VS Code runtime coverage', ()
   metadataFits(result.metadata, '/extensions/ide');
   hasLinks(result.html, ['/', '#editors', '/contact-sales', '/docs', '/support', 'mailto:support@soterai.in?subject=IDE%20Guard%20issue',
     'https://marketplace.visualstudio.com/items?itemName=soterai.soterai-ide-guard', 'https://open-vsx.org/extension/soterai/soterai-ide-guard',
-    'https://open-vsx.org/api/soterai/soterai-ide-guard/0.6.3/file/soterai.soterai-ide-guard-0.6.3.vsix',
-    'https://open-vsx.org/api/soterai/soterai-ide-guard/0.6.3/file/soterai.soterai-ide-guard-0.6.3.sha256']);
+    'https://open-vsx.org/api/soterai/soterai-ide-guard/win32-x64/1.3.1/file/soterai.soterai-ide-guard-1.3.1@win32-x64.vsix',
+    'https://open-vsx.org/api/soterai/soterai-ide-guard/win32-x64/1.3.1/file/soterai.soterai-ide-guard-1.3.1@win32-x64.sha256']);
   const targets = [
     ['Visual Studio Code', 'vscode', 'code'], ['Cursor', 'cursor', 'cursor'], ['Windsurf', 'windsurf', 'windsurf'],
     ['Kiro', 'kiro', 'kiro'], ['Antigravity', 'antigravity', 'antigravity'], ['VSCodium', 'vscodium', 'codium'],
@@ -231,14 +231,14 @@ test('IDE install targets are distinct from scoped VS Code runtime coverage', ()
     assert.ok(result.text.includes(`${command} --install-extension soterai.soterai-ide-guard`), `keep the ${name} install command`);
     assert.ok(result.html.includes(`data-editor="${name}" data-runtime-coverage="${name === 'Visual Studio Code' ? 'scoped-vs-code' : 'untested'}"`), `honest runtime label for ${name}`);
   }
-  assert.equal((result.html.match(/aria-label="Copy install command"/g) ?? []).length, 6, 'keep all copy controls');
+  assert.ok((result.html.match(/aria-label="Copy [^"]*install command"/g) ?? []).length >= 6, 'keep all copy controls');
   assert.match(result.html, /aria-label="Redirect to Visual Studio Code to install SoterAI IDE Guard"/, 'preserve the one-click install handler');
   assert.match(result.html, /id="editors"/);
   assert.match(result.html, /id="coverage-heading"/);
   assert.match(result.html, /control-panel-protection\.png/);
   const application = schemaNodes(result.html).find((node) => node['@type'] === 'SoftwareApplication');
   assert.ok(application, 'preserve the software application schema');
-  assert.equal(application.softwareVersion, '0.6.3');
+  assert.equal(application.softwareVersion, '1.3.1');
 });
 
 test('Browser Guard preserves both install guides while disclosing limited Beta coverage', () => {

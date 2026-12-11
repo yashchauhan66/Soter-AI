@@ -26,10 +26,10 @@ import { heroCopy } from "@/lib/marketing/launchStatus";
 
 /** Each stat links to the evidence behind it. */
 const trustStats: Array<{ value: string; label: string; href: string }> = [
-  { value: "100%", label: "Recall on the published synthetic attack set", href: "/benchmark" },
-  { value: "0.00%", label: "False positives across 1,000 benign controls", href: "/benchmark" },
+  { value: "100%", label: "Recall on the published synthetic attack set", href: "/benchmarks" },
+  { value: "0.00%", label: "False positives across 1,000 benign controls", href: "/benchmarks" },
   { value: "17.83ms", label: "p95 analyzer latency, latest local run", href: "/benchmarks" },
-  { value: "3,200", label: "Published benchmark cases", href: "/benchmark" },
+  { value: "3,200", label: "Published benchmark cases", href: "/benchmarks" },
 ];
 
 const assurances = ["Free public playground", "No signup to test", "Self-hosting available"];
@@ -124,7 +124,7 @@ export function Hero() {
 
           <p className="mt-4 text-xs leading-5 text-slate-500">
             Self-maintained synthetic benchmark, not an independent audit.{" "}
-            <Link href="/benchmark" className="font-medium text-slate-400 underline hover:text-cyan">
+            <Link href="/benchmarks" className="font-medium text-slate-400 underline hover:text-cyan">
               Dataset, methodology, and limitations
             </Link>
             .

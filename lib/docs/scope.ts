@@ -28,6 +28,12 @@ export const DOCS_SCOPE: Record<string, string[]> = {
     "Does not cover deployment, key rotation, or webhook verification — see Security best practices before going to production.",
   ],
 
+  "/docs/ide-guard": [
+    "Covers local-first secret vaulting, App-Only/Smooth/Strict runtime hydration, and the soterai terminal CLI for SoterAI IDE Guard v1.3.1.",
+    "Not an OS kernel sandbox: same-user processes with direct OS permissions, manual copy-pasting into external browser chats, and third-party extensions' private network calls remain outside extension control.",
+    "Public runtime verification is scoped to VS Code; other compatible editors (Cursor, Windsurf, Kiro, Antigravity, VSCodium) use Open VSX install targets.",
+  ],
+
   "/docs/services": [
     "A directory, not a tutorial. Each service page carries its own setup steps.",
     "Availability depends on your plan; the directory lists every service regardless of tier.",

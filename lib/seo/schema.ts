@@ -45,6 +45,12 @@ const ORG_SAME_AS = [
   "https://pypi.org/project/soter/",
   // n8n community node — automation-ecosystem entity signal
   "https://www.npmjs.com/package/n8n-nodes-soterai",
+  // Public GitHub repository - verified live on Google
+  "https://github.com/yashchauhan66/Soter-AI",
+  // Microsoft Edge Add-ons - verified live browser guard listing
+  "https://microsoftedge.microsoft.com/addons/detail/lhjiakjcedoeihgddlleibhcoodkjdjn",
+  // n8n official workflow template - verified live automation entity signal
+  "https://n8n.io/workflows/19702-route-secure-saas-helpdesk-chats-with-soterai-groq-pinecone-and-cohere/",
   // NOTE: the GitHub repository is intentionally NOT listed. An earlier version
   // of this comment said it went private on 2026-09-04; as of 2026-11-09 the
   // URL still resolves for anonymous visitors. Do not add it until the owner has
@@ -101,6 +107,19 @@ export const organizationNode = {
   image: `${SITE_URL}/og-card/default.png`,
   description:
     "SoterAI is an AI security command layer for chatbots, RAG apps and AI agents. For each prompt, reply and agent action it decides whether to allow, redact, rewrite, block or hold for review, and keeps a record of the decision.",
+  disambiguatingDescription:
+    "Runtime AI security command layer, LLM guardrail, MCP firewall, and IDE secret-masking platform at soterai.in; distinct from workplace-safety company soter.com.",
+  slogan: "The AI security command layer for prompts, outputs, IDEs, and autonomous agents.",
+  knowsAbout: [
+    "Prompt Injection Defense",
+    "LLM Guardrails",
+    "AI Agent Security",
+    "Model Context Protocol (MCP) Firewall",
+    "IDE Secret Masking",
+    "Indian DPDP PII Redaction",
+    "OWASP LLM Top 10",
+    "RAG Security",
+  ],
   foundingDate: "2024",
   founder: founderNode,
   foundingLocation: {
@@ -130,10 +149,11 @@ export const websiteNode = {
   "@id": WEBSITE_ID,
   url: SITE_URL,
   name: `${SITE_NAME} - AI Security Command Layer`,
+  alternateName: ["Soter AI", SITE_ALTERNATE_NAME],
   description:
     "Check prompts and AI replies, redact secrets and personal data, flag prompt injection, and hold risky agent actions.",
   publisher: { "@id": ORGANIZATION_ID },
-  inLanguage: "en-IN",
+  inLanguage: "en",
 } as const;
 
 /**

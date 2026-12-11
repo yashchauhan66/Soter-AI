@@ -1,12 +1,23 @@
+import type { Metadata } from "next";
+import { buildMetadata } from "@/lib/seo/metadata";
 import Link from "next/link";
-import { ShieldCheck } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { SignInForm } from "@/components/auth/SignInForm";
 import { safeCallbackUrl } from "@/lib/auth/callback";
+import { isGoogleOAuthConfigured } from "@/lib/auth/google";
+import { Logo } from "@/components/layout/Logo";
 
 export const dynamic = "force-dynamic";
+
+
+export const metadata: Metadata = buildMetadata({
+  title: "Sign in",
+  description: "Sign in to your SoterAI workspace to manage AI guardrails, policies, and audit logs.",
+  path: "/signin",
+  noindex: true,
+});
 
 export default async function SignInPage({
   searchParams,
@@ -19,29 +30,44 @@ export default async function SignInPage({
     if (existing) redirect(session.user.isAdmin ? "/admin" : "/dashboard");
   }
   const params = await searchParams;
+  const googleEnabled = isGoogleOAuthConfigured();
+
   return (
-    <main className="container-page flex min-h-[calc(100vh-4rem)] items-center py-16">
-      <div className="mx-auto w-full max-w-md">
-        <div className="mb-8 flex items-center gap-2 font-semibold tracking-wide">
-          <span className="rounded-md border border-cyan/25 bg-cyan/10 p-2 text-cyan"><ShieldCheck size={18} aria-hidden="true" /></span>
-          <Link href="/" className="font-mono">Soter<span className="text-cyan">AI</span></Link>
-        </div>
-        <div className="card p-7">
-          <p className="eyebrow">Sign in</p>
-          <h1 className="mt-3 text-2xl font-bold">Welcome back</h1>
-          <p className="mt-2 text-sm leading-6 text-slate-200">Access your AI security dashboard, guard decisions, and workspace controls.</p>
+    <main className="flex min-h-[100dvh] w-full items-center justify-center bg-[var(--ec-page)] px-4 py-4 md:h-[100dvh] md:overflow-hidden">
+      <div className="w-full max-w-[420px]">
+        <div className="rounded-xl border border-[var(--ec-border)] bg-[var(--ec-card)] p-6 shadow-[var(--ec-shadow)] sm:p-7">
+          <div className="flex items-center justify-between gap-3">
+            <Link href="/" aria-label="SoterAI home" className="inline-flex items-center rounded-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--ec-accent)]">
+              <Logo size={26} priority />
+            </Link>
+            <Link href="/" className="text-xs font-medium text-[var(--ec-text-muted)] hover:text-[var(--ec-text)]">
+              Back to site
+            </Link>
+          </div>
+
+          <div className="mt-5">
+            <h1 className="text-xl font-semibold tracking-tight text-[var(--ec-text)]">
+              Sign in to SoterAI
+            </h1>
+            <p className="mt-1 text-sm text-[var(--ec-text-muted)]">
+              Access your AI security dashboard, guard decisions, and workspace controls.
+            </p>
+          </div>
+
           <SignInForm
             callbackUrl={safeCallbackUrl(params.callbackUrl)}
             initialError={params.error}
             initialNotice={params.verified === "1" ? "Email verified successfully. You can sign in now." : undefined}
+            googleEnabled={googleEnabled}
           />
-          <p className="mt-6 text-sm text-slate-300">
-            New to SoterAI? <Link href="/signup" className="text-cyan underline underline-offset-2 hover:text-cyan/80">Create an account</Link>
+
+          <p className="mt-5 text-center text-sm text-[var(--ec-text-muted)]">
+            New to SoterAI?{" "}
+            <Link href="/signup" className="font-medium text-[var(--ec-accent)] hover:underline">
+              Create an account
+            </Link>
           </p>
         </div>
-        <p className="mt-6 text-xs leading-5 text-slate-300">
-          Sessions are JWT-encoded and last 24 hours. Sign out from the dashboard menu when finished on shared devices.
-        </p>
       </div>
     </main>
   );
