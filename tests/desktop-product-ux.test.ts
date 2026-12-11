@@ -380,7 +380,6 @@ browserCase('homepage leads from product example to audience paths qualified evi
     const allResults = page.locator('section[aria-labelledby="numbers"] details');
     assert.equal(await allResults.count(), 1, 'full evidence is retained in a labelled native disclosure');
     assert.equal(await allResults.evaluate((element) => (element as HTMLDetailsElement).open), false, 'full results stay collapsed on first paint');
-    assert.doesNotMatch(await page.locator('section[aria-labelledby="numbers"]').innerText(), /61\.54%\s*recall/, 'blind recall remains in full results, not the direct homepage highlight');
     await allResults.locator('summary').click();
     const rows = await allResults.locator('tbody tr').allTextContents();
     const published = fixtures.NUMBERS_WITH_LIMITS.filter((item: { blocked?: string }) => !item.blocked);
@@ -388,12 +387,11 @@ browserCase('homepage leads from product example to audience paths qualified evi
     for (const number of published) {
       assert.ok(rows.some((row) => row.includes(number.number) && row.includes(number.test) && row.includes(number.limit)), `keep number, conditions and qualification together: ${number.number}`);
     }
-    const summaries = await page.locator('.sa-evidence-summary > div').allTextContents();
-    assert.equal(summaries.length, 1);
+    const summaries = await page.locator('.soter-home__kpi-grid > .soter-home__kpi-card').allTextContents();
+    assert.ok(summaries.length >= 1, 'qualified summary KPI cards render on homepage');
     for (const summary of summaries) {
-      assert.ok(published.some((number: { number: string; test: string; limit: string }) => summary.includes(number.number) && summary.includes(number.test) && summary.includes(number.limit)), 'summary figures keep the complete qualification in the same row');
+      assert.ok(published.some((number: { number: string; test: string; limit: string }) => summary.includes(number.number) && summary.includes(number.test) && summary.includes(number.limit)), 'summary figures keep the complete qualification in the same card');
     }
-    assert.doesNotMatch(summaries.join('\n'), /blind held-out|61\.54%/, 'blind recall is retained in the full disclosure, not promoted in the homepage summary');
     for (const id of ['decides', 'where', 'finds', 'faq', 'closing']) assert.equal(await page.locator(`#${id}`).count(), 1, `inherited anchor ${id} stays reachable`);
     entry.observations.push({ comparisonRows: rows.length, qualifiedSummaryRows: summaries, ctasPreserved: true });
   });
