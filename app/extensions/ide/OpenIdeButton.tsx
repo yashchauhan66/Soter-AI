@@ -1,4 +1,4 @@
-﻿'use client';
+'use client';
 
 import { useCallback, useEffect, useRef, useState, type ReactNode } from 'react';
 
@@ -13,25 +13,37 @@ type OpenIdeButtonProps = {
    */
   altDeepLink?: string;
   fallbackCommand?: string;
+  downloadUrl?: string;
+  listingUrl?: string;
   className?: string;
   children?: ReactNode;
 };
 
 /**
  * One-click native protocol link ("Open in {IDE}"). Renders a real `<a href>`
- * so browsers preview and launch the registered OS protocol handler immediately,
- * plus a gentle inline fallback hint if the editor is not installed.
+ * so browsers preview and launch the registered OS protocol handler immediately.
+ * If the editor is not installed (window keeps focus), opens the official IDE
+ * install page and shows a direct install CTA + CLI fallback.
  */
+function toSafeHttpsUrl(url?: string): string | undefined {
+  if (!url) return undefined;
+  return url.startsWith('https://') ? url : undefined;
+}
+
 export function OpenIdeButton({
   ideName,
   href,
   deepLink,
   altDeepLink,
   fallbackCommand,
+  downloadUrl,
+  listingUrl,
   className,
   children,
 }: OpenIdeButtonProps) {
   const targetUri = href ?? deepLink ?? '#editors';
+  const safeDownloadUrl = toSafeHttpsUrl(downloadUrl);
+  const safeListingUrl = toSafeHttpsUrl(listingUrl);
   const [didNotOpen, setDidNotOpen] = useState(false);
   const timerRef = useRef<number | null>(null);
 
@@ -70,9 +82,12 @@ export function OpenIdeButton({
     timerRef.current = window.setTimeout(() => {
       if (!document.hidden && document.hasFocus()) {
         setDidNotOpen(true);
+        if (safeDownloadUrl) {
+          window.open(safeDownloadUrl, '_blank', 'noopener,noreferrer');
+        }
       }
-    }, 1600);
-  }, [altDeepLink]);
+    }, 1500);
+  }, [altDeepLink, safeDownloadUrl]);
 
   return (
     <div className={className?.includes('w-full') ? 'flex w-full flex-col' : 'inline-flex flex-col'}>
@@ -88,15 +103,42 @@ export function OpenIdeButton({
         {children ?? `Open in ${ideName}`}
       </a>
       {didNotOpen ? (
-        <p className="mt-2 font-mono text-[11px] leading-4 text-[#8A4B1A]" role="status">
-          {ideName} didn&apos;t open? Ensure it is installed, or run{' '}
+        <div
+          className="mt-2.5 rounded-lg border border-amber-200 bg-amber-50/90 p-2.5 text-xs leading-relaxed text-[#7A4113]"
+          role="status"
+        >
+          <p className="font-medium">
+            {ideName} didn&apos;t open ? install {ideName} first, then retry one-click install.
+          </p>
+          <div className="mt-2 flex flex-wrap items-center gap-2">
+            {safeDownloadUrl ? (
+              <a
+                href={safeDownloadUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-md bg-[#09090B] px-2.5 py-1 text-[11px] font-semibold text-white transition hover:bg-[#27272A]"
+              >
+                Install {ideName} IDE ?
+              </a>
+            ) : null}
+            {safeListingUrl ? (
+              <a
+                href={safeListingUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-1 rounded-md border border-amber-300 bg-white px-2 py-1 text-[11px] font-medium text-[#09090B] transition hover:bg-amber-100/60"
+              >
+                Extension page ?
+              </a>
+            ) : null}
+          </div>
           {fallbackCommand ? (
-            <code className="rounded bg-[#F4F4F5] px-1 py-0.5 text-[#09090B]">{fallbackCommand}</code>
-          ) : (
-            'the CLI install command below'
-          )}
-          .
-        </p>
+            <p className="mt-2 font-mono text-[11px] text-[#71717A]">
+              Already installed? Run{' '}
+              <code className="rounded bg-white px-1 py-0.5 text-[#09090B]">{fallbackCommand}</code>
+            </p>
+          ) : null}
+        </div>
       ) : null}
     </div>
   );

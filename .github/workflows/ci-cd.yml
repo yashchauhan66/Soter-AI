@@ -609,6 +609,14 @@ jobs:
             echo "═══════════════════════════════════════════════════"
           DEPLOY_SCRIPT
 
+      - name: Notify IndexNow (Bing / ChatGPT Search / Copilot)
+        continue-on-error: true
+        run: |
+          curl -fsS -X POST "https://api.indexnow.org/indexnow" \
+            -H "Content-Type: application/json; charset=utf-8" \
+            -d '{"host":"soterai.in","key":"7f4c9e2b1a8d4f60b3e5c2a9d8f1476e","keyLocation":"https://soterai.in/7f4c9e2b1a8d4f60b3e5c2a9d8f1476e.txt","urlList":["https://soterai.in/","https://soterai.in/playground","https://soterai.in/extensions/ide","https://soterai.in/mcp-security","https://soterai.in/ai-security-india","https://soterai.in/ai-agent-security","https://soterai.in/prompt-injection-protection","https://soterai.in/comparison","https://soterai.in/comparison/lakera","https://soterai.in/comparison/llm-guard","https://soterai.in/comparison/bedrock-guardrails","https://soterai.in/benchmarks","https://soterai.in/case-studies","https://soterai.in/trust","https://soterai.in/docs/ide-guard","https://soterai.in/llms.txt","https://soterai.in/llms-full.txt","https://soterai.in/feed.xml"]}' \
+            && echo "IndexNow pinged successfully"
+
       - name: Deployment Summary
         run: |
           echo "✅ Deployment completed successfully!"

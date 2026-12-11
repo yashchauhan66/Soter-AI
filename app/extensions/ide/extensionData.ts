@@ -34,6 +34,7 @@ export type EditorOption = {
   command: string;
   listingUrl: string;
   listingLabel: string;
+  downloadUrl: string;
   status: 'runtime-verified' | 'registry-ready';
   statusDetail: string;
   evidenceFile?: string;
@@ -48,6 +49,7 @@ export const EDITOR_OPTIONS: EditorOption[] = [
     command: `code --install-extension ${EXTENSION_ID}`,
     listingUrl: VSCODE_MARKETPLACE_URL,
     listingLabel: 'VS Marketplace',
+    downloadUrl: 'https://code.visualstudio.com/download',
     status: 'runtime-verified',
     statusDetail: `Packaged runtime verified on ${EXTENSION_VERSION}`,
     evidenceFile: 'artifacts/editor-runtime/code.json',
@@ -61,6 +63,7 @@ export const EDITOR_OPTIONS: EditorOption[] = [
     command: `cursor --install-extension ${EXTENSION_ID}`,
     listingUrl: OPEN_VSX_URL,
     listingLabel: 'Open VSX',
+    downloadUrl: 'https://cursor.com/download',
     status: 'runtime-verified',
     statusDetail: `Packaged runtime verified on ${EXTENSION_VERSION}`,
     evidenceFile: 'artifacts/editor-runtime/cursor.json',
@@ -74,6 +77,7 @@ export const EDITOR_OPTIONS: EditorOption[] = [
     command: `windsurf --install-extension ${EXTENSION_ID}`,
     listingUrl: OPEN_VSX_URL,
     listingLabel: 'Open VSX',
+    downloadUrl: 'https://windsurf.com/download',
     status: 'runtime-verified',
     statusDetail: `Packaged runtime verified on ${EXTENSION_VERSION}`,
     evidenceFile: 'artifacts/editor-runtime/windsurf.json',
@@ -86,6 +90,7 @@ export const EDITOR_OPTIONS: EditorOption[] = [
     command: `kiro --install-extension ${EXTENSION_ID}`,
     listingUrl: OPEN_VSX_URL,
     listingLabel: 'Open VSX',
+    downloadUrl: 'https://kiro.dev/downloads',
     status: 'runtime-verified',
     statusDetail: `Packaged runtime verified on ${EXTENSION_VERSION}`,
     evidenceFile: 'artifacts/editor-runtime/kiro.json',
@@ -99,6 +104,7 @@ export const EDITOR_OPTIONS: EditorOption[] = [
     command: `antigravity --install-extension ${EXTENSION_ID}`,
     listingUrl: OPEN_VSX_URL,
     listingLabel: 'Open VSX',
+    downloadUrl: 'https://antigravity.google/download',
     status: 'runtime-verified',
     statusDetail: `Packaged runtime verified on ${EXTENSION_VERSION}`,
     evidenceFile: 'artifacts/editor-runtime/antigravity.json',
@@ -112,6 +118,7 @@ export const EDITOR_OPTIONS: EditorOption[] = [
     command: `codium --install-extension ${EXTENSION_ID}`,
     listingUrl: OPEN_VSX_URL,
     listingLabel: 'Open VSX',
+    downloadUrl: 'https://vscodium.com/#install',
     status: 'registry-ready',
     statusDetail: 'Published on Open VSX; local runtime verification pending',
   },

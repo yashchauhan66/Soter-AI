@@ -51,6 +51,9 @@ const nextConfig = {
       { source: "/partners", destination: "/partners/agency", statusCode: 301 },
       // Consolidate /benchmark into the stronger /benchmarks evidence hub (Phase 1 SEO).
       { source: "/benchmark", destination: "/benchmarks", statusCode: 301 },
+      // Support standard /.well-known discovery paths for AI answer engines and crawlers.
+      { source: "/.well-known/llms.txt", destination: "/llms.txt", statusCode: 301 },
+      { source: "/.well-known/llms-full.txt", destination: "/llms-full.txt", statusCode: 301 },
       {
         source: "/integrations/:path*",
         has: [{ type: "host", value: "api.soterai.in" }],
@@ -82,7 +85,7 @@ const nextConfig = {
     const scriptSources = ["'self'", "'unsafe-inline'", "https://checkout.razorpay.com", "https://www.googletagmanager.com", "https://www.google-analytics.com", "https://static.cloudflareinsights.com"];
     if (process.env.NODE_ENV !== "production") scriptSources.push("'unsafe-eval'");
     const securityHeaders = [
-      { key: "Content-Security-Policy", value: `default-src 'self'; script-src ${scriptSources.join(" ")}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.razorpay.com https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://*.razorpay.com https://www.google-analytics.com https://www.googletagmanager.com https://analytics.google.com https://cloudflareinsights.com; frame-src https://*.razorpay.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self'` },
+      { key: "Content-Security-Policy", value: `default-src 'self'; script-src ${scriptSources.join(" ")}; style-src 'self' 'unsafe-inline'; img-src 'self' data: https://*.razorpay.com https://www.google-analytics.com; font-src 'self'; connect-src 'self' https://*.razorpay.com https://www.google-analytics.com https://www.googletagmanager.com https://analytics.google.com https://cloudflareinsights.com; frame-src https://*.razorpay.com; object-src 'none'; base-uri 'self'; frame-ancestors 'none'; form-action 'self' https://accounts.google.com` },
       { key: "Referrer-Policy", value: "strict-origin-when-cross-origin" },
       { key: "X-Content-Type-Options", value: "nosniff" },
       { key: "X-Frame-Options", value: "DENY" },

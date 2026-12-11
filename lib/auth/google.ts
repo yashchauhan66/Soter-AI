@@ -78,6 +78,9 @@ export async function provisionGoogleUser(input: {
               data: {
                 emailVerifiedAt: existing.emailVerifiedAt ?? new Date(),
                 name: existing.name ?? cleanName,
+                ...(!existing.emailVerifiedAt
+                  ? { passwordHash: null, passwordChangedAt: new Date() }
+                  : {}),
               },
               select: { id: true, email: true, name: true, isAdmin: true },
             })

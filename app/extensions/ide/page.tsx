@@ -365,6 +365,8 @@ export default function IdeExtensionPage() {
                         href={editor.deepLink}
                         altDeepLink={editor.altDeepLink}
                         fallbackCommand={editor.command}
+                        downloadUrl={editor.downloadUrl}
+                        listingUrl={editor.listingUrl}
                         className={cardButtonClass('primary', 'w-full')}
                       >
                         Open in {editor.name}
@@ -384,6 +386,18 @@ export default function IdeExtensionPage() {
                           </a>
                         }
                       />
+
+                      <p className="text-center text-xs text-[#71717A]">
+                        Don&apos;t have {editor.name}?{' '}
+                        <a
+                          href={editor.downloadUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="font-medium text-[#09090B] underline decoration-[#D4D4D8] underline-offset-4 transition hover:text-[#1D4ED8] hover:decoration-[#1D4ED8]"
+                        >
+                          Install {editor.name} ?
+                        </a>
+                      </p>
                     </div>
                   </li>
                 );
