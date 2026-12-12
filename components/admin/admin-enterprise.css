@@ -1,0 +1,253 @@
+﻿/* Enterprise Admin Command Center theme — unified light & dark contrast across all /admin/* routes. */
+
+.admin-enterprise {
+  --adm-bg: #FAF9F5;
+  --adm-surface: #FFFFFF;
+  --adm-sunken: #F4F1EA;
+  --adm-ink: #14110F;
+  --adm-muted: #57534E;
+  --adm-subtle: #78716C;
+  --adm-border: #E5E0D5;
+  --adm-border-strong: #D6CFC2;
+  --adm-accent: #B23B0B;
+  --adm-accent-soft: rgba(178, 59, 11, 0.09);
+  --adm-accent-border: rgba(178, 59, 11, 0.28);
+  --adm-ok-bg: #ECFDF5;
+  --adm-ok-border: #A7F3D0;
+  --adm-ok-text: #065F46;
+  --adm-warn-bg: #FFFBEB;
+  --adm-warn-border: #FDE68A;
+  --adm-warn-text: #92400E;
+  --adm-err-bg: #FEF2F2;
+  --adm-err-border: #FECACA;
+  --adm-err-text: #991B1B;
+  background-color: var(--adm-bg) !important;
+  color: var(--adm-ink) !important;
+  overflow-x: hidden;
+}
+
+:root[data-theme="dark"] .admin-enterprise {
+  --adm-bg: #111113;
+  --adm-surface: #18181B;
+  --adm-sunken: #0E0E10;
+  --adm-ink: #F4F4F5;
+  --adm-muted: #A1A1AA;
+  --adm-subtle: #71717A;
+  --adm-border: #27272A;
+  --adm-border-strong: #3F3F46;
+  --adm-accent: #F29A6F;
+  --adm-accent-soft: rgba(242, 154, 111, 0.12);
+  --adm-accent-border: rgba(242, 154, 111, 0.32);
+  --adm-ok-bg: rgba(16, 185, 129, 0.12);
+  --adm-ok-border: rgba(16, 185, 129, 0.28);
+  --adm-ok-text: #6EE7B7;
+  --adm-warn-bg: rgba(245, 158, 11, 0.12);
+  --adm-warn-border: rgba(245, 158, 11, 0.28);
+  --adm-warn-text: #FCD34D;
+  --adm-err-bg: rgba(239, 68, 68, 0.12);
+  --adm-err-border: rgba(239, 68, 68, 0.28);
+  --adm-err-text: #FCA5A5;
+}
+
+/* Prevent horizontal clipping on wide admin grids and tables */
+.admin-enterprise .grid > * {
+  min-width: 0;
+}
+
+/* Normalize sidebar, drawers, and panels */
+.admin-enterprise aside,
+.admin-enterprise .bg-panel,
+.admin-enterprise .bg-panel\/40 {
+  background-color: var(--adm-surface) !important;
+  border-color: var(--adm-border) !important;
+  color: var(--adm-ink) !important;
+}
+
+/* Fix invisible white/pale-slate text on light admin canvas */
+.admin-enterprise .text-white,
+.admin-enterprise .text-slate-50,
+.admin-enterprise .text-slate-100,
+.admin-enterprise .text-zinc-50,
+.admin-enterprise .text-zinc-100 {
+  color: var(--adm-ink) !important;
+}
+
+.admin-enterprise .text-slate-200,
+.admin-enterprise .text-slate-300,
+.admin-enterprise .text-zinc-200,
+.admin-enterprise .text-zinc-300 {
+  color: var(--adm-muted) !important;
+}
+
+.admin-enterprise .text-slate-400,
+.admin-enterprise .text-slate-500,
+.admin-enterprise .text-slate-600,
+.admin-enterprise .text-zinc-400 {
+  color: var(--adm-subtle) !important;
+}
+
+/* Unify dark cards into crisp enterprise surface cards */
+.admin-enterprise .bg-slate-900,
+.admin-enterprise .bg-slate-950,
+.admin-enterprise .bg-zinc-900,
+.admin-enterprise .bg-zinc-950,
+.admin-enterprise .bg-neutral-900,
+.admin-enterprise .bg-ink,
+.admin-enterprise .card {
+  background-color: var(--adm-surface) !important;
+  border-color: var(--adm-border) !important;
+  box-shadow: 0 1px 2px rgba(20, 17, 15, 0.04);
+}
+
+.admin-enterprise .bg-slate-800,
+.admin-enterprise .bg-slate-800\/50,
+.admin-enterprise .bg-zinc-800,
+.admin-enterprise .bg-slate-900\/80,
+.admin-enterprise .bg-slate-900\/70,
+.admin-enterprise .bg-slate-900\/60,
+.admin-enterprise .bg-slate-900\/50,
+.admin-enterprise .bg-slate-950\/80,
+.admin-enterprise .bg-slate-950\/70,
+.admin-enterprise .bg-slate-950\/60,
+.admin-enterprise .bg-slate-950\/50,
+.admin-enterprise .bg-slate-950\/40 {
+  background-color: var(--adm-sunken) !important;
+  border-color: var(--adm-border) !important;
+}
+
+.admin-enterprise .border-slate-700,
+.admin-enterprise .border-slate-800,
+.admin-enterprise .border-zinc-800,
+.admin-enterprise .border-white\/10 {
+  border-color: var(--adm-border) !important;
+}
+
+.admin-enterprise .divide-slate-800 > :not([hidden]) ~ :not([hidden]),
+.admin-enterprise .divide-slate-700 > :not([hidden]) ~ :not([hidden]) {
+  border-color: var(--adm-border) !important;
+}
+
+/* Map legacy cyan brand accents to SoterAI enterprise vermilion */
+.admin-enterprise .text-cyan {
+  color: var(--adm-accent) !important;
+}
+
+.admin-enterprise .bg-cyan {
+  background-color: var(--adm-accent) !important;
+}
+
+.admin-enterprise .bg-cyan\/5,
+.admin-enterprise .bg-cyan\/10,
+.admin-enterprise .bg-cyan\/15 {
+  background-color: var(--adm-accent-soft) !important;
+}
+
+.admin-enterprise .border-cyan\/20,
+.admin-enterprise .border-cyan\/40,
+.admin-enterprise .border-cyan\/60 {
+  border-color: var(--adm-accent-border) !important;
+}
+
+/* High-contrast status tones for health cards, alerts, and badges */
+.admin-enterprise .bg-emerald-500\/10,
+.admin-enterprise .bg-emerald-500\/15 {
+  background-color: var(--adm-ok-bg) !important;
+  border-color: var(--adm-ok-border) !important;
+}
+
+.admin-enterprise .text-emerald-200,
+.admin-enterprise .text-emerald-300 {
+  color: var(--adm-ok-text) !important;
+}
+
+.admin-enterprise .bg-amber-500\/10,
+.admin-enterprise .bg-amber-500\/15,
+.admin-enterprise .bg-amber-500\/20 {
+  background-color: var(--adm-warn-bg) !important;
+  border-color: var(--adm-warn-border) !important;
+}
+
+.admin-enterprise .text-amber-200,
+.admin-enterprise .text-amber-300 {
+  color: var(--adm-warn-text) !important;
+}
+
+.admin-enterprise .bg-red-500\/10,
+.admin-enterprise .bg-red-500\/15,
+.admin-enterprise .bg-red-500\/20 {
+  background-color: var(--adm-err-bg) !important;
+  border-color: var(--adm-err-border) !important;
+}
+
+.admin-enterprise .text-red-200,
+.admin-enterprise .text-red-300 {
+  color: var(--adm-err-text) !important;
+}
+
+/* Eyebrow & headings */
+.admin-enterprise .eyebrow {
+  color: var(--adm-accent) !important;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+}
+
+.admin-enterprise h1,
+.admin-enterprise h2,
+.admin-enterprise h3 {
+  color: var(--adm-ink) !important;
+}
+
+/* Keep primary accent buttons high contrast */
+.admin-enterprise .bg-brand,
+.admin-enterprise .button-primary,
+.admin-enterprise [data-active="true"] {
+  color: #FFFFFF !important;
+}
+
+/* Crisp sidebar nav hover & active states */
+.admin-enterprise nav a,
+.admin-enterprise nav button {
+  color: var(--adm-muted) !important;
+  transition: background-color 150ms ease, color 150ms ease;
+}
+
+.admin-enterprise nav a:hover,
+.admin-enterprise nav button:hover {
+  background-color: var(--adm-sunken) !important;
+  color: var(--adm-ink) !important;
+}
+
+.admin-enterprise nav a[aria-current="page"] {
+  background-color: var(--adm-accent-soft) !important;
+  color: var(--adm-accent) !important;
+  font-weight: 600;
+}
+
+/* Inputs, selects, and search fields */
+.admin-enterprise input,
+.admin-enterprise select,
+.admin-enterprise textarea {
+  background-color: var(--adm-surface) !important;
+  color: var(--adm-ink) !important;
+  border-color: var(--adm-border-strong) !important;
+}
+
+.admin-enterprise input::placeholder,
+.admin-enterprise textarea::placeholder {
+  color: var(--adm-subtle) !important;
+}
+
+/* Clean table styling inside admin views */
+.admin-enterprise table {
+  border-collapse: collapse;
+}
+
+.admin-enterprise th {
+  color: var(--adm-muted) !important;
+  border-bottom: 1px solid var(--adm-border) !important;
+}
+
+.admin-enterprise td {
+  color: var(--adm-ink) !important;
+  border-bottom: 1px solid var(--adm-border) !important;
+}

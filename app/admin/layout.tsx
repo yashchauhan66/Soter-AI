@@ -1,10 +1,11 @@
-import { ArrowLeft, ShieldAlert } from "lucide-react";
+﻿import { ArrowLeft, ShieldAlert } from "lucide-react";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { db } from "@/lib/db";
 import { AdminSidebar, type AdminBadgeCounts } from "@/components/admin/AdminSidebar";
 import { AdminCommandPalette } from "@/components/admin/AdminCommandPalette";
+import "@/components/admin/admin-enterprise.css";
 
 export const dynamic = "force-dynamic";
 
@@ -69,7 +70,7 @@ export default async function AdminLayout({ children }: { children: React.ReactN
   };
 
   return (
-    <div className="flex min-h-screen w-full bg-ink">
+    <div className="admin-enterprise flex min-h-screen w-full">
       <AdminSidebar counts={counts} adminEmail={user.email ?? "admin"} />
       <div className="min-w-0 flex-1">
         <div className="mx-auto w-full max-w-[1600px] px-4 py-8 sm:px-6 lg:px-10">{children}</div>

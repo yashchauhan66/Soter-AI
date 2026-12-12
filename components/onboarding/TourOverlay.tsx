@@ -1,29 +1,16 @@
-"use client";
+﻿"use client";
 
 import { useEffect, useState, useRef } from "react";
 import { useTour } from "./DashboardTourProvider";
-import { TOUR_GROUPS } from "./TourSteps";
-import {
-  X,
-  ChevronLeft,
-  ChevronRight,
-  SkipForward,
-  Check,
-  Compass,
-} from "lucide-react";
+import { X, ChevronLeft, ChevronRight, Check, ArrowUpRight } from "lucide-react";
+import Link from "next/link";
 
-/**
- * TourOverlay — a full-screen semi-transparent overlay with a
- * positioned tooltip that highlights sidebar items and explains
- * each feature. Auto-scrolls to the highlighted element.
- */
 export function TourOverlay() {
   const {
     active,
     step,
     currentStep,
     totalSteps,
-    progress,
     nextStep,
     prevStep,
     goToStep,
@@ -33,11 +20,8 @@ export function TourOverlay() {
   const tooltipRef = useRef<HTMLDivElement>(null);
   const [windowWidth, setWindowWidth] = useState(0);
   const [highlightRect, setHighlightRect] = useState<DOMRect | null>(null);
-  const [tooltipSide, setTooltipSide] = useState<"right" | "left" | "center">(
-    "center"
-  );
+  const [tooltipSide, setTooltipSide] = useState<"right" | "left" | "center">("center");
 
-  // Track window width for tooltip positioning
   useEffect(() => {
     if (typeof window !== "undefined") {
       const w = window.innerWidth;
@@ -46,11 +30,9 @@ export function TourOverlay() {
     }
   }, []);
 
-  // Focus trap: keep focus inside the tooltip while tour is active
   useEffect(() => {
     if (!active || !tooltipRef.current) return;
     const tooltip = tooltipRef.current;
-    // Focus the tooltip on mount
     tooltip.focus();
 
     const handleTabTrap = (e: KeyboardEvent) => {
@@ -73,7 +55,6 @@ export function TourOverlay() {
     return () => document.removeEventListener("keydown", handleTabTrap);
   }, [active, currentStep]);
 
-  // Find and scroll to the highlighted element
   useEffect(() => {
     if (!active || !step?.selector) {
       if (highlightRect) {
@@ -93,11 +74,7 @@ export function TourOverlay() {
       const rect = el.getBoundingClientRect();
       requestAnimationFrame(() => {
         setHighlightRect(rect);
-        if (windowWidth > 0 && rect.left > windowWidth / 2) {
-          setTooltipSide("left");
-        } else {
-          setTooltipSide("right");
-        }
+        setTooltipSide(windowWidth > 0 && rect.left > windowWidth / 2 ? "left" : "right");
       });
     } else {
       requestAnimationFrame(() => {
@@ -105,10 +82,9 @@ export function TourOverlay() {
         setTooltipSide("center");
       });
     }
-  // eslint-disable-next-line react-hooks/exhaustive-deps
+    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [active, step?.id, step?.selector, windowWidth]);
 
-  // Keyboard navigation
   useEffect(() => {
     if (!active) return;
     const handleKey = (e: KeyboardEvent) => {
@@ -118,210 +94,314 @@ export function TourOverlay() {
     };
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);
-  }, [active, nextStep, prevStep, endTour]);
-
-  // Prevent body scroll while tour is active
-  useEffect(() => {
-    if (active) {
-      document.body.style.overflow = "hidden";
-    } else {
-      document.body.style.overflow = "";
-    }
-    return () => {
-      document.body.style.overflow = "";
-    };
-  }, [active]);
+  }, [active, endTour, nextStep, prevStep]);
 
   if (!active || !step) return null;
 
   const isFirst = currentStep === 0;
   const isLast = currentStep === totalSteps - 1;
-  const currentGroup = step.group;
-  const groupIndex = TOUR_GROUPS.indexOf(currentGroup as typeof TOUR_GROUPS[number]);
 
-  // Position the tooltip
-  let tooltipStyle: React.CSSProperties = {};
-  const tooltipClass = "fixed z-[100]";
-
-  if (highlightRect && tooltipSide !== "center") {
-    if (tooltipSide === "right") {
-      tooltipStyle = {
-        left: `${highlightRect.right + 16}px`,
-        top: `${Math.max(16, highlightRect.top - 10)}px`,
-        maxWidth: "420px",
-      };
-    } else {
-      tooltipStyle = {
-        right: `${windowWidth - highlightRect.left + 16}px`,
-        top: `${Math.max(16, highlightRect.top - 10)}px`,
-        maxWidth: "420px",
-      };
-    }
-  } else {
-    // Center tooltip when no element is highlighted
-    tooltipStyle = {
-      left: "50%",
-      top: "50%",
-      transform: "translate(-50%, -50%)",
-      maxWidth: "520px",
-    };
-  }
+  const tooltipStyle: React.CSSProperties =
+    highlightRect && tooltipSide !== "center" && windowWidth >= 768
+      ? {
+          position: "fixed",
+          top: Math.max(24, Math.min(highlightRect.top - 16, window.innerHeight - 340)),
+          left:
+            tooltipSide === "right"
+              ? Math.min(highlightRect.right + 20, windowWidth - 460)
+              : Math.max(20, highlightRect.left - 456),
+          width: 440,
+          maxWidth: "calc(100vw - 32px)",
+        }
+      : {
+          position: "fixed",
+          top: "50%",
+          left: "50%",
+          transform: "translate(-50%, -50%)",
+          width: 480,
+          maxWidth: "calc(100vw - 32px)",
+        };
 
   return (
-    <>
+    <div
+      className="fixed inset-0 z-[9999]"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="soterai-tour-title"
+    >
       {/* Backdrop */}
       <div
-        className="fixed inset-0 z-[99] bg-slate-900/60 backdrop-blur-sm transition-opacity duration-300"
-        role="dialog"
-        aria-modal="true"
-        aria-label="Dashboard feature tour"
+        className="fixed inset-0"
+        style={{ background: "rgba(17, 17, 19, 0.58)", backdropFilter: "blur(3px)" }}
+        onClick={endTour}
       />
 
-      {/* Highlight ring around the target element */}
+      {/* Highlight ring around target nav item */}
       {highlightRect && (
         <div
-          className="fixed z-[100] rounded-panel border-2 border-cyan/50 shadow-ring-brand transition-all duration-300"
+          className="pointer-events-none fixed rounded-lg transition-all duration-200"
           style={{
-            left: `${highlightRect.left - 4}px`,
-            top: `${highlightRect.top - 4}px`,
-            width: `${highlightRect.width + 8}px`,
-            height: `${highlightRect.height + 8}px`,
-            pointerEvents: "none",
+            top: highlightRect.top - 4,
+            left: highlightRect.left - 4,
+            width: highlightRect.width + 8,
+            height: highlightRect.height + 8,
+            border: "2px solid #B23B0B",
+            boxShadow: "0 0 0 4px rgba(178, 59, 11, 0.22)",
           }}
         />
       )}
 
-      {/* Tooltip card */}
+      {/* Enterprise Tour Card */}
       <div
         ref={tooltipRef}
         tabIndex={-1}
-        className={tooltipClass}
-        style={tooltipStyle}
-        role="document"
-        aria-label={`Tour step ${currentStep + 1}: ${step.title}`}
+        style={{
+          ...tooltipStyle,
+          background: "var(--surface, #FFFFFF)",
+          color: "var(--text, #14110F)",
+          border: "1px solid var(--border, #E3DED3)",
+          borderRadius: 14,
+          boxShadow: "0 20px 50px rgba(17, 17, 19, 0.24), 0 2px 8px rgba(17, 17, 19, 0.08)",
+          outline: "none",
+          overflow: "hidden",
+        }}
       >
-        <div className="animate-in slide-in-from-bottom-4 rounded-2xl border border-slate-700/50 bg-slate-900/95 p-5 shadow-2xl shadow-cyan/5 backdrop-blur-xl">
-          {/* Close button */}
-          <button
-            onClick={endTour}
-            className="absolute right-3 top-3 rounded-lg p-1 text-slate-300 transition hover:bg-slate-800 hover:text-slate-100"
-            aria-label="Close tour"
-          >
-            <X size={16} />
-          </button>
-
-          {/* Progress bar */}
-          <div className="mb-4 flex items-center gap-3">
-            <div className="h-1.5 flex-1 overflow-hidden rounded-full bg-slate-800">
-              <div
-                className="h-full rounded-full bg-gradient-to-r from-cyan to-blue-400 transition-all duration-500"
-                style={{ width: `${progress}%` }}
-              />
-            </div>
-            <span className="whitespace-nowrap text-xs font-medium text-slate-200">
-              {currentStep + 1} / {totalSteps}
+        {/* Top bar: step badge + close button (never overlapping) */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 12,
+            padding: "14px 18px",
+            borderBottom: "1px solid var(--border, #E3DED3)",
+            background: "var(--bg-subtle, #F4F1EA)",
+          }}
+        >
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            <span
+              style={{
+                fontFamily: "var(--font-sa-mono), ui-monospace, monospace",
+                fontSize: 11,
+                fontWeight: 700,
+                letterSpacing: "0.06em",
+                textTransform: "uppercase",
+                padding: "3px 8px",
+                borderRadius: 4,
+                background: "rgba(178, 59, 11, 0.12)",
+                color: "#B23B0B",
+              }}
+            >
+              {step.group}
+            </span>
+            <span
+              style={{
+                fontFamily: "var(--font-sa-mono), ui-monospace, monospace",
+                fontSize: 12,
+                fontWeight: 600,
+                color: "var(--text-muted, #5B5750)",
+              }}
+            >
+              Step {currentStep + 1} of {totalSteps}
             </span>
           </div>
 
-          {/* Group indicator */}
-          {groupIndex >= 0 && (
-            <div className="mb-3 flex items-center gap-2">
-              <span className="rounded-md bg-cyan/10 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wider text-cyan">
-                {currentGroup}
-              </span>
-            </div>
-          )}
+          <button
+            type="button"
+            onClick={endTour}
+            aria-label="Close product tour"
+            style={{
+              display: "inline-flex",
+              alignItems: "center",
+              justifyContent: "center",
+              width: 30,
+              height: 30,
+              borderRadius: 6,
+              border: "1px solid var(--border, #E3DED3)",
+              background: "var(--surface, #FFFFFF)",
+              color: "var(--text, #14110F)",
+              cursor: "pointer",
+            }}
+          >
+            <X size={15} />
+          </button>
+        </div>
 
-          {/* Step content */}
-          <div className="flex items-start gap-3">
-            <span className="mt-0.5 text-2xl">{step.icon}</span>
-            <div className="min-w-0 flex-1">
-              <h3 className="text-lg font-bold text-slate-100">{step.title}</h3>
-              <p className="mt-2 text-sm leading-6 text-slate-300">
-                {step.description}
-              </p>
-            </div>
+        {/* Body */}
+        <div style={{ padding: "20px 22px 18px" }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
+            <span
+              style={{
+                fontFamily: "var(--font-sa-mono), ui-monospace, monospace",
+                fontSize: 12,
+                fontWeight: 700,
+                width: 28,
+                height: 28,
+                borderRadius: 6,
+                display: "inline-flex",
+                alignItems: "center",
+                justifyContent: "center",
+                background: "#14110F",
+                color: "#FFFFFF",
+                flexShrink: 0,
+              }}
+            >
+              {step.icon}
+            </span>
+            <h2
+              id="soterai-tour-title"
+              style={{
+                margin: 0,
+                fontSize: 19,
+                fontWeight: 700,
+                lineHeight: 1.3,
+                color: "var(--text, #14110F)",
+              }}
+            >
+              {step.title}
+            </h2>
           </div>
 
-          {/* Navigation buttons */}
-          <div className="mt-5 flex items-center justify-between gap-3">
-            <div className="flex gap-2">
-              {!isFirst && (
-                <button
-                  onClick={prevStep}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-slate-700 px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:border-slate-500 hover:bg-slate-800"
-                >
-                  <ChevronLeft size={15} />
-                  Back
-                </button>
-              )}
-            </div>
+          <p
+            style={{
+              margin: 0,
+              fontSize: 14,
+              lineHeight: 1.65,
+              color: "var(--text-muted, #4A4640)",
+            }}
+          >
+            {step.description}
+          </p>
 
-            <div className="flex gap-2">
-              {/* "Go there" button for steps with href */}
-              {step.href && !isLast && (
-                <a
-                  href={step.href}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-cyan/30 px-3.5 py-2 text-sm font-medium text-cyan transition hover:border-cyan hover:bg-cyan/10"
-                >
-                  <Compass size={15} />
-                  Go there
-                </a>
-              )}
-
-              <button
+          {step.href && (
+            <div style={{ marginTop: 12 }}>
+              <Link
+                href={step.href}
                 onClick={endTour}
-                className="inline-flex items-center gap-1.5 rounded-xl px-3.5 py-2 text-sm font-medium text-slate-300 transition hover:text-slate-300"
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  fontSize: 13,
+                  fontWeight: 600,
+                  color: "#B23B0B",
+                  textDecoration: "none",
+                }}
               >
-                <SkipForward size={15} />
-                Skip
-              </button>
-
-              <button
-                onClick={nextStep}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-cyan px-4 py-2 text-sm font-bold text-white transition hover:bg-cyan/90"
-              >
-                {isLast ? (
-                  <>
-                    <Check size={16} />
-                    Done
-                  </>
-                ) : (
-                  <>
-                    Next
-                    <ChevronRight size={16} />
-                  </>
-                )}
-              </button>
-            </div>
-          </div>
-
-          {/* Step dots navigation */}
-          {totalSteps > 1 && (
-            <div className="mt-4 flex items-center justify-center gap-1.5">
-              {Array.from({ length: Math.min(totalSteps, 30) }).map(
-                (_, index) => (
-                  <button
-                    key={index}
-                    onClick={() => goToStep(index)}
-                    className={`h-1.5 rounded-full transition-all ${
-                      index === currentStep
-                        ? "w-6 bg-cyan"
-                        : "w-1.5 bg-slate-700 hover:bg-slate-600"
-                    }`}
-                    aria-label={`Go to step ${index + 1}`}
-                  />
-                )
-              )}
-              {totalSteps > 30 && (
-                <span className="text-[10px] text-slate-300">
-                  +{totalSteps - 30}
-                </span>
-              )}
+                Open this view <ArrowUpRight size={14} />
+              </Link>
             </div>
           )}
+
+          {/* Segmented progress bar */}
+          <div
+            style={{
+              display: "grid",
+              gridTemplateColumns: `repeat(${totalSteps}, minmax(0, 1fr))`,
+              gap: 6,
+              marginTop: 18,
+            }}
+            aria-label="Tour progress"
+          >
+            {Array.from({ length: totalSteps }).map((_, i) => (
+              <button
+                key={i}
+                type="button"
+                onClick={() => goToStep(i)}
+                aria-label={`Go to step ${i + 1}`}
+                style={{
+                  height: 4,
+                  borderRadius: 999,
+                  border: "none",
+                  padding: 0,
+                  cursor: "pointer",
+                  background: i <= currentStep ? "#B23B0B" : "var(--border, #E3DED3)",
+                }}
+              />
+            ))}
+          </div>
+        </div>
+
+        {/* Footer actions */}
+        <div
+          style={{
+            display: "flex",
+            alignItems: "center",
+            justifyContent: "space-between",
+            gap: 10,
+            padding: "12px 18px",
+            borderTop: "1px solid var(--border, #E3DED3)",
+            background: "var(--bg-subtle, #FAF9F5)",
+          }}
+        >
+          <button
+            type="button"
+            onClick={endTour}
+            style={{
+              background: "transparent",
+              border: "none",
+              padding: "6px 8px",
+              fontSize: 13,
+              fontWeight: 600,
+              color: "var(--text-muted, #5B5750)",
+              cursor: "pointer",
+            }}
+          >
+            Skip tour
+          </button>
+
+          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
+            {!isFirst && (
+              <button
+                type="button"
+                onClick={prevStep}
+                style={{
+                  display: "inline-flex",
+                  alignItems: "center",
+                  gap: 4,
+                  padding: "7px 12px",
+                  borderRadius: 8,
+                  border: "1px solid var(--border, #D6D0C4)",
+                  background: "var(--surface, #FFFFFF)",
+                  color: "var(--text, #14110F)",
+                  fontSize: 13,
+                  fontWeight: 600,
+                  cursor: "pointer",
+                }}
+              >
+                <ChevronLeft size={14} /> Back
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={isLast ? endTour : nextStep}
+              style={{
+                display: "inline-flex",
+                alignItems: "center",
+                gap: 5,
+                padding: "8px 16px",
+                borderRadius: 8,
+                border: "none",
+                background: "#B23B0B",
+                color: "#FFFFFF",
+                fontSize: 13,
+                fontWeight: 600,
+                cursor: "pointer",
+              }}
+            >
+              {isLast ? (
+                <>
+                  <Check size={14} /> Finish
+                </>
+              ) : (
+                <>
+                  Next <ChevronRight size={14} />
+                </>
+              )}
+            </button>
+          </div>
         </div>
       </div>
-    </>
+    </div>
   );
 }
