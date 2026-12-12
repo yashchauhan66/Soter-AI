@@ -157,7 +157,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
           <SiteChrome footer={<SiteFooter currentYear={new Date().getFullYear()} />}>
             {children}
           </SiteChrome>
-          <OptionalAnalytics gaId={GA_ID} cloudflareToken="48b07d6eac054c2a9337aac571e5c563" showBanner={false} />
+          <OptionalAnalytics gaId={GA_ID} cloudflareToken="48b07d6eac054c2a9337aac571e5c563" showBanner={true} />
         </AuthProvider>
 
       </body>
