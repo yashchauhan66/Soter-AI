@@ -33,17 +33,21 @@ export default async function OnboardingPage() {
         {ACTIVATION_PATHS.map((path) => {
           const Icon = path.icon;
           return (
-            <Link key={path.key} href={path.href} className="group rounded-xl border border-slate-800 bg-slate-950/60 p-4 transition hover:border-cyan/40 hover:bg-slate-900">
+            <Link
+              key={path.key}
+              href={path.href}
+              className="group rounded-xl border border-[var(--border)] bg-[var(--surface)] p-4 transition-colors hover:border-[var(--ec-border-hover)] hover:bg-[var(--surface-2)]"
+            >
               <div className="flex items-start gap-3">
-                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-cyan/10 text-cyan">
+                <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-[var(--accent-soft)] text-[var(--accent)]">
                   <Icon size={18} aria-hidden="true" />
                 </span>
                 <div>
-                  <p className="font-semibold text-slate-100">{path.label}</p>
-                  <p className="mt-1 text-xs leading-5 text-slate-300">{path.who}</p>
+                  <p className="font-semibold text-[var(--text)]">{path.label}</p>
+                  <p className="mt-1 text-xs leading-5 text-[var(--text-muted)]">{path.who}</p>
                 </div>
               </div>
-              <p className="mt-3 text-xs font-medium text-emerald-300">{path.outcome}</p>
+              <p className="mt-3 text-xs font-medium text-emerald-500">{path.outcome}</p>
             </Link>
           );
         })}
@@ -53,23 +57,33 @@ export default async function OnboardingPage() {
         <div className="card p-6">
           <div className="flex flex-wrap items-end justify-between gap-3">
             <div>
-              <p className="text-sm text-slate-300">Progress</p>
-              <p className="text-3xl font-bold">{done} / {total}</p>
+              <p className="text-sm text-[var(--text-muted)]">Progress</p>
+              <p className="text-3xl font-bold text-[var(--text)]">{done} / {total}</p>
             </div>
-            <p className="text-3xl font-black text-cyan">{percent}%</p>
+            <p className="text-3xl font-black text-[var(--accent)]">{percent}%</p>
           </div>
-          <div className="mt-4 h-3 overflow-hidden rounded-full bg-slate-800" role="progressbar" aria-label="Onboarding completion" aria-valuenow={done} aria-valuemin={0} aria-valuemax={total}>
-            <div className="h-full rounded-full bg-cyan transition-all" style={{ width: `${percent}%` }} />
+          <div
+            className="mt-4 h-3 overflow-hidden rounded-full bg-[var(--surface-2)] border border-[var(--border)]"
+            role="progressbar"
+            aria-label="Onboarding completion"
+            aria-valuenow={done}
+            aria-valuemin={0}
+            aria-valuemax={total}
+          >
+            <div className="h-full rounded-full bg-[var(--accent)] transition-all" style={{ width: `${percent}%` }} />
           </div>
         </div>
 
-        <aside className="rounded-xl border border-cyan/25 bg-cyan/5 p-5" aria-label="Next best action">
-          <div className="flex items-center gap-2 text-sm font-semibold text-slate-100">
-            <Route size={16} className="text-cyan" aria-hidden="true" />
+        <aside
+          className="rounded-xl border border-[var(--border)] bg-[var(--surface)] p-5"
+          aria-label="Next best action"
+        >
+          <div className="flex items-center gap-2 text-sm font-semibold text-[var(--text)]">
+            <Route size={16} className="text-[var(--accent)]" aria-hidden="true" />
             Next best action
           </div>
-          <p className="mt-3 text-sm leading-6 text-slate-300">{nextAction?.title ?? "Review your guarded activity"}</p>
-          <p className="mt-2 flex items-center gap-2 text-xs text-slate-300">
+          <p className="mt-3 text-sm leading-6 text-[var(--text-muted)]">{nextAction?.title ?? "Review your guarded activity"}</p>
+          <p className="mt-2 flex items-center gap-2 text-xs text-[var(--text-muted)]">
             <Clock3 size={14} aria-hidden="true" /> Usually 2-5 minutes
           </p>
           {nextAction && (
@@ -82,24 +96,36 @@ export default async function OnboardingPage() {
 
       <ol className="space-y-3">
         {items.map((item, index) => (
-          <li key={item.key} className={`rounded-xl border bg-slate-950/50 p-5 ${item.done ? "border-emerald-500/25" : "border-slate-800"}`}>
+          <li
+            key={item.key}
+            className={`rounded-xl border bg-[var(--surface)] p-5 transition-colors hover:border-[var(--ec-border-hover)] ${
+              item.done ? "border-emerald-500/30" : "border-[var(--border)]"
+            }`}
+          >
             <div className="flex flex-wrap items-center justify-between gap-4">
               <div className="flex min-w-0 items-start gap-4">
-                {item.done ? <CheckCircle2 className="mt-1 shrink-0 text-emerald-300" aria-hidden="true" /> : <Circle className="mt-1 shrink-0 text-slate-600" aria-hidden="true" />}
-                <div>
-                  <div className="flex flex-wrap items-center gap-2">
-                    <p className="font-semibold">{index + 1}. {item.title}</p>
-                    <span className={`rounded-full px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider ${item.done ? "bg-emerald-400/10 text-emerald-300" : "bg-slate-800 text-slate-200"}`}>
+                {item.done ? (
+                  <CheckCircle2 className="mt-0.5 shrink-0 text-emerald-500" size={20} aria-hidden="true" />
+                ) : (
+                  <Circle className="mt-0.5 shrink-0 text-[var(--text-muted)] opacity-60" size={20} aria-hidden="true" />
+                )}
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <p className="font-semibold text-[var(--text)]">{index + 1}. {item.title}</p>
+                    <span className={item.done ? "badge-success text-[10px] font-bold uppercase tracking-wider" : "badge-neutral text-[10px] font-bold uppercase tracking-wider"}>
                       {item.done ? "Done" : "Open"}
                     </span>
                   </div>
-                  <p className="mt-1 text-sm text-slate-300">{item.description}</p>
+                  <p className="mt-1 text-sm text-[var(--text-muted)]">{item.description}</p>
                 </div>
               </div>
               {item.key === "sdk" ? (
                 <SdkInstalledButton done={item.done} />
               ) : (
-                <Link href={item.href} className="button-secondary !px-4 !py-2 text-sm gap-2">
+                <Link
+                  href={item.href}
+                  className="inline-flex shrink-0 items-center gap-2 rounded-lg border border-[var(--border)] bg-[var(--surface-2)] px-4 py-2 text-sm font-medium text-[var(--text)] transition-colors hover:border-[var(--ec-border-hover)] hover:bg-[var(--bg)]"
+                >
                   {item.done ? "Open" : "Start"} <ArrowRight size={14} aria-hidden="true" />
                 </Link>
               )}

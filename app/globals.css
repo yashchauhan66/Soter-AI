@@ -1240,14 +1240,35 @@
 }
 
 :root[data-theme="dark"] .dashboard-console .bg-slate-950,
+:root[data-theme="dark"] .dashboard-console .bg-slate-950\/30,
+:root[data-theme="dark"] .dashboard-console .bg-slate-950\/40,
+:root[data-theme="dark"] .dashboard-console .bg-slate-950\/50,
 :root[data-theme="dark"] .dashboard-console .bg-slate-950\/60,
 :root[data-theme="dark"] .dashboard-console .bg-slate-950\/70,
+:root[data-theme="dark"] .dashboard-console .bg-slate-950\/80,
+:root[data-theme="dark"] .dashboard-console .bg-slate-950\/90,
 :root[data-theme="dark"] .dashboard-console .bg-slate-900,
+:root[data-theme="dark"] .dashboard-console .bg-slate-900\/30,
 :root[data-theme="dark"] .dashboard-console .bg-slate-900\/40,
 :root[data-theme="dark"] .dashboard-console .bg-slate-900\/50,
 :root[data-theme="dark"] .dashboard-console .bg-slate-900\/60,
+:root[data-theme="dark"] .dashboard-console .bg-slate-900\/70,
+:root[data-theme="dark"] .dashboard-console .bg-slate-900\/80,
+:root[data-theme="dark"] .dashboard-console .bg-slate-900\/90,
 :root[data-theme="dark"] .dashboard-console .bg-slate-800,
-:root[data-theme="dark"] .dashboard-console .bg-slate-800\/60 {
+:root[data-theme="dark"] .dashboard-console .bg-slate-800\/30,
+:root[data-theme="dark"] .dashboard-console .bg-slate-800\/40,
+:root[data-theme="dark"] .dashboard-console .bg-slate-800\/50,
+:root[data-theme="dark"] .dashboard-console .bg-slate-800\/60,
+:root[data-theme="dark"] .dashboard-console .bg-slate-800\/70,
+:root[data-theme="dark"] .dashboard-console .bg-slate-800\/80 {
+  background-color: var(--surface);
+}
+
+:root[data-theme="dark"] .dashboard-console .hover\:bg-slate-900:hover,
+:root[data-theme="dark"] .dashboard-console .hover\:bg-slate-800:hover,
+:root[data-theme="dark"] .dashboard-console .hover\:bg-slate-800\/50:hover,
+:root[data-theme="dark"] .dashboard-console .hover\:bg-slate-950\/60:hover {
   background-color: var(--surface-2);
 }
 
@@ -1255,8 +1276,16 @@
   color: var(--accent);
 }
 
-:root[data-theme="dark"] .dashboard-console .bg-cyan\/10 {
+:root[data-theme="dark"] .dashboard-console .bg-cyan\/5,
+:root[data-theme="dark"] .dashboard-console .bg-cyan\/10,
+:root[data-theme="dark"] .dashboard-console .bg-cyan\/15 {
   background-color: var(--accent-soft);
+}
+
+:root[data-theme="dark"] .dashboard-console .bg-emerald-400\/10,
+:root[data-theme="dark"] .dashboard-console .bg-emerald-500\/10,
+:root[data-theme="dark"] .dashboard-console .bg-emerald-500\/15 {
+  background-color: rgba(16, 185, 129, 0.14);
 }
 
 :root[data-theme="dark"] .dashboard-console .input {
@@ -1373,3 +1402,4 @@ html, body { overflow-x: clip; }
 :root[data-theme="dark"] .text-cyan,
 :root[data-theme="dark"] .text-cyan-400,
 :root[data-theme="dark"] .text-cyan-300 { color: var(--accent); }
+
