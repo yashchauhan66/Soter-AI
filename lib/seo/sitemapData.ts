@@ -1,4 +1,4 @@
-import { SERVICES } from "@/lib/docs/services";
+﻿import { SERVICES } from "@/lib/docs/services";
 import { BLOG_POSTS } from "@/lib/blog/posts";
 import { SITE_URL } from "@/lib/seo/schema";
 
@@ -87,7 +87,6 @@ const integrations: Entry[] = [
   { url: "/integrations/make", priority: 0.7, changeFrequency: "monthly", lastModified: REDESIGN },
   { url: "/extensions/ide", priority: 0.9, changeFrequency: "weekly", lastModified: "2026-12-10"},
   { url: "/extensions/browser", priority: 0.8, changeFrequency: "monthly" },
-  { url: "/extensions/browser/chrome", priority: 0.7, changeFrequency: "monthly" },
   { url: "/extensions/browser/edge", priority: 0.7, changeFrequency: "monthly" },
 ];
 

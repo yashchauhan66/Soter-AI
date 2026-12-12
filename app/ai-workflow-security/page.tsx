@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { buildMetadata } from "@/lib/seo/metadata";
 import { FeatureLanding, type FeatureLandingData } from "@/components/marketing/FeatureLanding";
 import { LATENCY_SENTENCE } from "@/lib/sa/claims";
@@ -75,7 +75,7 @@ const data: FeatureLandingData = {
   faqs: [
     {
       q: "Does SoterAI work with n8n AI nodes?",
-      a: "Yes. SoterAI Guard integrates with n8n HTTP Request nodes and AI agent nodes. API-based integration works with any n8n workflow.",
+      a: "Yes. Install the official n8n-nodes-soterai community node directly from n8n Node Creator for Safe/Flagged branching with either the zero-key local detection engine or SoterAI Cloud API, or call the REST API via HTTP Request nodes.",
     },
     {
       q: "Can it secure Zapier AI actions?",

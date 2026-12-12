@@ -1,4 +1,4 @@
-import assert from "node:assert/strict";
+﻿import assert from "node:assert/strict";
 import { existsSync, readFileSync } from "node:fs";
 import test from "node:test";
 
@@ -82,7 +82,6 @@ test("sitemap includes high-value public tools and extension landing pages", () 
     "/scanner",
     "/benchmark/methodology",
     "/extensions/browser",
-    "/extensions/browser/chrome",
     "/extensions/browser/edge",
     "/extensions/ide",
     "/student-discount",

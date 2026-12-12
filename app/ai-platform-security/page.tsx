@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import Link from "next/link";
 import { PLAYGROUND_CTA_LABEL } from "@/lib/marketing/cta";
 import { ArrowRight, ArrowUpRight, CheckCircle2, ShieldCheck } from "lucide-react";
@@ -102,7 +102,7 @@ const PLATFORMS: PlatformCard[] = [
       "Browser Guard scans prompts in real time, redacts secrets and India PII in place, enforces organization policy offline, and surfaces shadow-AI usage.",
     status: "Manual install today",
     installLabel: "Chrome install guide",
-    installUrl: "/extensions/browser/chrome",
+    installUrl: "/extensions/browser/edge",
     external: false,
     docHref: "/extensions/browser",
     docLabel: "Browser Guard overview",
@@ -227,7 +227,7 @@ const FAQS = [
   },
   {
     q: "Is the browser extension on the Chrome Web Store?",
-    a: "Not yet. Until the store listings are live, Chrome and Edge installs use a documented manual route on the Browser Guard pages that takes about a minute and delivers the same build.",
+    a: "Not yet. Until the store listings are live, Microsoft Edge installs use a documented manual route on the Browser Guard pages that takes about a minute and delivers the same build.",
   },
   {
     q: "Does the n8n node need a separate package install?",

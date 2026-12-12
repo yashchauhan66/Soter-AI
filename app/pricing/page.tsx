@@ -9,28 +9,12 @@ import { pricingOffersLd } from '@/lib/sa/pricing-schema';
 import { STATUS_MEANING, SURFACES } from '@/lib/sa/surfaces';
 import { safeJsonLd } from '@/lib/seo/jsonLd';
 import { buildMetadata } from '@/lib/seo/metadata';
+import '@/components/sa/enterprise-pages.css';
 
-/**
- * Pricing.
- *
- * Plan names, prices and feature lines are copied from the previous page. What is
- * different, and why:
- *  - No "Most popular" badge. The site has no popularity data, and the rule is to
- *    never invent a statistic.
- *  - Prices remain in INR. Currency restrictions do not establish international
- *    payment eligibility; buyers outside India are directed to sales for confirmation.
- *  - "Keywords" meta and the India-only description are gone. The description is
- *    written for a global reader.
- *  - The "Product" schema now names the brand soterai.in. The offer currency stays
- *    INR because that is the only currency that can be charged.
- *
- * Title: 52 characters. Description: 126.
- */
 export const metadata: Metadata = buildMetadata({
-  // The root layout template appends " | soterai.in". Rendered: 52 characters.
   title: 'AI Security Pricing: Free to Enterprise',
   description:
-    'Plans from INR 0. Every plan runs the same detection engine. Start free, upgrade when you need more projects or team controls.',
+    'Plans from INR 0. Every plan runs the same detection engine. Start free, upgrade when you need higher check volume, longer audit retention, or team controls.',
   path: '/pricing',
   ogTitle: 'Pricing: Free, Starter, Pro, Agency, Enterprise | SoterAI',
   ogDescription: 'Every plan runs the same detection engine. Higher plans raise limits and add team controls.',
@@ -38,12 +22,6 @@ export const metadata: Metadata = buildMetadata({
 
 const siteUrl = process.env.NEXT_PUBLIC_APP_URL ?? 'https://soterai.in';
 
-
-/*
- * The old page's four questions, tightened. The privacy answer no longer says
- * "designed to avoid persisting raw prompts": that is a design intent, and the
- * accurate statement is what the audit records hold.
- */
 const FAQ: FaqItem[] = [
   {
     q: 'What counts as a security check?',
@@ -51,7 +29,7 @@ const FAQ: FaqItem[] = [
   },
   {
     q: 'Are all integrations production ready?',
-    a: 'No. Each surface has its own status. The API and audit evidence are Stable. Browser Guard, IDE Guard and the n8n, Make and Zapier nodes are Beta. MCP and agent guard is Labs.',
+    a: 'No. Each surface has its own status. The API and audit evidence are Stable. Browser Guard (Microsoft Edge), IDE Guard, and the n8n, Make and Zapier nodes are Beta. MCP and agent guard is Labs.',
   },
   {
     q: 'Does SoterAI store my prompts or AI outputs?',
@@ -83,7 +61,8 @@ const jsonLd = {
       '@id': `${siteUrl}/pricing#application`,
       name: 'SoterAI',
       applicationCategory: 'SecurityApplication',
-      description: 'The AI security command layer: checks prompts and replies, redacts secrets and personal data, and holds risky agent actions.',
+      description:
+        'The AI security command layer: checks prompts and replies, redacts secrets and personal data, and holds risky agent actions.',
       url: `${siteUrl}/pricing`,
       offers: pricingOffersLd(PLANS, siteUrl),
       mainEntityOfPage: { '@type': 'WebPage', '@id': `${siteUrl}/pricing` },
@@ -107,42 +86,90 @@ export default function PricingPage() {
     <SaRoot>
       <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: safeJsonLd(jsonLd) }} />
       <main className="sa-page" style={{ paddingBlock: 'var(--sa-space-7) var(--sa-space-9)' }}>
-        <header>
-          <p className="sa-eyebrow">Pricing</p>
-          <h1 className="sa-h1" style={{ marginTop: 'var(--sa-space-3)' }}>
-            Free to start. The same engine on every plan.
-          </h1>
-          <p className="sa-lede" style={{ marginTop: 'var(--sa-space-4)' }}>
-            {PLANS_STATEMENT} No plan claims complete protection, SOC 2 compliance or unqualified enterprise readiness.
-          </p>
+        <nav className="ep-breadcrumb" aria-label="Breadcrumb">
+          <Link href="/">SoterAI</Link>
+          <span aria-hidden="true">/</span>
+          <span>Pricing</span>
+        </nav>
+
+        <header className="ep-hero">
+          <div>
+            <div className="ep-eyebrow-row">
+              <span className="ep-pill ep-pill--accent">Transparent Pricing</span>
+              <span className="ep-pill">Engine Parity Across Plans</span>
+            </div>
+            <h1 className="sa-h1" style={{ marginTop: 'var(--sa-space-2)' }}>
+              Free to start. The same engine on every plan.
+            </h1>
+            <p className="sa-lede" style={{ marginTop: 'var(--sa-space-4)' }}>
+              {PLANS_STATEMENT} No plan claims complete protection, SOC 2 compliance, or unqualified enterprise
+              readiness.
+            </p>
+            <div className="sa-hero__actions">
+              <SaLinkButton href="#plans" large>
+                Compare plans ↓
+              </SaLinkButton>
+              <SaLinkButton href="/contact-sales" variant="secondary">
+                Book a security review
+              </SaLinkButton>
+            </div>
+            <div className="ep-kpis" aria-label="Pricing principles">
+              <div className="ep-kpi">
+                <span className="ep-kpi__value">INR 0 Free Tier</span>
+                <span className="ep-kpi__label">No credit card required to test the live engine</span>
+              </div>
+              <div className="ep-kpi">
+                <span className="ep-kpi__value">Full Engine Parity</span>
+                <span className="ep-kpi__label">Same injection, secret &amp; India PII detectors on every tier</span>
+              </div>
+              <div className="ep-kpi">
+                <span className="ep-kpi__value">Verified Billing</span>
+                <span className="ep-kpi__label">Server-verified Razorpay INR checkout &amp; pilot procurement</span>
+              </div>
+            </div>
+          </div>
+
+          <aside className="ep-console" aria-label="Free local developer tools included">
+            <div className="ep-console__bar">
+              <span className="ep-console__title">
+                <span className="ep-console__dot" aria-hidden="true" />
+                Zero-Cost Local Protection
+              </span>
+              <span className="ep-pill ep-pill--allow">FREE LOCALLY</span>
+            </div>
+            <div className="ep-console__body">
+              <div className="ep-console__block">
+                <div className="ep-console__label">IDE Guard v1.3.1 (VS Code &amp; Open VSX)</div>
+                <pre className="ep-console__code">
+{`Mask .env secrets on disk and hydrate apps in memory
+across VS Code, Cursor, Windsurf, Kiro & Antigravity.
+Cost: INR 0 · No API key required.`}
+                </pre>
+              </div>
+              <div className="ep-console__meta">
+                <div className="ep-console__meta-item">
+                  <div className="ep-console__meta-key">n8n Local Engine</div>
+                  <div className="ep-console__meta-val">Zero-key mode included</div>
+                </div>
+                <div className="ep-console__meta-item">
+                  <div className="ep-console__meta-key">Edge Browser Guard</div>
+                  <div className="ep-console__meta-val">Local-first Beta</div>
+                </div>
+              </div>
+            </div>
+            <div className="ep-console__foot">
+              <span>Upgrade only for cloud scale &amp; org controls</span>
+              <Link href="/extensions/ide" className="ep-card__link">
+                Install IDE Guard →
+              </Link>
+            </div>
+          </aside>
         </header>
 
-        <div
-          style={{
-            marginTop: 'var(--sa-space-5)',
-            padding: '1rem 1.25rem',
-            borderRadius: '12px',
-            border: '1px solid var(--border)',
-            background: 'var(--accent-soft)',
-            display: 'flex',
-            flexWrap: 'wrap',
-            alignItems: 'center',
-            justifyContent: 'space-between',
-            gap: '0.75rem',
-          }}
-        >
-          <p style={{ margin: 0, fontSize: '0.92rem', color: 'var(--text-muted)' }}>
-            <strong style={{ color: 'var(--text)' }}>IDE Guard v1.3.1 is free locally:</strong> Mask <code style={{ fontFamily: 'var(--sa-font-mono)' }}>.env</code> secrets on disk and inject them in memory across VS Code, Cursor, Windsurf, Kiro &amp; Antigravity — no API key required.
-          </p>
-          <Link href="/extensions/ide" className="sa-link" style={{ fontWeight: 600, whiteSpace: 'nowrap' }}>
-            Install IDE Guard v1.3.1 &rarr;
-          </Link>
-        </div>
-        {/* The plan names are h3. A hidden h2 keeps the heading order h1, h2, h3 (Lighthouse heading-order). */}
         <h2 className="sa-sr-only" id="plans">
           Plans
         </h2>
-        <div style={{ marginTop: 'var(--sa-space-6)' }}>
+        <div style={{ marginTop: 'var(--sa-space-7)' }}>
           <PricingPlans plans={PLANS} />
         </div>
 
@@ -156,10 +183,11 @@ export default function PricingPage() {
 
         <section className="sa-section" aria-labelledby="status-title" id="status">
           <div className="sa-section__head">
-            <h2 className="sa-h2" id="status-title">
+            <p className="sa-eyebrow">Maturity Matrix</p>
+            <h2 className="sa-h2" id="status-title" style={{ marginTop: 'var(--sa-space-2)' }}>
               Status of each surface
             </h2>
-            <p className="sa-body sa-muted">
+            <p className="sa-body sa-muted" style={{ marginTop: 'var(--sa-space-2)' }}>
               Integrations are sold and supported according to their status. Stable does not mean complete protection.
             </p>
           </div>
@@ -184,7 +212,10 @@ export default function PricingPage() {
           />
           <dl style={{ margin: 'var(--sa-space-5) 0 0', display: 'grid', gap: 'var(--sa-space-2)' }}>
             {STATUS_MEANING.map((m) => (
-              <div key={m.status} style={{ display: 'flex', gap: 'var(--sa-space-3)', alignItems: 'baseline', flexWrap: 'wrap' }}>
+              <div
+                key={m.status}
+                style={{ display: 'flex', gap: 'var(--sa-space-3)', alignItems: 'baseline', flexWrap: 'wrap' }}
+              >
                 <dt style={{ minWidth: '5rem' }}>
                   <StatusBadge status={m.status} />
                 </dt>
@@ -195,22 +226,27 @@ export default function PricingPage() {
         </section>
 
         <section className="sa-section" aria-labelledby="deploy">
-          <div className="sa-cols sa-cols--2">
-            <div>
-              <h2 className="sa-h3" id="deploy">
-                How billing works
-              </h2>
-              <p className="sa-body">
+          <div className="sa-section__head">
+            <p className="sa-eyebrow">Procurement &amp; Deployment</p>
+            <h2 className="sa-h2" id="deploy" style={{ marginTop: 'var(--sa-space-2)' }}>
+              Billing &amp; enterprise pilot process
+            </h2>
+          </div>
+          <ul className="ep-grid-2">
+            <li className="ep-card">
+              <span className="ep-card__index">01 · BILLING</span>
+              <h3 className="ep-card__title">How billing works</h3>
+              <p className="ep-card__body">
                 Trials expire after the configured window. Payment failures get a limited grace period. Plan activation
-                and changes need a server-verified Razorpay signature.
+                and changes require a server-verified Razorpay signature.
               </p>
-            </div>
-            <div>
-              <h2 className="sa-h3">Need a deployment review?</h2>
-              <p className="sa-body">
-                Enterprise pricing depends on message volume, deployment model, support needs and integration scope.
-                Enterprise general availability is still gated on evidence, and the Enterprise plan starts as a paid
-                pilot.
+            </li>
+            <li className="ep-card ep-card--featured">
+              <span className="ep-card__index">02 · ENTERPRISE PILOT</span>
+              <h3 className="ep-card__title">Need a deployment review?</h3>
+              <p className="ep-card__body">
+                Enterprise pricing depends on message volume, deployment model, support needs, and integration scope.
+                Enterprise general availability is gated on evidence, and the Enterprise plan starts as a paid pilot.
               </p>
               <div style={{ marginTop: 'var(--sa-space-4)', display: 'flex', gap: 'var(--sa-space-3)', flexWrap: 'wrap' }}>
                 <SaLinkButton href="/contact-sales" variant="secondary">
@@ -220,14 +256,15 @@ export default function PricingPage() {
                   Join the paid pilot
                 </SaLinkButton>
               </div>
-            </div>
-          </div>
+            </li>
+          </ul>
         </section>
 
         <section className="sa-section" aria-labelledby="faq">
           <div className="sa-section__head">
-            <h2 className="sa-h2" id="faq">
-              Questions
+            <p className="sa-eyebrow">FAQ</p>
+            <h2 className="sa-h2" id="faq" style={{ marginTop: 'var(--sa-space-2)' }}>
+              Frequently asked questions
             </h2>
           </div>
           <Faq items={FAQ} />
@@ -236,4 +273,3 @@ export default function PricingPage() {
     </SaRoot>
   );
 }
-

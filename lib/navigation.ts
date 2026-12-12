@@ -1,4 +1,4 @@
-/**
+﻿/**
  * Single source of truth for site navigation.
  *
  * The header, the mobile drawer, the footer, and the breadcrumb trail all read
@@ -105,7 +105,7 @@ const integrationGroups: NavGroup[] = [
     label: "Where it runs",
     links: [
       { href: "/extensions/ide", label: "IDE Guard", desc: "VS Code extension", icon: Code2, tag: "Beta" },
-      { href: "/extensions/browser", label: "Browser Guard", desc: "Chrome and Edge extension", icon: Chrome, tag: "Beta" },
+      { href: "/extensions/browser", label: "Browser Guard", desc: "Microsoft Edge extension", icon: Globe, tag: "Beta" },
       { href: "/integrations", label: "All integrations", desc: "SDKs, REST API and automation nodes", icon: Puzzle },
       { href: "/local-ai-broker", label: "Local AI broker", desc: "Keep inspection on your own machine", icon: Activity },
     ],
@@ -408,4 +408,5 @@ export function buildCrumbs(pathname: string): Crumb[] {
 
   return crumbs;
 }
+
 

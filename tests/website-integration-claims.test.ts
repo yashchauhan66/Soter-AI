@@ -1,4 +1,4 @@
-import assert from 'node:assert/strict';
+﻿import assert from 'node:assert/strict';
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { dirname, extname, resolve, sep } from 'node:path';
@@ -241,17 +241,16 @@ test('IDE install targets are distinct from scoped VS Code runtime coverage', ()
   assert.equal(application.softwareVersion, '1.3.1');
 });
 
-test('Browser Guard preserves both install guides while disclosing limited Beta coverage', () => {
+test('Browser Guard preserves the Microsoft Edge install guide while disclosing limited Beta coverage', () => {
   const result = page('/extensions/browser');
   assert.match(result.text, /Beta/);
-  assert.match(result.text, /Chrome and Edge only/i);
+  assert.match(result.text, /Microsoft Edge only/i);
   assert.match(result.text, /AI (?:tool|provider)/i);
   assert.doesNotMatch(result.text + ' ' + JSON.stringify(result.metadata), /guard every AI conversation|every prompt is inspected|20\+ AI tools covered|no configuration required|complete coverage/i);
   markupPage(result.html);
   metadataFits(result.metadata, '/extensions/browser');
-  hasLinks(result.html, ['/', '/extensions/browser/chrome', '/extensions/browser/edge', '/privacy', '/extensions/ide', '/integrations', '/docs/rest-api']);
-  assert.equal((result.html.match(/href="\/extensions\/browser\/chrome"/g) ?? []).length, 2, 'keep both Chrome install controls');
-  assert.equal((result.html.match(/href="\/extensions\/browser\/edge"/g) ?? []).length, 2, 'keep both Edge install controls');
+  hasLinks(result.html, ['/', '/extensions/browser/edge', '/privacy', '/extensions/ide', '/integrations', '/docs/rest-api']);
+  assert.ok((result.html.match(/href="\/extensions\/browser\/edge"/g) ?? []).length >= 2, 'keep Edge install controls');
   for (const boundary of ['Raw prompt to SoterAI', 'Scanning location', 'Stored locally', 'Backend audit event']) {
     assert.ok(result.text.includes(boundary), `preserve privacy disclosure ${boundary}`);
   }

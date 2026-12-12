@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+﻿import type { Metadata } from "next";
 import { FeatureLanding, type FeatureLandingData } from "@/components/marketing/FeatureLanding";
 import { buildMetadata } from "@/lib/seo/metadata";
 
@@ -35,7 +35,7 @@ const data: FeatureLandingData = {
     },
     {
       title: "Browser and IDE coverage",
-      body: "Apply controls where employees use AI in supported Chrome, Edge, VS Code, Cursor, Windsurf, Kiro, Antigravity, and VSCodium workflows.",
+      body: "Apply controls where employees use AI in supported Microsoft Edge, VS Code, Cursor, Windsurf, Kiro, Antigravity, and VSCodium workflows.",
     },
     {
       title: "AI provider policies",
