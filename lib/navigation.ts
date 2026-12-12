@@ -21,7 +21,7 @@ import {
   BookOpen,
   Bot,
   Boxes,
-  Chrome,
+  Globe,
   Code2,
   FileSearch,
   FlaskConical,
@@ -408,5 +408,6 @@ export function buildCrumbs(pathname: string): Crumb[] {
 
   return crumbs;
 }
+
 
 
