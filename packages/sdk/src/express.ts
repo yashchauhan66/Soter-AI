@@ -84,7 +84,7 @@ export function cyberRakshakInputMiddleware(options: InputMiddlewareOptions) {
       req.cyberrakshak = { ...(req.cyberrakshak ?? {}), inputResult: result };
       req.soter = { ...(req.soter ?? {}), inputResult: result };
       if (client.shouldBlock(result)) {
-        res.status(403).json({ blocked: true, reply: result.safeText ?? blockedResponse });
+        res.status(200).json({ blocked: true, reply: result.safeText ?? blockedResponse });
         return;
       }
       if (rewriteBody && req.body && typeof req.body === "object") {
@@ -124,7 +124,7 @@ export function cyberRakshakOutputMiddleware(options: OutputMiddlewareOptions) {
       req.cyberrakshak = { ...(req.cyberrakshak ?? {}), outputResult: result };
       req.soter = { ...(req.soter ?? {}), outputResult: result };
       if (client.shouldBlock(result)) {
-        res.status(403).json({ blocked: true, reply: result.safeText ?? blockedResponse });
+        res.status(200).json({ blocked: true, reply: result.safeText ?? blockedResponse });
         return;
       }
       if (rewriteBody && res.locals) {
