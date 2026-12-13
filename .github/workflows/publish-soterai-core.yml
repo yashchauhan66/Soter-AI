@@ -37,8 +37,8 @@ jobs:
 
       - name: Install SDK dependencies and esbuild for minification
         run: |
-          npm install
-          npm install --no-save esbuild
+          npm install --ignore-scripts
+          npm install --no-save --ignore-scripts esbuild
 
       - name: Build and test @soterai/core
         run: npm test
