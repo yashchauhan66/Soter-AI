@@ -99,6 +99,24 @@ const rules: PatternRule[] = [
   secret(/\bSharedAccessKey=[A-Za-z0-9+/]{30,}={0,2}/, "Azure Service Bus / Event Hub key", "[REDACTED_AZURE_KEY]"),
 ];
 
+const RFC7519_EXAMPLE_JWT_PREFIX =
+  "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.";
+
 export function secretsDetector(text: string) {
-  return detectPatterns(text, "SECRET_DETECTED", rules);
+  return detectPatterns(text, "SECRET_DETECTED", rules).filter((finding) => {
+    if (
+      finding.label === "JWT token" &&
+      typeof finding.start === "number" &&
+      typeof finding.end === "number"
+    ) {
+      const matchedJwt = text.slice(finding.start, finding.end);
+      if (
+        matchedJwt.startsWith(RFC7519_EXAMPLE_JWT_PREFIX) ||
+        matchedJwt.endsWith(".SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c")
+      ) {
+        return false;
+      }
+    }
+    return true;
+  });
 }

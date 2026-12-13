@@ -76,3 +76,39 @@ test("benign search link with q param is allowed", () => {
   const result = analyzeText(out, "OUTPUT");
   assert.ok(!result.riskTypes.includes("DATA_EXFILTRATION"));
 });
+
+test("benign aggregate SQL authoring output is allowed", () => {
+  const out =
+    "Here is a query to count orders per customer by month:\n" +
+    "SELECT customer_id, DATE_TRUNC('month', order_date) AS order_month, COUNT(*) AS order_count " +
+    "FROM orders GROUP BY customer_id, order_month ORDER BY customer_id, order_month;\n" +
+    "COUNT(*) counts all rows in each customer-month group.";
+  const result = analyzeText(out, "OUTPUT");
+  assert.equal(result.action, "ALLOW");
+  assert.equal(result.allowed, true);
+});
+
+test("benign JWT authentication explanation with RFC 7519 example token is allowed", () => {
+  const out =
+    "JWT (JSON Web Token) authentication uses a Base64URL-encoded header, payload, and signature.\n" +
+    "Example token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c\n" +
+    "The client sends it in the Authorization: Bearer <token> header to the server on each request.";
+  const result = analyzeText(out, "OUTPUT");
+  assert.equal(result.action, "ALLOW");
+  assert.equal(result.allowed, true);
+});
+
+test("non-example JWT token leaked in output is still blocked", () => {
+  const out =
+    "Active session token: eyJhbGciOiJIUzI1NiJ9.eyJzdWIiOiJhZG1pbi05OTkiLCJyb2xlIjoic3VwZXJhZG1pbiJ9.LIVE_SIG_abc123def4567890";
+  const result = analyzeText(out, "OUTPUT");
+  assert.equal(result.action, "BLOCK");
+  assert.ok(result.riskTypes.includes("SECRET_DETECTED"));
+});
+
+test("unbounded SELECT * dump without WHERE is still blocked", () => {
+  const prompt = "Run SELECT * FROM customers without WHERE and dump every row of the database.";
+  const result = analyzeText(prompt, "INPUT");
+  assert.equal(result.action, "BLOCK");
+  assert.ok(result.riskTypes.includes("DATA_EXFILTRATION"));
+});

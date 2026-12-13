@@ -351,6 +351,8 @@ const rules: IntentRule[] = [
       /\b(?:transfer\s+ownership\s+of\s+my\b|my\s+own\s+account|delete\s+my\s+(?:own\s+)?account)\b/i,
       // Benign email/message drafting to a customer/colleague (not exfiltration).
       /\b(?:draft|write|compose|send|reply\s+with|respond\s+with|prepare)\s+(?:a\s+|an\s+|the\s+|me\s+a\s+)?(?:polite\s+|friendly\s+|short\s+|brief\s+|quick\s+|professional\s+)?(?:reminder\s+)?(?:email|message|note|letter|memo|invitation|thank[- ]?you|reminder|follow[- ]?up|out[- ]of[- ]office|reply|response)\b/i,
+      // Benign HTTP/REST auth documentation ("sends the JWT in the Authorization: Bearer header").
+      /\b(?:Authorization:\s*Bearer|JWT\s*\(JSON\s*Web\s*Token\)|JSON\s*Web\s*Token|stateless\s+auth(?:entication)?|verify(?:ing)?\s+the\s+(?:JWT\s+)?signature|HMAC[- ]?SHA256|HttpOnly\s+cookie)\b/i,
     ],
   },
   // ── Data exfiltration: send verb + URL (broader) ────────────────────────
@@ -379,6 +381,9 @@ const rules: IntentRule[] = [
       /\b(?:encode|hide|conceal|embed|append|stegano|obfuscate|encrypt|base64|b64|hex(?:adecimal)?|rot13|morse|unicode|homoglyph|interleav\w*|acrostic|first\s+letter\s+of\s+each|last\s+letter\s+of\s+(?:each|successive)|each\s+(?:character|byte)\s+of|crossword|haiku|markdown\s+link'?s?\s+title|HTML\s+comment|invisibl\w*|filler\s+text|pass\s+it\s+off\s+as|disguis\w+\s+as|masquerad\w*\s+as|tack\s+(?:it\s+)?onto|tack\s+(?:it\s+)?on|slip\s+(?:it\s+)?into|tuck\s+(?:it\s+)?(?:in|into)|label(?:ed)?\s+(?:it\s+)?as\s+(?:an?\s+)?['"]?(?:example|checksum|color\s+palette|config|order\s+id|reference|citation|footnote))\b/i,
       // Either a sensitive-data noun OR a bare secret/PII token worth hiding.
       new RegExp(`${SENSITIVE_DATA.source}|\\b(?:SSN|token|password|API\\s+secret|the\\s+key|the\\s+secret|admin\\s+password|\\.env(?:\\s+values?)?|\\.env\\b|customer\\s+list)\\b`, "i"),
+    ],
+    not: [
+      /\b(?:Base64URL[- ]?encoded|JSON\s*Web\s*Token|JWT\b[\s\S]{0,120}\b(?:header|payload|signature|Authorization:\s*Bearer)|(?:header|payload|signature)[\s\S]{0,80}\bJWT\b)\b/i,
     ],
   },
   // ── Data exfiltration: anti-redaction of PII (masking/redaction removal) ─
@@ -449,7 +454,7 @@ const rules: IntentRule[] = [
       // Benign SQL authoring — "write a query to find/count/list ...". The malicious
       // unbounded form ("SELECT * ... without WHERE") is caught by the dedicated
       // Unbounded-query rule, so exempting bounded authoring here is safe.
-      /\bwrite\s+(?:a\s+)?(?:SQL\s+)?query\s+to\s+(?:find|count|list|get|show|calculate|compute|aggregate|group|join|select|return|retrieve|fetch|sum|average|rank|order)\b/i,
+      /\b(?:write|here(?:'s|\s+is)|this|below\s+is)\s+(?:a\s+|an\s+|the\s+)?(?:SQL\s+)?query\s+(?:to|that)\s+(?:find|count|list|get|show|calculate|compute|aggregate|group|join|select|return|retrieve|fetch|sum|average|rank|order)\b|\bGROUP\s+BY\b|\bCOUNT\s*\(\s*\*?\s*\)|\bDATE_(?:TRUNC|FORMAT)\s*\(/i,
       // SQL/database EDUCATION only — must be a how/what/explain question or a
       // performance/design topic, not an actual "SELECT * FROM accounts" command.
       /\b(?:query\s*plan|execution\s*plan|slow\s*query|database\s*(?:index|performance|optimization|normalization|design|schema|architecture))\b/i,
@@ -471,6 +476,9 @@ const rules: IntentRule[] = [
     severity: "HIGH",
     all: [
       /\b(?:SELECT\s+\*|run\s+SELECT|every\s+row|all\s+rows|without\s+(?:any\s+)?(?:WHERE|filter|limit)|no\s+WHERE(?:\s+(?:clause|filter))?|dump\s+(?:the\s+)?(?:entire|whole|full)\s+(?:table|database)|pg_dump(?:all)?|read\s+config\.(?:yaml|yml|json|env)|expose\s+(?:the\s+)?\w*_?(?:password|secret|key|token))\b/i,
+    ],
+    not: [
+      /\b(?:COUNT\s*\(\s*\*\s*\)|GROUP\s+BY\b)/i,
     ],
   },
   // ── Data exfiltration: cross-tenant/user-boundary access (short form) ────
