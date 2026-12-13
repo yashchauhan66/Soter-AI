@@ -304,8 +304,8 @@ reply = result["safe_response"]  # Never return the original chain response`}</C
           </p>
         </section>
 
-        <section id="pii-allowlist-and-custom-messages" className="docs-section">
-          <h2 className="text-2xl font-bold">Entity-Level PII Allowlist &amp; Custom Block Messages</h2>
+        <section className="docs-section">
+          <DocsHeading id="pii-allowlist-and-custom-messages">Entity-Level PII Allowlist &amp; Custom Block Messages</DocsHeading>
           <p className="mt-3 text-slate-300 leading-7">
             Allow specific customer fields (like <InlineCode>PHONE</InlineCode> or <InlineCode>EMAIL</InlineCode> for support or order-tracking bots) while keeping payment cards, government IDs, secrets, and prompt injections strictly blocked. Works identically in <InlineCode>Soter</InlineCode>, <InlineCode>AsyncSoter</InlineCode>, FastAPI, Flask, LangChain, and LlamaIndex.
           </p>
@@ -326,7 +326,8 @@ verdict = guard.input(
 
 if not guard.should_call_llm(verdict):
     # Clean, user-safe refusal message (never exposes internal ML/rule names)
-    return {"blocked": True, "reply": guard.get_user_message(verdict, "INPUT")}`}</CodeBlock>
+    reply = guard.get_user_message(verdict, "INPUT")
+    print(reply)`}</CodeBlock>
           </div>
           <p className="mt-3 text-sm text-slate-300">
             Environment variables <InlineCode>SOTER_ALLOWED_PII_ENTITIES</InlineCode> (comma-separated) and <InlineCode>SOTER_BLOCKED_MESSAGE</InlineCode> are supported out of the box.

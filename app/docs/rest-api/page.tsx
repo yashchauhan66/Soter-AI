@@ -471,8 +471,8 @@ export default function RestApiDocsPage() {
           </div>
         </section>
 
-        <section id="pii-allowlist-and-go-sdk" className="docs-section">
-          <h2 className="text-2xl font-bold">Entity-Level PII Allowlist &amp; Go SDK</h2>
+        <section className="docs-section">
+          <DocsHeading id="pii-allowlist-and-go-sdk">Entity-Level PII Allowlist &amp; Go SDK</DocsHeading>
           <p className="mt-3 text-slate-300 leading-7">
             Pass <InlineCode>allowedPiiEntities</InlineCode> on <InlineCode>POST /api/guard/input</InlineCode> (or configure project-wide presets in <strong>Dashboard → Policies</strong>) to let selected customer fields pass unmasked while keeping cards, Aadhaar, PAN, SSN, and secrets protected. Supported across REST, JavaScript/TypeScript, Python, and Go.
           </p>

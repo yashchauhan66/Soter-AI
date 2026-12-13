@@ -332,8 +332,8 @@ export default function JSDocsPage() {
           </p>
         </section>
 
-        <section id="pii-allowlist-and-custom-messages" className="docs-section">
-          <h2 className="text-2xl font-bold">Entity-Level PII Allowlist &amp; Custom Block Messages</h2>
+        <section className="docs-section">
+          <DocsHeading id="pii-allowlist-and-custom-messages">Entity-Level PII Allowlist &amp; Custom Block Messages</DocsHeading>
           <p className="mt-3 text-slate-300 leading-7">
             E-commerce, EdTech, and B2B apps often need customers to share specific fields (such as phone numbers or emails for order tracking) while still redacting credit cards, Aadhaar, PAN, SSN, and blocking prompt injections. Configure allowlists per project in <strong>Dashboard → Policies</strong> (with 1-click industry presets) or directly in <InlineCode>@soterai/core</InlineCode>.
           </p>
