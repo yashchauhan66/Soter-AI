@@ -48,6 +48,7 @@ export const inputGuardSchema = z.object({
   allowedTopics: z.array(z.string().trim().min(1).max(120)).max(50).optional(),
   systemPromptContext: z.string().trim().max(4000).optional(),
   minTopicRelevance: z.number().min(0).max(1).optional(),
+  allowedPiiEntities: z.array(z.string().trim().min(1).max(40)).max(25).optional(),
   metadata: metadataSchema.optional().default({}),
 });
 
@@ -58,6 +59,7 @@ export const outputGuardSchema = z.object({
   providerName: z.string().trim().max(100).optional(),
   modelName: z.string().trim().max(100).optional(),
   source: sourceSchema.optional(),
+  allowedPiiEntities: z.array(z.string().trim().min(1).max(40)).max(25).optional(),
   metadata: metadataSchema.optional().default({}),
 });
 
@@ -77,6 +79,7 @@ export const universalGuardSchema = z.object({
   allowedTopics: z.array(z.string().trim().min(1).max(120)).max(50).optional(),
   systemPromptContext: z.string().trim().max(4000).optional(),
   minTopicRelevance: z.number().min(0).max(1).optional(),
+  allowedPiiEntities: z.array(z.string().trim().min(1).max(40)).max(25).optional(),
   metadata: metadataSchema.optional().default({}),
 });
 

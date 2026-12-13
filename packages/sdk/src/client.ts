@@ -84,7 +84,9 @@ import type {
 const DEFAULT_BASE_URL = "https://api.soterai.in";
 const DEFAULT_TIMEOUT_MS = 15000;
 const DEFAULT_RETRY_BACKOFF_MS = 250;
-const DEFAULT_BLOCKED_RESPONSE = "This request was blocked for security reasons.";
+const DEFAULT_BLOCKED_RESPONSE = "I can't help with that request. Please rephrase your question and try again.";
+const DEFAULT_OUTPUT_BLOCKED_RESPONSE = "I'm unable to share this response right now. Please try asking in a different way.";
+const DEFAULT_REVIEW_RESPONSE = "This request couldn't be completed under our safety guidelines. Please adjust your message and try again.";
 
 export function normalizeDecision(action: GuardAction): GuardDecision {
   switch (action) {
@@ -119,6 +121,7 @@ export interface SoterGuard {
   getSafeInput(result: GuardResult, originalMessage: string): string;
   getSafeOutput(result: GuardResult, originalOutput: string): string;
   getSafeText(result: GuardResult, fallback?: string): string | undefined;
+  getUserMessage(result: GuardResult, direction?: "INPUT" | "OUTPUT"): string;
   createExpressMiddleware(options: Omit<ProtectChatOptions, "message" | "userId" | "sessionId" | "metadata">): (req: ExpressLikeRequest, res: ExpressLikeResponse, next?: ExpressLikeNext) => Promise<unknown>;
   createNextHandler(options: Omit<ProtectChatOptions, "message" | "userId" | "sessionId" | "metadata">): (request: Request) => Promise<Response>;
   startAgentSession(input: StartAgentSessionRequest): Promise<StartAgentSessionResponse>;
@@ -204,6 +207,9 @@ export class GuardClient implements SoterGuard {
   private readonly debug: boolean;
   private readonly fetchImpl: typeof fetch;
   private readonly extraHeaders: Record<string, string>;
+  private readonly blockedMessage?: string;
+  private readonly outputBlockedMessage?: string;
+  private readonly allowedPiiEntities?: ClientOptions['allowedPiiEntities'];
 
   constructor(options: ClientOptions) {
     if (!options?.apiKey) throw new CyberRakshakError("apiKey is required.", { code: "config_error" });
@@ -221,6 +227,9 @@ export class GuardClient implements SoterGuard {
     this.debug = options.debug ?? false;
     this.fetchImpl = options.fetch ?? globalThis.fetch;
     this.extraHeaders = options.headers ?? {};
+    this.blockedMessage = options.blockedMessage;
+    this.outputBlockedMessage = options.outputBlockedMessage;
+    this.allowedPiiEntities = options.allowedPiiEntities;
     if (!this.fetchImpl) {
       throw new CyberRakshakError("Global fetch is not available. Pass options.fetch explicitly.", { code: "config_error" });
     }
@@ -241,6 +250,7 @@ export class GuardClient implements SoterGuard {
       message,
       userId: input.userId,
       sessionId: input.sessionId,
+      ...(input.allowedPiiEntities?.length || this.allowedPiiEntities?.length ? { allowedPiiEntities: input.allowedPiiEntities ?? this.allowedPiiEntities } : {}),
       metadata: this.withProjectMetadata(input.metadata),
     }, true);
   }
@@ -252,6 +262,7 @@ export class GuardClient implements SoterGuard {
       aiResponse,
       userId: input.userId,
       sessionId: input.sessionId,
+      ...(input.allowedPiiEntities?.length ? { allowedPiiEntities: input.allowedPiiEntities } : {}),
       metadata: this.withProjectMetadata(input.metadata),
     }, true);
   }
@@ -286,10 +297,26 @@ export class GuardClient implements SoterGuard {
     return result.safeText ?? result.redactedText ?? fallback;
   }
 
+  /**
+   * Returns a clean, end-user-safe message when a request or output is blocked,
+   * respecting owner customization without leaking internal detector or ML names.
+   */
+  getUserMessage(result: GuardResult, direction: "INPUT" | "OUTPUT" = "INPUT"): string {
+    const custom = direction === "OUTPUT" ? (this.outputBlockedMessage ?? this.blockedMessage) : this.blockedMessage;
+    if (custom?.trim()) return custom.trim();
+    const serverText = typeof result?.safeText === "string" ? result.safeText.trim() : "";
+    if (serverText && !serverText.startsWith("âš ï¸") && !/^Held for human review:/i.test(serverText)) {
+      return serverText;
+    }
+    if (direction === "OUTPUT") return DEFAULT_OUTPUT_BLOCKED_RESPONSE;
+    if (this.decisionOf(result) === "HUMAN_REVIEW") return DEFAULT_REVIEW_RESPONSE;
+    return DEFAULT_BLOCKED_RESPONSE;
+  }
+
   async protectChat(input: ProtectChatOptions): Promise<ProtectChatResult> {
     const startedAt = Date.now();
-    const blockedResponse = input.blockedResponse ?? DEFAULT_BLOCKED_RESPONSE;
-    const outputBlockedResponse = input.outputBlockedResponse ?? "The assistant response was blocked for security reasons.";
+    const blockedResponse = input.blockedResponse ?? this.blockedMessage ?? DEFAULT_BLOCKED_RESPONSE;
+    const outputBlockedResponse = input.outputBlockedResponse ?? this.outputBlockedMessage ?? this.blockedMessage ?? DEFAULT_OUTPUT_BLOCKED_RESPONSE;
     const inputGuard = await this.guardInput({
       message: input.message,
       userId: input.userId,
@@ -332,8 +359,8 @@ export class GuardClient implements SoterGuard {
 
   async protectRag<TSource extends RagSource = RagSource>(input: ProtectRagOptions<TSource>): Promise<ProtectRagResult> {
     const startedAt = Date.now();
-    const blockedResponse = input.blockedResponse ?? DEFAULT_BLOCKED_RESPONSE;
-    const outputBlockedResponse = input.outputBlockedResponse ?? "The assistant response was blocked for security reasons.";
+    const blockedResponse = input.blockedResponse ?? this.blockedMessage ?? DEFAULT_BLOCKED_RESPONSE;
+    const outputBlockedResponse = input.outputBlockedResponse ?? this.outputBlockedMessage ?? this.blockedMessage ?? DEFAULT_OUTPUT_BLOCKED_RESPONSE;
     const inputGuard = await this.guardInput({
       message: input.query,
       userId: input.userId,

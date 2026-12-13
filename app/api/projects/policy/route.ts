@@ -4,7 +4,8 @@ import { requireProjectPermission } from '@/lib/auth/guards';
 import { db } from '@/lib/db';
 import { z } from 'zod';
 import { emitSecurityEvent } from '@/lib/events/emit';
-import { invalidateProjectPolicyCache } from '@/lib/guard/policy';
+import { invalidateProjectPolicyCache, policyFromRow } from '@/lib/guard/policy';
+import { PII_ENTITY_TYPES, normalizeAllowedPiiEntities } from '@/lib/guard/piiEntities';
 
 export const dynamic = 'force-dynamic';
 
@@ -15,6 +16,8 @@ const upsertSchema = z.object({
   blockJailbreak: z.boolean().optional(),
   redactPII: z.boolean().optional(),
   redactIndiaPII: z.boolean().optional(),
+  allowedPiiEntities: z.array(z.enum(PII_ENTITY_TYPES)).max(25).optional(),
+  allowPiiOnOutput: z.boolean().optional(),
   blockSecrets: z.boolean().optional(),
   blockSystemPromptLeak: z.boolean().optional(),
   unsafeOutputMode: z.enum(['WARN', 'REDACT', 'BLOCK']).optional(),
@@ -39,7 +42,7 @@ export async function GET(request: Request) {
       return jsonResponse({ error: true, message: 'projectId required.' }, { status: 400 });
     await requireProjectPermission(projectId, 'policy:manage');
     const policy = await db.projectPolicy.findUnique({ where: { projectId } });
-    return jsonResponse(policy ?? null);
+    return jsonResponse(policy ? { ...policy, ...policyFromRow(policy) } : null);
   } catch (error) {
     return apiError(error, 'Policy could not be loaded.');
   }
@@ -63,7 +66,13 @@ export async function PUT(request: Request) {
       allowlistedDomains: body.allowlistedDomains ?? [],
       deniedPatterns: body.deniedPatterns ?? [],
       customFallbackMessage: body.customFallbackMessage || null,
-      riskThresholds: body.riskThresholds ?? Prisma.JsonNull,
+      riskThresholds: (() => {
+        const merged: Record<string, unknown> = { ...(body.riskThresholds ?? {}) };
+        const allowed = normalizeAllowedPiiEntities(body.allowedPiiEntities);
+        if (allowed.length) merged.__allowedPiiEntities = allowed;
+        if (body.allowPiiOnOutput === true) merged.__allowPiiOnOutput = true;
+        return Object.keys(merged).length ? (merged as Prisma.InputJsonValue) : Prisma.JsonNull;
+      })(),
       citationRequired: body.citationRequired ?? false,
       noSourceFallback: body.noSourceFallback || null,
       highRiskTopicReview: body.highRiskTopicReview ?? true,
@@ -90,7 +99,7 @@ export async function PUT(request: Request) {
         minSourceCount: policy.minSourceCount,
       },
     });
-    return jsonResponse(policy);
+    return jsonResponse({ ...policy, ...policyFromRow(policy) });
   } catch (error) {
     return apiError(error, 'Policy could not be saved.');
   }

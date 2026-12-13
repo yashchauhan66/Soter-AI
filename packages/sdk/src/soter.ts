@@ -26,7 +26,7 @@ export function resolveSoterConfig(config: SoterConfig = {}): ClientOptions {
     ...config,
     apiKey: firstValue(
       config.apiKey,
-      env.SOTER_API_KEY, env.SOTERAI_API_KEY,
+      env.SOTER_API_KEY,
       env.SOTERAI_API_KEY,
       env.CYBERGUARD_API_KEY,
       env.CYBERRAKSHAK_API_KEY,
@@ -34,7 +34,7 @@ export function resolveSoterConfig(config: SoterConfig = {}): ClientOptions {
     ) ?? "",
     projectId: firstValue(
       config.projectId,
-      env.SOTER_PROJECT_ID, env.SOTERAI_PROJECT_ID,
+      env.SOTER_PROJECT_ID,
       env.SOTERAI_PROJECT_ID,
       env.CYBERGUARD_PROJECT_ID,
       env.CYBERRAKSHAK_PROJECT_ID,
@@ -42,12 +42,15 @@ export function resolveSoterConfig(config: SoterConfig = {}): ClientOptions {
     ),
     baseUrl: firstValue(
       config.baseUrl,
-      env.SOTER_BASE_URL, env.SOTERAI_BASE_URL,
+      env.SOTER_BASE_URL,
       env.SOTERAI_BASE_URL,
       env.CYBERGUARD_BASE_URL,
       env.CYBERRAKSHAK_BASE_URL,
       env.CYBERSECURITYGUARD_BASE_URL,
     ),
+    blockedMessage: firstValue(config.blockedMessage, env.SOTER_BLOCKED_MESSAGE, env.SOTERAI_BLOCKED_MESSAGE),
+    outputBlockedMessage: firstValue(config.outputBlockedMessage, env.SOTER_OUTPUT_BLOCKED_MESSAGE, env.SOTERAI_OUTPUT_BLOCKED_MESSAGE),
+    allowedPiiEntities: config.allowedPiiEntities ?? (firstValue(env.SOTER_ALLOWED_PII_ENTITIES, env.SOTERAI_ALLOWED_PII_ENTITIES)?.split(',').map((v) => v.trim().toUpperCase()).filter(Boolean) as ClientOptions['allowedPiiEntities']),
   };
 }
 

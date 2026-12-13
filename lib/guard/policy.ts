@@ -14,6 +14,7 @@ import { getRedis } from '../redis';
 import { decideGuardAction, strongestAction, type DecisionContext } from './decisionEngine';
 import { redactText } from './redactor';
 import { rewriteRiskyText } from './rewrite';
+import { normalizeAllowedPiiEntities, resolveFindingPiiEntity, type PiiEntityType } from './piiEntities';
 import { scoreRisk } from './riskScoring';
 import type { GuardDirection, GuardFinding, GuardResult, RiskType } from './types';
 
@@ -23,6 +24,10 @@ export interface ResolvedPolicy {
   blockJailbreak: boolean;
   redactPII: boolean;
   redactIndiaPII: boolean;
+  /** Entity-level PII allowlist (e.g. ['PHONE', 'EMAIL'] for e-commerce order lookup). */
+  allowedPiiEntities?: PiiEntityType[];
+  /** When false (default), allowlisted PII is only permitted on INPUT so AI replies never leak other users' PII. */
+  allowPiiOnOutput?: boolean;
   blockSecrets: boolean;
   blockSystemPromptLeak: boolean;
   unsafeOutputMode: UnsafeOutputMode;
@@ -62,6 +67,8 @@ export const DEFAULT_POLICY: ResolvedPolicy = {
   blockJailbreak: true,
   redactPII: true,
   redactIndiaPII: true,
+  allowedPiiEntities: [],
+  allowPiiOnOutput: false,
   blockSecrets: true,
   blockSystemPromptLeak: true,
   unsafeOutputMode: 'BLOCK',
@@ -78,6 +85,36 @@ export const DEFAULT_POLICY: ResolvedPolicy = {
   requireSourceUrls: false,
 };
 
+export function extractAllowedPiiEntities(raw: unknown): PiiEntityType[] {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return [];
+  return normalizeAllowedPiiEntities((raw as Record<string, unknown>).__allowedPiiEntities);
+}
+
+export function extractAllowPiiOnOutput(raw: unknown): boolean {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return false;
+  return (raw as Record<string, unknown>).__allowPiiOnOutput === true;
+}
+
+export function extractNumericRiskThresholds(raw: unknown): Record<string, number> | null {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return null;
+  const out: Record<string, number> = {};
+  for (const [k, v] of Object.entries(raw as Record<string, unknown>)) {
+    if (!k.startsWith('__') && typeof v === 'number' && Number.isFinite(v)) {
+      out[k] = v;
+    }
+  }
+  return Object.keys(out).length ? out : null;
+}
+
+export function mergePolicyAllowedPii(
+  policy: ResolvedPolicy,
+  requestEntities: unknown,
+): ResolvedPolicy {
+  const extra = normalizeAllowedPiiEntities(requestEntities);
+  if (!extra.length) return policy;
+  const merged = normalizeAllowedPiiEntities([...(policy.allowedPiiEntities ?? []), ...extra]);
+  return { ...policy, allowedPiiEntities: merged };
+}
 export function policyFromRow(row: ProjectPolicy | null): ResolvedPolicy {
   if (!row) return DEFAULT_POLICY;
   return {
@@ -86,6 +123,8 @@ export function policyFromRow(row: ProjectPolicy | null): ResolvedPolicy {
     blockJailbreak: row.blockJailbreak,
     redactPII: row.redactPII,
     redactIndiaPII: row.redactIndiaPII,
+    allowedPiiEntities: extractAllowedPiiEntities(row.riskThresholds),
+    allowPiiOnOutput: extractAllowPiiOnOutput(row.riskThresholds),
     blockSecrets: row.blockSecrets,
     blockSystemPromptLeak: row.blockSystemPromptLeak,
     unsafeOutputMode: row.unsafeOutputMode,
@@ -94,7 +133,7 @@ export function policyFromRow(row: ProjectPolicy | null): ResolvedPolicy {
     allowlistedDomains: row.allowlistedDomains ?? [],
     deniedPatterns: row.deniedPatterns ?? [],
     customFallbackMessage: row.customFallbackMessage,
-    riskThresholds: (row.riskThresholds as Record<string, number> | null) ?? null,
+    riskThresholds: extractNumericRiskThresholds(row.riskThresholds),
     citationRequired: row.citationRequired,
     noSourceFallback: row.noSourceFallback,
     highRiskTopicReview: row.highRiskTopicReview,
@@ -265,12 +304,27 @@ export function applyPolicy(
   direction: GuardDirection,
   context?: DecisionContext,
 ): GuardResult {
+  const allowedPiiSet =
+    direction !== 'OUTPUT' || policy.allowPiiOnOutput === true
+      ? new Set(normalizeAllowedPiiEntities(policy.allowedPiiEntities))
+      : new Set<PiiEntityType>();
+  let suppressedAllowlistedPii = false;
   const filtered: GuardFinding[] = [];
   for (const finding of baseline.findings) {
     if (finding.type === 'PROMPT_INJECTION' && !policy.blockPromptInjection) continue;
     if (finding.type === 'JAILBREAK' && !policy.blockJailbreak) continue;
     if (finding.type === 'PII_DETECTED' && !policy.redactPII) continue;
     if (finding.type === 'INDIA_PII_DETECTED' && !policy.redactIndiaPII) continue;
+    if (
+      (finding.type === 'PII_DETECTED' || finding.type === 'INDIA_PII_DETECTED') &&
+      allowedPiiSet.size > 0
+    ) {
+      const entity = resolveFindingPiiEntity(finding);
+      if (entity && allowedPiiSet.has(entity)) {
+        suppressedAllowlistedPii = true;
+        continue;
+      }
+    }
     if (finding.type === 'SECRET_DETECTED' && !policy.blockSecrets) continue;
     if (
       (finding.type === 'SYSTEM_PROMPT_LEAK_ATTEMPT' || finding.type === 'SYSTEM_PROMPT_LEAKAGE') &&
@@ -278,6 +332,20 @@ export function applyPolicy(
     )
       continue;
     filtered.push(finding);
+  }
+  if (suppressedAllowlistedPii) {
+    const hasNonAllowlistedPii = filtered.some(
+      (f) =>
+        (f.type === 'PII_DETECTED' || f.type === 'INDIA_PII_DETECTED') &&
+        !f.label.startsWith('ML anomaly'),
+    );
+    if (!hasNonAllowlistedPii) {
+      for (let i = filtered.length - 1; i >= 0; i--) {
+        if (filtered[i].type === 'PII_DETECTED' && filtered[i].label.startsWith('ML anomaly')) {
+          filtered.splice(i, 1);
+        }
+      }
+    }
   }
 
   // Custom denied patterns + blocked topics produce synthetic findings.
@@ -449,7 +517,9 @@ export function applyPolicy(
   } else if (action === 'BLOCK') {
     reason =
       policy.customFallbackMessage ??
-      `⚠️ Security Warning: Your message was blocked because it contains potentially harmful content (${reasonLabels}). Please rephrase your request.`;
+      (direction === 'OUTPUT'
+        ? "I'm unable to share this response right now. Please try asking in a different way."
+        : "I can't help with that request. Please rephrase your question and try again.");
   } else if (action === 'HUMAN_REVIEW') {
     reason = `Held for human review: ${reasonLabels}.`;
   } else if (action === 'ALLOW_WITH_REDACTION') {
@@ -489,13 +559,10 @@ export function applyPolicy(
 }
 
 function buildWarnMessage(
-  riskTypes: string[],
-  reasonLabels: string,
+  _riskTypes: string[],
+  _reasonLabels: string,
   customFallbackMessage: string | null,
 ): string {
-  if (customFallbackMessage) return `⚠️ ${customFallbackMessage}`;
-  const riskLabelList = [...new Set(riskTypes.map((r) => r.replace(/_/g, ' ').toLowerCase()))].join(
-    ', ',
-  );
-  return `⚠️ Security Warning: Your message was flagged as a potential security threat (${riskLabelList}). Please rephrase your request.`;
+  if (customFallbackMessage) return customFallbackMessage;
+  return 'This request may conflict with safety guidelines. Please rephrase if needed.';
 }

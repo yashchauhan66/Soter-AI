@@ -3,7 +3,7 @@ import { authenticateApiKeyRequest } from "@/lib/apiKeyMiddleware";
 import { runOutputGuard } from "@/lib/guard/outputGuard";
 import { augmentWithMl } from "@/lib/guard/mlAugment";
 import { augmentWithLlmJudge } from "@/lib/guard/llmJudge";
-import { applyPolicy, loadProjectPolicy } from "@/lib/guard/policy";
+import { applyPolicy, loadProjectPolicy, mergePolicyAllowedPii } from "@/lib/guard/policy";
 import { persistGuardResult } from "@/lib/guard/persistence";
 import type { RiskType } from "@/lib/guard/types";
 import { toPublicGuardResult } from "@/lib/guard/publicResult";
@@ -191,7 +191,11 @@ export async function POST(request: Request) {
       body.aiResponse,
       "OUTPUT",
     );
-    const result = applyPolicy(body.aiResponse, baseline, policy, "OUTPUT", decisionContext);
+    const explicitOutputPii = body.allowedPiiEntities ?? body.metadata?.allowedPiiEntities;
+    const effectivePolicy = explicitOutputPii
+      ? { ...mergePolicyAllowedPii(policy, explicitOutputPii), allowPiiOnOutput: true }
+      : policy;
+    const result = applyPolicy(body.aiResponse, baseline, effectivePolicy, "OUTPUT", decisionContext);
     scheduleGuardResultPersistence({
       projectId: project.id,
       apiKeyId: apiKey.id,

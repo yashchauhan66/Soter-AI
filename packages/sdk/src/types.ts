@@ -61,6 +61,24 @@ export interface GuardResult {
 
 export type MetadataValue = string | number | boolean | null;
 
+export type PiiEntityType =
+  | "PHONE"
+  | "EMAIL"
+  | "ADDRESS"
+  | "DOB"
+  | "IP_ADDRESS"
+  | "GSTIN"
+  | "STUDENT_ID"
+  | "PATIENT_ID"
+  | "CREDIT_CARD"
+  | "SSN"
+  | "AADHAAR"
+  | "PAN"
+  | "UPI"
+  | "IFSC"
+  | "BANK_ACCOUNT"
+  | "IBAN"
+  | "EU_ID";
 export interface GuardInputRequest {
   /** Primary text to inspect. Alias of `message`; one of the two is required. */
   text?: string;
@@ -68,6 +86,8 @@ export interface GuardInputRequest {
   message?: string;
   userId?: string;
   sessionId?: string;
+  /** Per-request PII entities allowed to pass through unmasked (e.g. ['PHONE', 'EMAIL']). */
+  allowedPiiEntities?: PiiEntityType[];
   metadata?: Record<string, MetadataValue>;
 }
 
@@ -78,6 +98,8 @@ export interface GuardOutputRequest {
   aiResponse?: string;
   userId?: string;
   sessionId?: string;
+  /** Per-request PII entities allowed to pass through unmasked on output. */
+  allowedPiiEntities?: PiiEntityType[];
   metadata?: Record<string, MetadataValue>;
 }
 
@@ -104,6 +126,12 @@ export interface ClientOptions {
   debug?: boolean;
   fetch?: typeof fetch;
   headers?: Record<string, string>;
+  /** Custom user-facing message when input is blocked. Overrides server default. */
+  blockedMessage?: string;
+  /** Custom user-facing message when model output is blocked. Overrides server default. */
+  outputBlockedMessage?: string;
+  /** Default PII entities allowed to pass through unmasked on input (e.g. ['PHONE', 'EMAIL']). */
+  allowedPiiEntities?: PiiEntityType[];
 }
 
 /** Configuration for the primary Soter client. Explicit values override environment variables. */
@@ -713,7 +741,7 @@ export interface CheckLegalBoundaryResponse {
   auditId: string;
 }
 
-// ── Advanced Security Types ─────────────────────────────────────────────────
+// â”€â”€ Advanced Security Types â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
 
 export interface InterAgentCheckRequest {
   fromAgentId: string;

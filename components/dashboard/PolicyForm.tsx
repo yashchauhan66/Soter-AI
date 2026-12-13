@@ -4,6 +4,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import { Save } from "lucide-react";
 import type { ResolvedPolicy } from "@/lib/guard/policy";
+import { PII_ENTITY_CATALOG, PII_INDUSTRY_PRESETS, type PiiEntityType } from "@/lib/guard/piiEntities";
 
 const TOGGLES: Array<[keyof ResolvedPolicy, string, string]> = [
   ["blockPromptInjection", "Block prompt injection", "Detects and blocks instruction-override and bypass attempts."],
@@ -30,7 +31,7 @@ export function PolicyForm({ projectId, initial }: { projectId: string; initial:
       const response = await fetch("/api/projects/policy", {
         method: "PUT",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ projectId, ...policy, customFallbackMessage: policy.customFallbackMessage ?? "" }),
+        body: JSON.stringify({ projectId, ...policy, allowedPiiEntities: policy.allowedPiiEntities ?? [], allowPiiOnOutput: Boolean(policy.allowPiiOnOutput), customFallbackMessage: policy.customFallbackMessage ?? "" }),
       });
       const data = await response.json();
       if (!response.ok) throw new Error(data.message ?? "Save failed.");
@@ -86,6 +87,82 @@ export function PolicyForm({ projectId, initial }: { projectId: string; initial:
             </label>
           ))}
         </div>
+      </div>
+
+      <div className="card p-6 grid gap-4">
+        <div className="flex flex-wrap items-start justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold uppercase tracking-wider text-slate-300">Entity-level PII allowlist</p>
+            <p className="mt-1 text-xs text-slate-300">
+              Let specific customer fields (like phone or email for e-commerce order tracking) pass through unmasked while keeping cards, Aadhaar, PAN, SSN, and secrets strictly protected.
+            </p>
+          </div>
+        </div>
+        <div className="flex flex-wrap gap-2">
+          {(Object.entries(PII_INDUSTRY_PRESETS) as Array<[keyof typeof PII_INDUSTRY_PRESETS, (typeof PII_INDUSTRY_PRESETS)['STRICT']]>).map(([presetKey, preset]) => (
+            <button
+              key={presetKey}
+              type="button"
+              onClick={() => setPolicy({ ...policy, allowedPiiEntities: [...preset.entities] })}
+              title={preset.description}
+              className="rounded-lg border border-slate-700 bg-slate-950/50 px-3 py-1.5 text-xs font-medium text-slate-200 hover:border-cyan/60 hover:text-white transition"
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+        <div className="grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          {PII_ENTITY_CATALOG.map((entity) => {
+            const current = policy.allowedPiiEntities ?? [];
+            const checked = current.includes(entity.id);
+            const toggleEntity = () => {
+              const next: PiiEntityType[] = checked
+                ? current.filter((item) => item !== entity.id)
+                : [...current, entity.id];
+              setPolicy({ ...policy, allowedPiiEntities: next });
+            };
+            return (
+              <label
+                key={entity.id}
+                className={`flex cursor-pointer items-start gap-2.5 rounded-xl border p-3 transition ${
+                  checked ? "border-cyan/60 bg-cyan/5" : "border-slate-800 bg-slate-950/30 hover:border-slate-600"
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  checked={checked}
+                  onChange={toggleEntity}
+                  className="mt-0.5 h-4 w-4 accent-cyan"
+                />
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-1.5">
+                    <span className="text-xs font-semibold">{entity.label}</span>
+                    {entity.category === "high_risk" && (
+                      <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-medium text-amber-300">
+                        High risk
+                      </span>
+                    )}
+                  </div>
+                  <p className="mt-0.5 text-[11px] text-slate-400">{entity.description}</p>
+                </div>
+              </label>
+            );
+          })}
+        </div>
+        <label className="flex cursor-pointer items-start gap-3 rounded-xl border border-slate-800 bg-slate-950/40 p-3.5">
+          <input
+            type="checkbox"
+            checked={Boolean(policy.allowPiiOnOutput)}
+            onChange={(event) => setPolicy({ ...policy, allowPiiOnOutput: event.currentTarget.checked })}
+            className="mt-0.5 h-4 w-4 accent-cyan"
+          />
+          <div>
+            <p className="text-xs font-semibold">Also allow selected PII entities in AI outputs</p>
+            <p className="mt-0.5 text-[11px] text-slate-400">
+              Recommended OFF. Keeping this disabled lets customers submit their own phone/email on input while still preventing cross-customer leaks in model replies.
+            </p>
+          </div>
+        </label>
       </div>
 
       <div className="card p-6">
@@ -144,14 +221,15 @@ export function PolicyForm({ projectId, initial }: { projectId: string; initial:
           <p className="mt-1 text-xs text-slate-300">Used by the unsafe-output detector to ignore links from approved domains.</p>
         </div>
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-slate-300">Custom block fallback message</p>
+          <p className="text-xs font-bold uppercase tracking-wider text-slate-300">Custom block message (shown to end users)</p>
           <textarea
             className="input mt-2 min-h-20"
             maxLength={500}
             value={policy.customFallbackMessage ?? ""}
             onChange={(event) => setPolicy({ ...policy, customFallbackMessage: event.target.value || null })}
-            placeholder="We can't help with that. Please rephrase or contact support."
+            placeholder="I can't help with that request. Please rephrase your question or contact support."
           />
+          <p className="mt-1 text-xs text-slate-300">Replaces SoterAI's default polite refusal whenever a prompt or reply is blocked. Internal rule names and risk scores are never exposed to end users.</p>
         </div>
       </div>
 

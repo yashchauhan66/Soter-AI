@@ -10,7 +10,7 @@ import {
   recordAndAssessAttacker,
 } from "@/lib/guard/attackerReputation";
 import { trustedClientIp } from "@/lib/publicRateLimit";
-import { applyPolicy, loadProjectPolicy } from "@/lib/guard/policy";
+import { applyPolicy, loadProjectPolicy, mergePolicyAllowedPii } from "@/lib/guard/policy";
 import { persistGuardResult } from "@/lib/guard/persistence";
 import type { RiskType } from "@/lib/guard/types";
 import { toPublicGuardResult } from "@/lib/guard/publicResult";
@@ -210,7 +210,8 @@ export async function POST(request: Request) {
       body.message,
       "INPUT",
     );
-    let result = applyPolicy(body.message, baseline, policy, "INPUT", decisionContext);
+    const effectivePolicy = mergePolicyAllowedPii(policy, body.allowedPiiEntities ?? body.metadata?.allowedPiiEntities);
+    let result = applyPolicy(body.message, baseline, effectivePolicy, "INPUT", decisionContext);
     // Crescendo detection: when the caller provides a sessionId, evaluate the
     // session's rolling escalation pressure and hard-block turns that belong
     // to a gradual multi-turn attack, even if this turn looks benign alone.
