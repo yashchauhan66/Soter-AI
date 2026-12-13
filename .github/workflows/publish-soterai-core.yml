@@ -1,0 +1,64 @@
+name: Publish @soterai/core to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      dist_tag:
+        description: "Dist-tag to publish under"
+        type: choice
+        options:
+          - latest
+          - next
+        default: latest
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-soterai-core
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: packages/sdk
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Install SDK dependencies and esbuild for minification
+        run: |
+          npm install
+          npm install --no-save esbuild
+
+      - name: Build and test @soterai/core
+        run: npm test
+
+      - name: Publish @soterai/core to npm
+        run: npm publish --provenance --access public --tag "${{ github.event.inputs.dist_tag || 'latest' }}"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+
+      - name: Verify published version on npm
+        run: |
+          VERSION="$(node -p "require('./package.json').version")"
+          echo "Waiting for @soterai/core@${VERSION} on npm..."
+          for i in {1..12}; do
+            FOUND="$(npm view "@soterai/core@${VERSION}" version 2>/dev/null || true)"
+            if [ "$FOUND" = "$VERSION" ]; then
+              echo "Published @soterai/core@${VERSION} successfully!"
+              exit 0
+            fi
+            sleep 5
+          done
+          echo "::error::@soterai/core@${VERSION} not visible on npm after 60s"
+          exit 1
