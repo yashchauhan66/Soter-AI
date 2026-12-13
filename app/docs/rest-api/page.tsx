@@ -471,6 +471,34 @@ export default function RestApiDocsPage() {
           </div>
         </section>
 
+        <section id="pii-allowlist-and-go-sdk" className="docs-section">
+          <h2 className="text-2xl font-bold">Entity-Level PII Allowlist &amp; Go SDK</h2>
+          <p className="mt-3 text-slate-300 leading-7">
+            Pass <InlineCode>allowedPiiEntities</InlineCode> on <InlineCode>POST /api/guard/input</InlineCode> (or configure project-wide presets in <strong>Dashboard → Policies</strong>) to let selected customer fields pass unmasked while keeping cards, Aadhaar, PAN, SSN, and secrets protected. Supported across REST, JavaScript/TypeScript, Python, and Go.
+          </p>
+          <div className="mt-4">
+            <CodeBlock language="json" title="POST https://api.soterai.in/api/guard/input">{`{
+  "message": "Track my order, phone 9876543210, email rahul@shop.in",
+  "sessionId": "sess_order_42",
+  "allowedPiiEntities": ["PHONE", "EMAIL"]
+}`}</CodeBlock>
+          </div>
+          <div className="mt-4">
+            <CodeBlock language="go" title="main.go (Go SDK)">{`guard, err := soter.New(
+    "", // reads SOTER_API_KEY or SOTERAI_API_KEY
+    soter.WithAllowedPIIEntities("PHONE", "EMAIL"),
+    soter.WithBlockedMessage("I can't help with that request. Please rephrase and try again."),
+)
+res, err := guard.GuardInputWithOptions(ctx, userMsg, soter.GuardOptions{
+    SessionID:          "sess_order_42",
+    AllowedPIIEntities: []string{"PHONE", "EMAIL"},
+})
+if res.Blocked() {
+    return guard.UserMessage(res, "INPUT")
+}`}</CodeBlock>
+          </div>
+        </section>
+
         <section className="docs-section">
           <div className="rounded-lg border border-slate-800 p-6">
             <h2 className="text-xl font-bold">What&apos;s next?</h2>

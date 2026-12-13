@@ -332,6 +332,37 @@ export default function JSDocsPage() {
           </p>
         </section>
 
+        <section id="pii-allowlist-and-custom-messages" className="docs-section">
+          <h2 className="text-2xl font-bold">Entity-Level PII Allowlist &amp; Custom Block Messages</h2>
+          <p className="mt-3 text-slate-300 leading-7">
+            E-commerce, EdTech, and B2B apps often need customers to share specific fields (such as phone numbers or emails for order tracking) while still redacting credit cards, Aadhaar, PAN, SSN, and blocking prompt injections. Configure allowlists per project in <strong>Dashboard → Policies</strong> (with 1-click industry presets) or directly in <InlineCode>@soterai/core</InlineCode>.
+          </p>
+          <div className="mt-4">
+            <CodeBlock language="typescript" title="ecommerce-pii-allowlist.ts">{`import { Soter } from "@soterai/core";
+
+const soter = new Soter({
+  // Reads SOTER_API_KEY or SOTERAI_API_KEY automatically; defaults to https://api.soterai.in
+  allowedPiiEntities: ["PHONE", "EMAIL", "ADDRESS"],
+  blockedMessage: "Acme Assistant can't help with that request. Please rephrase or contact support.",
+  outputBlockedMessage: "I'm unable to share this response right now. Please try asking differently.",
+});
+
+const verdict = await soter.guardInput({
+  message: "Track my order, phone 9876543210, email rahul@shop.in",
+  // Optional per-endpoint override:
+  allowedPiiEntities: ["PHONE", "EMAIL"],
+});
+
+if (soter.shouldBlock(verdict)) {
+  // Always returns a clean, enterprise user-facing message (never leaks internal detector names)
+  return { status: 403, message: soter.getUserMessage(verdict, "INPUT") };
+}`}</CodeBlock>
+          </div>
+          <p className="mt-3 text-sm text-slate-300">
+            By default, <InlineCode>allowedPiiEntities</InlineCode> applies only to <InlineCode>INPUT</InlineCode> so AI replies still prevent cross-customer data leaks. You can also configure <InlineCode>SOTER_ALLOWED_PII_ENTITIES</InlineCode> and <InlineCode>SOTER_BLOCKED_MESSAGE</InlineCode> via environment variables.
+          </p>
+        </section>
+
         <section className="docs-section">
           <div className="rounded-lg border border-slate-800 p-6">
             <h2 className="text-xl font-bold">What&apos;s next?</h2>

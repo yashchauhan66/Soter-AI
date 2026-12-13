@@ -232,7 +232,7 @@ await sendEmail(checked.safeContent ?? emailBody);`}
 
       <section className="card p-5">
         <h2 className="text-lg font-semibold">Copy-paste integration</h2>
-        <pre className="mt-4 overflow-x-auto rounded-lg bg-slate-950 p-4 text-xs text-slate-300">{`import { createAgentFirewallClient } from "@cybersecurityguard/guard";
+        <pre className="mt-4 overflow-x-auto rounded-lg bg-slate-950 p-4 text-xs text-slate-300">{`import { createAgentFirewallClient } from "@soterai/core";
 
 const firewall = createAgentFirewallClient({
   apiKey: process.env.CYBERSECURITYGUARD_API_KEY!,

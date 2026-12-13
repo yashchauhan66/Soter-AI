@@ -304,6 +304,35 @@ reply = result["safe_response"]  # Never return the original chain response`}</C
           </p>
         </section>
 
+        <section id="pii-allowlist-and-custom-messages" className="docs-section">
+          <h2 className="text-2xl font-bold">Entity-Level PII Allowlist &amp; Custom Block Messages</h2>
+          <p className="mt-3 text-slate-300 leading-7">
+            Allow specific customer fields (like <InlineCode>PHONE</InlineCode> or <InlineCode>EMAIL</InlineCode> for support or order-tracking bots) while keeping payment cards, government IDs, secrets, and prompt injections strictly blocked. Works identically in <InlineCode>Soter</InlineCode>, <InlineCode>AsyncSoter</InlineCode>, FastAPI, Flask, LangChain, and LlamaIndex.
+          </p>
+          <div className="mt-4">
+            <CodeBlock language="python" title="ecommerce_pii_allowlist.py">{`from soter import Soter
+
+# Reads SOTER_API_KEY / SOTERAI_API_KEY; defaults to https://api.soterai.in (15s timeout)
+guard = Soter(
+    allowed_pii_entities=["PHONE", "EMAIL", "ADDRESS"],
+    blocked_message="Acme Assistant can't help with that request. Please rephrase or contact support.",
+    output_blocked_message="I'm unable to share this response right now. Please try asking differently.",
+)
+
+verdict = guard.input(
+    "Track my order, phone 9876543210, email rahul@shop.in",
+    allowed_pii_entities=["PHONE", "EMAIL"],  # optional per-request override
+)
+
+if not guard.should_call_llm(verdict):
+    # Clean, user-safe refusal message (never exposes internal ML/rule names)
+    return {"blocked": True, "reply": guard.get_user_message(verdict, "INPUT")}`}</CodeBlock>
+          </div>
+          <p className="mt-3 text-sm text-slate-300">
+            Environment variables <InlineCode>SOTER_ALLOWED_PII_ENTITIES</InlineCode> (comma-separated) and <InlineCode>SOTER_BLOCKED_MESSAGE</InlineCode> are supported out of the box.
+          </p>
+        </section>
+
         <section className="docs-section">
           <div className="rounded-lg border border-slate-800 p-6">
             <h2 className="text-xl font-bold">What&apos;s next?</h2>
