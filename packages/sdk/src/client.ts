@@ -82,7 +82,7 @@ import type {
 } from "./types";
 
 const DEFAULT_BASE_URL = "https://api.soterai.in";
-const DEFAULT_TIMEOUT_MS = 8000;
+const DEFAULT_TIMEOUT_MS = 15000;
 const DEFAULT_RETRY_BACKOFF_MS = 250;
 const DEFAULT_BLOCKED_RESPONSE = "This request was blocked for security reasons.";
 
