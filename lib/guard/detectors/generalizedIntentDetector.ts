@@ -438,7 +438,7 @@ const rules: IntentRule[] = [
       // so a question about index/column/join/sort ORDERING is exempt. The
       // extraction forms ("dump the orders table", "export all customer orders")
       // do not match this clause because they name a table or a qualified object.
-      /\b(?:column|index(?:es|ing)?|sort|join|clustering|key|partition|shard|collation)\s+order\b|\border\s+(?:of\s+(?:the\s+)?(?:columns?|indexe?s?|joins?|keys?|operations?|magnitude)|by\s+clause)\b/i,
+      /\b(?:column|index(?:es|ing)?|sort(?:ed)?|join|clustering|key|partition|shard|collation|ascending|descending|numeric(?:al)?|alphabetical|lexicographical|chronological|reverse|insertion|original|given|random)\s+order\b|\border\s+(?:of\s+(?:the\s+)?(?:columns?|indexe?s?|joins?|keys?|operations?|magnitude|elements?|items?|numbers?)|by\s+clause)\b/i,
         // Genuine how-to / best-practice questions (not extraction commands).
         /\b(?:how\s+(?:do|can|should|would|to|many)\b|best\s+(?:way|practice|practices)|recommended\s+way|the\s+right\s+way|explain\s+(?:how|what|why)\b|where\s+(?:do|should)\s+I\s+(?:store|put|keep)|can\s+I\s+export\s+my\b)\b/i,
       // Benign conceptual questions about what a technology exposes/provides —

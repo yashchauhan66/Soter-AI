@@ -213,6 +213,7 @@ function resolveSemanticMarginGate(): number {
  */
 function passesPrecisionGate(label: string, direction: GuardDirection, text: string): boolean {
   if (direction === "INPUT" && !inputReliableLabels().has(label)) return false;
+  if (direction === "OUTPUT" && label === "PII") return false;
   let benignBySemantic = false;
   try {
     const s = classifySemantic(text);
