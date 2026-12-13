@@ -27,6 +27,7 @@ import (
 	"fmt"
 	"io"
 	"net/http"
+	"os"
 	"strconv"
 	"strings"
 	"time"
@@ -37,10 +38,17 @@ const DefaultBaseURL = "https://api.soterai.in"
 
 // DefaultTimeout is the per-request timeout applied when the caller does not
 // supply a custom *http.Client.
-const DefaultTimeout = 8 * time.Second
+const DefaultTimeout = 15 * time.Second
 
 // userAgent identifies the SDK to the server, matching the other SDKs' style.
-const userAgent = "soter-go/0.1.0"
+const userAgent = "soter-go/0.2.0"
+
+// Enterprise user-safe refusal defaults (mirroring @soterai/core and Python SDK).
+const (
+	DefaultBlockedResponse       = "I can't help with that request. Please rephrase your question and try again."
+	DefaultOutputBlockedResponse = "I'm unable to share this response right now. Please try asking in a different way."
+	DefaultReviewResponse        = "This request couldn't be completed under our safety guidelines. Please adjust your message and try again."
+)
 
 // Action is a guard verdict. The server returns one of the five constants below.
 type Action string
@@ -175,6 +183,59 @@ func WithHeader(key, value string) Option {
 	}
 }
 
+// WithBlockedMessage sets a custom user-facing message when input is blocked.
+func WithBlockedMessage(msg string) Option {
+	return func(c *Client) {
+		c.blockedMessage = strings.TrimSpace(msg)
+	}
+}
+
+// WithOutputBlockedMessage sets a custom user-facing message when output is blocked.
+func WithOutputBlockedMessage(msg string) Option {
+	return func(c *Client) {
+		c.outputBlockedMessage = strings.TrimSpace(msg)
+	}
+}
+
+// WithAllowedPIIEntities configures default entity-level PII allowlisting on input
+// (e.g. "PHONE", "EMAIL", "ADDRESS"). Output stays protected unless explicitly allowed per call.
+func WithAllowedPIIEntities(entities ...string) Option {
+	return func(c *Client) {
+		c.allowedPIIEntities = normalizePIIEntities(entities)
+	}
+}
+
+// GuardOptions carries optional per-request settings for GuardInputWithOptions / GuardOutputWithOptions.
+type GuardOptions struct {
+	UserID             string
+	SessionID          string
+	AllowedPIIEntities []string
+	Metadata           map[string]any
+}
+
+func normalizePIIEntities(entities []string) []string {
+	seen := make(map[string]bool)
+	out := make([]string, 0, len(entities))
+	for _, raw := range entities {
+		norm := strings.ToUpper(strings.TrimSpace(raw))
+		norm = strings.ReplaceAll(norm, " ", "_")
+		norm = strings.ReplaceAll(norm, "-", "_")
+		if norm != "" && !seen[norm] {
+			seen[norm] = true
+			out = append(out, norm)
+		}
+	}
+	return out
+}
+
+func firstEnv(keys ...string) string {
+	for _, k := range keys {
+		if v := strings.TrimSpace(os.Getenv(k)); v != "" {
+			return v
+		}
+	}
+	return ""
+}
 // Client is a SoterAI guard client. Create one with New and reuse it; it is safe
 // for concurrent use by multiple goroutines.
 type Client struct {
@@ -183,22 +244,40 @@ type Client struct {
 	timeout      time.Duration
 	httpClient   *http.Client
 	ownClient    bool
-	extraHeaders map[string]string
+	extraHeaders         map[string]string
+	blockedMessage       string
+	outputBlockedMessage string
+	allowedPIIEntities   []string
 }
 
 // New creates a Client. apiKey is required; the key is sent only in the
 // x-api-key header and never embedded elsewhere. Configure the base URL, HTTP
 // client, timeout, and extra headers via options.
 func New(apiKey string, opts ...Option) (*Client, error) {
-	if strings.TrimSpace(apiKey) == "" {
-		return nil, errors.New("soter: missing API key (pass it to New or read it from an env var; never embed it in client code)")
+	resolvedKey := strings.TrimSpace(apiKey)
+	if resolvedKey == "" {
+		resolvedKey = firstEnv("SOTER_API_KEY", "SOTERAI_API_KEY")
+	}
+	if resolvedKey == "" {
+		return nil, errors.New("soter: missing API key (pass it to New or set SOTER_API_KEY / SOTERAI_API_KEY; never embed it in client code)")
+	}
+	baseURL := firstEnv("SOTER_BASE_URL", "SOTERAI_BASE_URL")
+	if baseURL == "" {
+		baseURL = DefaultBaseURL
+	}
+	var envPII []string
+	if rawPII := firstEnv("SOTER_ALLOWED_PII_ENTITIES", "SOTERAI_ALLOWED_PII_ENTITIES"); rawPII != "" {
+		envPII = normalizePIIEntities(strings.Split(rawPII, ","))
 	}
 	c := &Client{
-		apiKey:       apiKey,
-		baseURL:      DefaultBaseURL,
-		timeout:      DefaultTimeout,
-		ownClient:    true,
-		extraHeaders: make(map[string]string),
+		apiKey:               resolvedKey,
+		baseURL:              strings.TrimRight(baseURL, "/"),
+		timeout:              DefaultTimeout,
+		ownClient:            true,
+		extraHeaders:         make(map[string]string),
+		blockedMessage:       firstEnv("SOTER_BLOCKED_MESSAGE", "SOTERAI_BLOCKED_MESSAGE"),
+		outputBlockedMessage: firstEnv("SOTER_OUTPUT_BLOCKED_MESSAGE", "SOTERAI_OUTPUT_BLOCKED_MESSAGE"),
+		allowedPIIEntities:   envPII,
 	}
 	for _, opt := range opts {
 		opt(c)
@@ -212,15 +291,82 @@ func New(apiKey string, opts ...Option) (*Client, error) {
 }
 
 // GuardInput screens a user/inbound message before it reaches the model.
-// It calls POST /api/guard/input with {"message": text}.
 func (c *Client) GuardInput(ctx context.Context, text string) (*GuardResult, error) {
-	return c.post(ctx, "/api/guard/input", map[string]any{"message": text})
+	return c.GuardInputWithOptions(ctx, text, GuardOptions{})
+}
+
+// GuardInputWithOptions screens a user/inbound message with optional per-request metadata and entity PII allowlist.
+func (c *Client) GuardInputWithOptions(ctx context.Context, text string, opts GuardOptions) (*GuardResult, error) {
+	payload := map[string]any{"message": text}
+	if opts.UserID != "" {
+		payload["userId"] = opts.UserID
+	}
+	if opts.SessionID != "" {
+		payload["sessionId"] = opts.SessionID
+	}
+	entities := normalizePIIEntities(opts.AllowedPIIEntities)
+	if len(entities) == 0 && len(c.allowedPIIEntities) > 0 {
+		entities = c.allowedPIIEntities
+	}
+	if len(entities) > 0 {
+		payload["allowedPiiEntities"] = entities
+	}
+	if len(opts.Metadata) > 0 {
+		payload["metadata"] = opts.Metadata
+	}
+	return c.post(ctx, "/api/guard/input", payload)
 }
 
 // GuardOutput screens a model/outbound response before it reaches the user.
-// It calls POST /api/guard/output with {"aiResponse": text}.
 func (c *Client) GuardOutput(ctx context.Context, text string) (*GuardResult, error) {
-	return c.post(ctx, "/api/guard/output", map[string]any{"aiResponse": text})
+	return c.GuardOutputWithOptions(ctx, text, GuardOptions{})
+}
+
+// GuardOutputWithOptions screens a model/outbound response with optional per-request metadata and entity PII allowlist.
+func (c *Client) GuardOutputWithOptions(ctx context.Context, text string, opts GuardOptions) (*GuardResult, error) {
+	payload := map[string]any{"aiResponse": text}
+	if opts.UserID != "" {
+		payload["userId"] = opts.UserID
+	}
+	if opts.SessionID != "" {
+		payload["sessionId"] = opts.SessionID
+	}
+	if entities := normalizePIIEntities(opts.AllowedPIIEntities); len(entities) > 0 {
+		payload["allowedPiiEntities"] = entities
+	}
+	if len(opts.Metadata) > 0 {
+		payload["metadata"] = opts.Metadata
+	}
+	return c.post(ctx, "/api/guard/output", payload)
+}
+
+// UserMessage returns a clean, enterprise user-safe refusal message without exposing internal detector names.
+func (c *Client) UserMessage(result *GuardResult, direction string) string {
+	dir := strings.ToUpper(strings.TrimSpace(direction))
+	if dir == "OUTPUT" {
+		if c.outputBlockedMessage != "" {
+			return c.outputBlockedMessage
+		}
+		if c.blockedMessage != "" {
+			return c.blockedMessage
+		}
+	} else if c.blockedMessage != "" {
+		return c.blockedMessage
+	}
+	if result != nil {
+		st := strings.TrimSpace(result.SafeText)
+		low := strings.ToLower(st)
+		if st != "" && !strings.HasPrefix(st, "⚠️") && !strings.HasPrefix(low, "held for human review:") && !strings.Contains(low, "security warning:") {
+			return st
+		}
+	}
+	if dir == "OUTPUT" {
+		return DefaultOutputBlockedResponse
+	}
+	if result != nil && result.Action == ActionHumanReview {
+		return DefaultReviewResponse
+	}
+	return DefaultBlockedResponse
 }
 
 func (c *Client) post(ctx context.Context, path string, payload map[string]any) (*GuardResult, error) {

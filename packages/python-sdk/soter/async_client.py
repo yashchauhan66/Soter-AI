@@ -44,7 +44,9 @@ from .utils import (
     build_output_payload,
     coerce_rag_source,
     join_context,
+    format_user_message,
     resolve_config,
+    resolve_extra_config,
     safe_text_or,
     should_call_llm,
 )
@@ -67,8 +69,14 @@ class AsyncSoter:
         retry_backoff: float = 0.25,
         headers: Optional[Dict[str, str]] = None,
         client: Optional["httpx.AsyncClient"] = None,
+        blocked_message: Optional[str] = None,
+        output_blocked_message: Optional[str] = None,
+        allowed_pii_entities: Optional[Iterable[str]] = None,
     ) -> None:
         self.api_key, self.base_url, self.timeout = resolve_config(api_key, base_url, timeout)
+        self.blocked_message, self.output_blocked_message, self.allowed_pii_entities = resolve_extra_config(
+            blocked_message, output_blocked_message, allowed_pii_entities
+        )
         self.max_retries = max(0, int(max_retries))
         self.retry_backoff = retry_backoff
         self._extra_headers = dict(headers or {})
@@ -100,8 +108,11 @@ class AsyncSoter:
         user_id: Optional[str] = None,
         session_id: Optional[str] = None,
         metadata: Optional[Dict[str, Any]] = None,
+        *,
+        allowed_pii_entities: Optional[Iterable[str]] = None,
     ) -> GuardResult:
-        payload = build_input_payload(message, user_id, session_id, metadata)
+        effective_pii = allowed_pii_entities if allowed_pii_entities is not None else self.allowed_pii_entities
+        payload = build_input_payload(message, user_id, session_id, metadata, effective_pii)
         return await self._post("/api/guard/input", payload, auth=True)
 
     async def output(
@@ -109,8 +120,10 @@ class AsyncSoter:
         ai_response: str,
         session_id: Optional[str] = None,
         metadata: Optional[Dict[str, Any]] = None,
+        *,
+        allowed_pii_entities: Optional[Iterable[str]] = None,
     ) -> GuardResult:
-        payload = build_output_payload(ai_response, session_id, metadata)
+        payload = build_output_payload(ai_response, session_id, metadata, allowed_pii_entities)
         return await self._post("/api/guard/output", payload, auth=True)
 
     async def analyze(
@@ -135,6 +148,14 @@ class AsyncSoter:
 
     def get_safe_output(self, result: GuardResult, original_output: str) -> str:
         return safe_text_or(result, original_output)
+
+    def get_user_message(self, result: GuardResult, direction: str = "INPUT") -> str:
+        return format_user_message(
+            result,
+            direction=direction,
+            blocked_message=self.blocked_message,
+            output_blocked_message=self.output_blocked_message,
+        )
 
     # ------------------------------------------------------------------
     # protect_chat
