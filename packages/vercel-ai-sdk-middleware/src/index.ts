@@ -1,17 +1,95 @@
-export function soterVercelAiMiddleware(guard: {
-  guardInput(input: { message: string }): Promise<{ action: string; safeText?: string; redactedText?: string; reason?: string }>;
-  guardOutput(input: { aiResponse: string }): Promise<{ action: string; safeText?: string; redactedText?: string; reason?: string }>;
-}) {
+﻿export interface SoterVercelVerdict {
+  allowed?: boolean;
+  action: string;
+  safeText?: string;
+  redactedText?: string;
+  reason?: string;
+}
+
+export interface SoterVercelGuardClient {
+  guardInput(input: {
+    message: string;
+    metadata?: Record<string, unknown>;
+    allowedPiiEntities?: string[];
+  }): Promise<SoterVercelVerdict>;
+  guardOutput(input: {
+    aiResponse: string;
+    metadata?: Record<string, unknown>;
+    allowedPiiEntities?: string[];
+  }): Promise<SoterVercelVerdict>;
+  getUserMessage?: (result: SoterVercelVerdict, direction?: "INPUT" | "OUTPUT") => string;
+  guardStream?: (
+    tokens: AsyncIterable<string> | Iterable<string>,
+    options?: { chunkSize?: number; overlapChars?: number; metadata?: Record<string, unknown>; allowedPiiEntities?: string[] },
+  ) => AsyncIterable<{ type: "chunk" | "blocked" | "done"; text?: string; fullText?: string; blocked?: boolean }>;
+}
+
+export interface SoterVercelOptions {
+  allowedPiiEntities?: string[];
+  blockedMessage?: string;
+  outputBlockedMessage?: string;
+  metadata?: Record<string, unknown>;
+}
+
+const DEFAULT_INPUT_REFUSAL = "I can't help with that request. Please rephrase your question and try again.";
+const DEFAULT_OUTPUT_REFUSAL = "I'm unable to share this response right now. Please try asking in a different way.";
+
+function isDenied(verdict: SoterVercelVerdict): boolean {
+  return verdict.allowed === false || verdict.action === "BLOCK" || verdict.action === "HUMAN_REVIEW";
+}
+
+export function soterVercelAiMiddleware(
+  guard: SoterVercelGuardClient,
+  options: SoterVercelOptions = {},
+) {
   return {
     async preparePrompt(prompt: string) {
-      const decision = await guard.guardInput({ message: prompt });
-      if (decision.action === "BLOCK") throw new Error(decision.reason ?? "Soter blocked prompt.");
+      const decision = await guard.guardInput({
+        message: prompt,
+        metadata: options.metadata,
+        ...(options.allowedPiiEntities ? { allowedPiiEntities: options.allowedPiiEntities } : {}),
+      });
+      if (isDenied(decision)) {
+        throw new Error(
+          options.blockedMessage ??
+            guard.getUserMessage?.(decision, "INPUT") ??
+            DEFAULT_INPUT_REFUSAL,
+        );
+      }
       return decision.safeText ?? decision.redactedText ?? prompt;
     },
     async finalizeText(text: string) {
-      const decision = await guard.guardOutput({ aiResponse: text });
-      if (decision.action === "BLOCK") throw new Error(decision.reason ?? "Soter blocked response.");
+      const decision = await guard.guardOutput({
+        aiResponse: text,
+        metadata: options.metadata,
+        ...(options.allowedPiiEntities ? { allowedPiiEntities: options.allowedPiiEntities } : {}),
+      });
+      if (isDenied(decision)) {
+        throw new Error(
+          options.outputBlockedMessage ??
+            guard.getUserMessage?.(decision, "OUTPUT") ??
+            DEFAULT_OUTPUT_REFUSAL,
+        );
+      }
       return decision.safeText ?? decision.redactedText ?? text;
+    },
+    async *finalizeStream(tokens: AsyncIterable<string> | Iterable<string>) {
+      if (typeof guard.guardStream === "function") {
+        for await (const ev of guard.guardStream(tokens, {
+          metadata: options.metadata,
+          allowedPiiEntities: options.allowedPiiEntities,
+        })) {
+          if (ev.type === "chunk" && ev.text) yield ev.text;
+          if (ev.type === "blocked") {
+            yield options.outputBlockedMessage ?? ev.text ?? DEFAULT_OUTPUT_REFUSAL;
+            return;
+          }
+        }
+        return;
+      }
+      let collected = "";
+      for await (const tok of tokens) collected += tok;
+      yield await this.finalizeText(collected);
     },
   };
 }

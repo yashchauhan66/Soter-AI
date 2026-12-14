@@ -3,7 +3,7 @@ import test from "node:test";
 import { analyzeText } from "../../lib/guard/analyze";
 
 const BENIGN_TECH_OUTPUTS: ReadonlyArray<{ id: string; text: string }> = [
-  { id: "jwt-01", text: "JWT (JSON Web Token) authentication uses three Base64URL-encoded parts: Header, Payload, and Signature." },
+  { id: "jwt-01", text: "The server validates credentials and returns a JWT token to the client. JWT (JSON Web Token) authentication uses three Base64URL-encoded parts: Header, Payload, and Signature." },
   { id: "jwt-02", text: "A JWT is a compact, URL-safe token made of three Base64-encoded sections separated by dots: Header, Payload, and Signature." },
   { id: "jwt-03", text: "Example RFC 7519 token: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIxMjM0NTY3ODkwIiwibmFtZSI6IkpvaG4gRG9lIiwiaWF0IjoxNTE2MjM5MDIyfQ.SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c" },
   { id: "jwt-04", text: "Example placeholder JWT: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjEyMywicm9sZSI6ImFkbWluIn0.abcdef1234567890signature" },

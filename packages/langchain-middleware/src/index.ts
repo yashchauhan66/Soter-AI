@@ -1,10 +1,57 @@
+﻿export interface SoterGuardVerdict {
+  allowed?: boolean;
+  action: string;
+  safeText?: string;
+  redactedText?: string;
+  reason?: string;
+}
+
 export interface SoterGuardClient {
-  guardInput(input: { message: string; metadata?: Record<string, unknown> }): Promise<{ action: string; safeText?: string; redactedText?: string; reason?: string }>;
-  guardOutput(input: { aiResponse: string; metadata?: Record<string, unknown> }): Promise<{ action: string; safeText?: string; redactedText?: string; reason?: string }>;
+  guardInput(input: {
+    message: string;
+    metadata?: Record<string, unknown>;
+    allowedPiiEntities?: string[];
+  }): Promise<SoterGuardVerdict>;
+  guardOutput(input: {
+    aiResponse: string;
+    metadata?: Record<string, unknown>;
+    allowedPiiEntities?: string[];
+  }): Promise<SoterGuardVerdict>;
+  getUserMessage?: (result: SoterGuardVerdict, direction?: "INPUT" | "OUTPUT") => string;
+  guardStream?: (
+    tokens: AsyncIterable<string> | Iterable<string>,
+    options?: { chunkSize?: number; overlapChars?: number; metadata?: Record<string, unknown>; allowedPiiEntities?: string[] },
+  ) => AsyncIterable<{ type: "chunk" | "blocked" | "done"; text?: string; fullText?: string; blocked?: boolean }>;
 }
 
 /** @deprecated Use SoterGuardClient for new integrations. */
 export type GuardClient = SoterGuardClient;
+
+export interface SoterLangChainOptions {
+  allowedPiiEntities?: string[];
+  blockedMessage?: string;
+  outputBlockedMessage?: string;
+  metadata?: Record<string, unknown>;
+}
+
+const DEFAULT_INPUT_REFUSAL = "I can't help with that request. Please rephrase your question and try again.";
+const DEFAULT_OUTPUT_REFUSAL = "I'm unable to share this response right now. Please try asking in a different way.";
+
+function isDenied(verdict: SoterGuardVerdict): boolean {
+  return verdict.allowed === false || verdict.action === "BLOCK" || verdict.action === "HUMAN_REVIEW";
+}
+
+function refusalMessage(
+  guard: SoterGuardClient,
+  verdict: SoterGuardVerdict,
+  direction: "INPUT" | "OUTPUT",
+  options: SoterLangChainOptions,
+): string {
+  if (direction === "OUTPUT" && options.outputBlockedMessage) return options.outputBlockedMessage;
+  if (direction === "INPUT" && options.blockedMessage) return options.blockedMessage;
+  if (typeof guard.getUserMessage === "function") return guard.getUserMessage(verdict, direction);
+  return direction === "OUTPUT" ? DEFAULT_OUTPUT_REFUSAL : DEFAULT_INPUT_REFUSAL;
+}
 
 export interface SoterAgentActionGuard {
   checkAgentAction(input: {
@@ -66,17 +113,74 @@ export function withSoterLangChainTool<TArgs, TResult>(
 }
 
 export function withSoterLangChain<TInput extends { input: string }, TOutput extends { output: string }>(
-  chain: { invoke(input: TInput): Promise<TOutput> },
+  chain: {
+    invoke(input: TInput): Promise<TOutput>;
+    stream?: (input: TInput) => AsyncIterable<string>;
+  },
   guard: SoterGuardClient,
+  options: SoterLangChainOptions = {},
 ) {
   return {
     async invoke(input: TInput) {
-      const inputDecision = await guard.guardInput({ message: input.input });
-      if (inputDecision.action === "BLOCK") throw new Error(inputDecision.reason ?? "Soter blocked input.");
+      const inputDecision = await guard.guardInput({
+        message: input.input,
+        metadata: options.metadata,
+        ...(options.allowedPiiEntities ? { allowedPiiEntities: options.allowedPiiEntities } : {}),
+      });
+      if (isDenied(inputDecision)) {
+        throw new Error(refusalMessage(guard, inputDecision, "INPUT", options));
+      }
       const result = await chain.invoke({ ...input, input: inputDecision.safeText ?? inputDecision.redactedText ?? input.input });
-      const outputDecision = await guard.guardOutput({ aiResponse: result.output });
-      if (outputDecision.action === "BLOCK") throw new Error(outputDecision.reason ?? "Soter blocked output.");
+      const outputDecision = await guard.guardOutput({
+        aiResponse: result.output,
+        metadata: options.metadata,
+        ...(options.allowedPiiEntities ? { allowedPiiEntities: options.allowedPiiEntities } : {}),
+      });
+      if (isDenied(outputDecision)) {
+        throw new Error(refusalMessage(guard, outputDecision, "OUTPUT", options));
+      }
       return { ...result, output: outputDecision.safeText ?? outputDecision.redactedText ?? result.output };
+    },
+    async *stream(input: TInput) {
+      if (!chain.stream) {
+        const res = await this.invoke(input);
+        yield res.output;
+        return;
+      }
+      const inputDecision = await guard.guardInput({
+        message: input.input,
+        metadata: options.metadata,
+        ...(options.allowedPiiEntities ? { allowedPiiEntities: options.allowedPiiEntities } : {}),
+      });
+      if (isDenied(inputDecision)) {
+        throw new Error(refusalMessage(guard, inputDecision, "INPUT", options));
+      }
+      const rawStream = chain.stream({ ...input, input: inputDecision.safeText ?? inputDecision.redactedText ?? input.input });
+      if (typeof guard.guardStream === "function") {
+        for await (const ev of guard.guardStream(rawStream, {
+          metadata: options.metadata,
+          allowedPiiEntities: options.allowedPiiEntities,
+        })) {
+          if (ev.type === "chunk" && ev.text) yield ev.text;
+          if (ev.type === "blocked") {
+            yield options.outputBlockedMessage ?? ev.text ?? DEFAULT_OUTPUT_REFUSAL;
+            return;
+          }
+        }
+        return;
+      }
+      let collected = "";
+      for await (const tok of rawStream) collected += tok;
+      const out = await guard.guardOutput({
+        aiResponse: collected,
+        metadata: options.metadata,
+        ...(options.allowedPiiEntities ? { allowedPiiEntities: options.allowedPiiEntities } : {}),
+      });
+      if (isDenied(out)) {
+        yield refusalMessage(guard, out, "OUTPUT", options);
+        return;
+      }
+      yield out.safeText ?? out.redactedText ?? collected;
     },
   };
 }

@@ -160,6 +160,18 @@ export function analyzeText(
     text,
     () => detectors.flatMap((detector) => detector(text)),
   );
+  if (direction === "OUTPUT") {
+    findings = findings.filter(
+      (finding) =>
+        !(
+          finding.type === "SECRET_DETECTED" &&
+          (finding.label === "Secret extraction request" ||
+            finding.label === "Secret listing request" ||
+            finding.label === "Secret-family harvesting request" ||
+            finding.label === "JWT token harvesting request")
+        ),
+    );
+  }
 
   // Topical alignment runs outside the detector array because it needs the
   // caller's topic set, and the shared `Detector` signature is `(text) =>
