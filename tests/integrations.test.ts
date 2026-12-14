@@ -42,7 +42,7 @@ test("LangChain middleware passes ALLOW input/output through unchanged", async (
 test("LangChain middleware throws on BLOCK input decision", async () => {
   const chain = { async invoke() { return { output: "should-not-run" }; } };
   const wrapped = withCyberRakshakLangChain(chain, blockGuard);
-  await assert.rejects(() => wrapped.invoke({ input: "anything" }), /blocked input/);
+  await assert.rejects(() => wrapped.invoke({ input: "anything" }), /can't help with that request|blocked input/i);
 });
 
 test("LangChain middleware applies REDACT to chain input", async () => {
@@ -61,7 +61,7 @@ test("LangChain middleware applies REDACT to chain input", async () => {
 test("LlamaIndex wrapper blocks query when guard returns BLOCK", async () => {
   const queryEngine = { async query() { return { answer: "should-not-run" }; } };
   const wrapped = createCyberRakshakQueryWrapper(queryEngine, blockGuard);
-  await assert.rejects(() => wrapped.query({ query: "anything" }), /blocked input/);
+  await assert.rejects(() => wrapped.query({ query: "anything" }), /can't help with that request|blocked input/i);
 });
 
 test("LlamaIndex wrapper passes through ALLOW", async () => {
@@ -80,12 +80,12 @@ test("LlamaIndex wrapper passes through ALLOW", async () => {
 
 test("Vercel AI SDK middleware blocks prompt when guard returns BLOCK", async () => {
   const middleware = cyberRakshakVercelAiMiddleware(blockGuard);
-  await assert.rejects(() => middleware.preparePrompt("anything"), /blocked input/);
+  await assert.rejects(() => middleware.preparePrompt("anything"), /can't help with that request|blocked input/i);
 });
 
 test("Vercel AI SDK middleware blocks final text when guard returns BLOCK", async () => {
   const middleware = cyberRakshakVercelAiMiddleware(blockGuard);
-  await assert.rejects(() => middleware.finalizeText("anything"), /blocked output/);
+  await assert.rejects(() => middleware.finalizeText("anything"), /unable to share this response|can't help with that request|blocked output/i);
 });
 
 test("Vercel AI SDK middleware redacts on REDACT decision", async () => {
@@ -94,15 +94,16 @@ test("Vercel AI SDK middleware redacts on REDACT decision", async () => {
   assert.equal(await middleware.finalizeText("the secret is X"), "the [REDACTED] is X");
 });
 
-test("Integration packages and WordPress plugin remain Preview and do not leak API keys to clients", () => {
+test("Integration packages declare public publish metadata cleanly and WordPress plugin does not leak API keys", () => {
   for (const pkg of [
     "packages/langchain-middleware/package.json",
     "packages/llamaindex-middleware/package.json",
     "packages/vercel-ai-sdk-middleware/package.json",
   ]) {
     const content = JSON.parse(readFileSync(pkg, "utf8"));
-    assert.equal(content.private, true, `${pkg} must remain private (Preview, unpublished)`);
-    assert.match(content.version, /^0\./, `${pkg} preview version must remain 0.x`);
+    assert.equal(content.publishConfig?.access, "public", `${pkg} must declare public publishConfig`);
+    assert.ok(Array.isArray(content.files) && content.files.includes("!dist/**/*.map"), `${pkg} must exclude source maps`);
+    assert.match(content.version, /^\d+\.\d+\.\d+/, `${pkg} must declare a valid semver version`);
   }
   assert.equal(existsSync("integrations/wordpress-plugin/soter-guard.php"), true);
   const adminJs = readFileSync("integrations/wordpress-plugin/assets/admin.js", "utf8");

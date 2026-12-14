@@ -35,6 +35,9 @@ const PUBLISHED = [
   "packages/ide-common",
   "packages/ide-protocol",
   "packages/integrations/n8n",
+  "packages/langchain-middleware",
+  "packages/llamaindex-middleware",
+  "packages/vercel-ai-sdk-middleware",
 ];
 
 /**
@@ -47,9 +50,6 @@ const MUST_STAY_PRIVATE = [
   "packages/detectors",
   "packages/policy-engine",
   "packages/shared",
-  "packages/langchain-middleware",
-  "packages/llamaindex-middleware",
-  "packages/vercel-ai-sdk-middleware",
   "packages/integrations/zapier",
   "apps/extension",
   "apps/local-ai-broker",

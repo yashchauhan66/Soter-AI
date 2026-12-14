@@ -33,6 +33,9 @@ proprietary.
 | `@soterai/ide-common` | `packages/ide-common` | BUSL-1.1 | npm |
 | `@soterai/ide-protocol` | `packages/ide-protocol` | BUSL-1.1 | npm |
 | `n8n-nodes-soterai` | `packages/integrations/n8n` | MIT | npm |
+| `@soterai/langchain-middleware` | `packages/langchain-middleware` | Apache-2.0 | npm |
+| `@soterai/llamaindex-middleware` | `packages/llamaindex-middleware` | Apache-2.0 | npm |
+| `@soterai/vercel-ai-sdk-middleware` | `packages/vercel-ai-sdk-middleware` | Apache-2.0 | npm |
 | `soterai-ide-guard` | `packages/vscode-extension` | BUSL-1.1 | VS Code Marketplace, Open VSX |
 
 For the new Lite extension at `packages/soterai-lite`, the owner explicitly
