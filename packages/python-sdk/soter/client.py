@@ -288,6 +288,86 @@ class Soter:
         return _parse_response(response.status_code, response.text, dict(response.headers))
 
 
+    def guard_stream(
+        self,
+        tokens: Any,
+        *,
+        chunk_size: int = 180,
+        overlap_chars: int = 80,
+        user_id: Optional[str] = None,
+        session_id: Optional[str] = None,
+        metadata: Optional[Dict[str, Any]] = None,
+        allowed_pii_entities: Optional[List[str]] = None,
+    ):
+        """Stream LLM tokens through guard_output with low TTFT and rolling overlap."""
+        min_chunk = max(40, int(chunk_size))
+        overlap = max(0, int(overlap_chars))
+        pending = ""
+        overlap_tail = ""
+        full_text = ""
+        chunks_checked = 0
+
+        def inspect(segment: str):
+            nonlocal overlap_tail, full_text, chunks_checked
+            chunks_checked += 1
+            window_text = f"{overlap_tail}{segment}" if overlap_tail else segment
+            meta = dict(metadata or {})
+            meta["streamChunkIndex"] = chunks_checked
+            verdict = self.guard_output(
+                window_text,
+                user_id=user_id,
+                session_id=session_id,
+                metadata=meta,
+                allowed_pii_entities=allowed_pii_entities,
+            )
+            if self.should_block(verdict):
+                return True, {
+                    "type": "blocked",
+                    "text": self.get_user_message(verdict, "OUTPUT"),
+                    "verdict": verdict,
+                }
+            redacted = verdict.action in ("ALLOW_WITH_REDACTION", "REWRITE")
+            out_text = segment
+            if redacted:
+                replacement = verdict.safe_text or verdict.redacted_text or window_text
+                if overlap_tail and replacement.startswith(overlap_tail):
+                    out_text = replacement[len(overlap_tail):]
+                else:
+                    out_text = replacement
+            overlap_tail = window_text[-overlap:] if overlap > 0 else ""
+            full_text += out_text
+            return False, {
+                "type": "chunk",
+                "text": out_text,
+                "redacted": redacted,
+                "verdict": verdict,
+            }
+
+        for token in tokens:
+            if not token:
+                continue
+            pending += str(token)
+            stripped = pending.rstrip()
+            boundary = len(pending) >= min_chunk and bool(stripped) and stripped[-1] in ".!?\n"
+            hard_flush = len(pending) >= min_chunk * 2
+            if boundary or hard_flush:
+                seg = pending
+                pending = ""
+                blocked, event = inspect(seg)
+                yield event
+                if blocked:
+                    yield {"type": "done", "full_text": full_text, "blocked": True, "chunks_checked": chunks_checked}
+                    return
+
+        if pending:
+            blocked, event = inspect(pending)
+            yield event
+            if blocked:
+                yield {"type": "done", "full_text": full_text, "blocked": True, "chunks_checked": chunks_checked}
+                return
+
+        yield {"type": "done", "full_text": full_text, "blocked": False, "chunks_checked": chunks_checked}
+
 def _elapsed_ms(started: float) -> int:
     return int((time.monotonic() - started) * 1000)
 

@@ -1,0 +1,73 @@
+﻿apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: soterai-guard
+  labels:
+    app: soterai-guard
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: soterai-guard
+  template:
+    metadata:
+      labels:
+        app: soterai-guard
+    spec:
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 1000
+      containers:
+        - name: guard
+          image: soterai/guard-standalone:latest
+          ports:
+            - containerPort: 8080
+          env:
+            - name: PORT
+              value: "8080"
+            - name: SOTERAI_DETECTION_TIER
+              value: "rules"
+            - name: SOTER_API_KEY
+              valueFrom:
+                secretKeyRef:
+                  name: soterai-guard-secret
+                  key: api-key
+          resources:
+            requests:
+              cpu: "250m"
+              memory: "256Mi"
+            limits:
+              cpu: "1000m"
+              memory: "512Mi"
+          readinessProbe:
+            httpGet:
+              path: /ready
+              port: 8080
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          securityContext:
+            allowPrivilegeEscalation: false
+            readOnlyRootFilesystem: true
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: soterai-guard
+spec:
+  selector:
+    app: soterai-guard
+  ports:
+    - port: 8080
+      targetPort: 8080
+---
+apiVersion: networking.k8s.io/v1
+kind: NetworkPolicy
+metadata:
+  name: soterai-guard-zero-egress
+spec:
+  podSelector:
+    matchLabels:
+      app: soterai-guard
+  policyTypes:
+    - Egress
+  egress: []

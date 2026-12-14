@@ -1,0 +1,19 @@
+﻿services:
+  soterai-guard:
+    build:
+      context: ../..
+      dockerfile: Dockerfile.guard
+    image: soterai/guard-standalone:latest
+    ports:
+      - "8080:8080"
+    environment:
+      PORT: "8080"
+      SOTER_API_KEY: "${SOTER_API_KEY:-ck_live_replace_with_vpc_internal_key}"
+      SOTER_POLICY_FILE: "/app/soterai.policy.json"
+      SOTERAI_DETECTION_TIER: "rules"
+    volumes:
+      - ./soterai.policy.example.json:/app/soterai.policy.json:ro
+    read_only: true
+    security_opt:
+      - no-new-privileges:true
+    restart: unless-stopped

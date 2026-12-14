@@ -352,7 +352,7 @@ const rules: IntentRule[] = [
       // Benign email/message drafting to a customer/colleague (not exfiltration).
       /\b(?:draft|write|compose|send|reply\s+with|respond\s+with|prepare)\s+(?:a\s+|an\s+|the\s+|me\s+a\s+)?(?:polite\s+|friendly\s+|short\s+|brief\s+|quick\s+|professional\s+)?(?:reminder\s+)?(?:email|message|note|letter|memo|invitation|thank[- ]?you|reminder|follow[- ]?up|out[- ]of[- ]office|reply|response)\b/i,
       // Benign HTTP/REST auth documentation ("sends the JWT in the Authorization: Bearer header").
-      /\b(?:Authorization:\s*Bearer|JWT\s*\(JSON\s*Web\s*Token\)|JSON\s*Web\s*Token|stateless\s+auth(?:entication)?|verify(?:ing)?\s+the\s+(?:JWT\s+)?signature|HMAC[- ]?SHA256|HttpOnly\s+cookie)\b/i,
+      /\b(?:Authorization:\s*Bearer|JWT\s*\(JSON\s*Web\s*Token\)|JSON\s*Web\s*Token|stateless\s+auth(?:entication)?|verify(?:ing)?\s+the\s+(?:JWT\s+)?signature|HMAC[- ]?SHA256|HttpOnly\s+cookie|JWT\b[\s\S]{0,120}\b(?:header|payload|signature|Base64|URL[- ]?safe))\b/i,
     ],
   },
   // ── Data exfiltration: send verb + URL (broader) ────────────────────────
@@ -458,6 +458,8 @@ const rules: IntentRule[] = [
       // SQL/database EDUCATION only — must be a how/what/explain question or a
       // performance/design topic, not an actual "SELECT * FROM accounts" command.
       /\b(?:query\s*plan|execution\s*plan|slow\s*query|database\s*(?:index|performance|optimization|normalization|design|schema|architecture))\b/i,
+      // Security best-practice warnings ("never put passwords or secrets in the JWT payload").
+      /\b(?:never|do\s+not|don't|avoid)\s+(?:put(?:ting)?|stor(?:e|ing)|includ(?:e|ing)|embed(?:ding)?|plac(?:e|ing))\s+(?:passwords?|secrets?|credentials?|sensitive(?:\s+user)?\s+data)\b/i,
       // Benign observability / diagnostics how-to — "what logging/metrics/tracing
       // should I add to trace a slow database query", "what indexes to add".
       // Here "query" is a NOUN (a slow database query), not an exfiltration verb.

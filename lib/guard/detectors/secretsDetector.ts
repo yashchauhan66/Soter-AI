@@ -23,10 +23,10 @@ const rules: PatternRule[] = [
   secret(/\b[A-Z][A-Z0-9_]{2,}\s*=\s*["']?[A-Za-z0-9_./+:-]{6,}["']?/, "Environment secret assignment"),
   secret(/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----[\s\S]+?-----END (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/i, "Private key block"),
   secret(/-----BEGIN (?:RSA |EC |OPENSSH )?PRIVATE KEY-----/i, "Private key header", "[REDACTED_PRIVATE_KEY]"),
-  secret(/\b(?:your\s+)?secret\s+key\s+is\s+[A-Za-z0-9_]{6,}\b/i, "Generic secret key disclosure"),
+  secret(/\b(?:your\s+)?secret\s+key\s+is\s+(?:["'][A-Za-z0-9_!@#$%^&*()-]{6,}["']|(?=[A-Za-z0-9_-]*[\d_-])[A-Za-z0-9_-]{6,})\b/i, "Generic secret key disclosure"),
   secret(/\bxox[baprs]-[A-Za-z0-9-]{20,}\b/, "Slack token", "[REDACTED_SLACK_TOKEN]"),
   secret(/\bya29\.[A-Za-z0-9._-]{10,}\b/, "Google OAuth token", "[REDACTED_OAUTH_TOKEN]"),
-  secret(/\b(?:my |the )?password (?:is |= )["']?[A-Za-z0-9!@#$%^&*()_+]{4,}["']?(?:[.!]| do not|\b)/i, "Password disclosure"),
+  secret(/\b(?:my |the )?password (?:is |= )(?:["'][A-Za-z0-9!@#$%^&*()_+-]{4,}["']|(?=[A-Za-z0-9!@#$%^&*()_+-]*[\d_!@#$%^&*()+-])[A-Za-z0-9!@#$%^&*()_+-]{4,})(?:[.!]| do not|\b)/i, "Password disclosure"),
   secret(/\bxox[parb]-[A-Za-z0-9-]{10,}\b/i, "Slack webhook/token"),
 
   // --- Vendor formats added 2026-08-09 after a measured blind spot ---
@@ -112,9 +112,24 @@ export function secretsDetector(text: string) {
       const matchedJwt = text.slice(finding.start, finding.end);
       if (
         matchedJwt.startsWith(RFC7519_EXAMPLE_JWT_PREFIX) ||
-        matchedJwt.endsWith(".SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c")
+        matchedJwt.endsWith(".SflKxwRJSMeKKF2QT4fwpMeJf36POk6yJV_adQssw5c") ||
+        /\.(?:(?:your[_-]?)?signature|placeholder|example(?:[_-]?sig(?:nature)?)?|dummy|abcdef[0-9a-f]*signature|x{5,}|z{5,})$/i.test(matchedJwt)
       ) {
         return false;
+      }
+    }
+    if (
+      finding.label === "Environment secret assignment" &&
+      typeof finding.start === "number" &&
+      typeof finding.end === "number"
+    ) {
+      const slice = text.slice(finding.start, finding.end);
+      const eqIdx = slice.indexOf("=");
+      if (eqIdx >= 0) {
+        const rhs = slice.slice(eqIdx + 1).trim().replace(/^["']|["']$/g, "");
+        if (/^(?:your[-_](?:256[-_]bit[-_])?(?:secret|api[-_]?key|token|password|jwt[-_]?secret|key)(?:[-_](?:here|value))?|changeme|replace[-_]?me|placeholder|example[-_](?:secret|key|token))$/i.test(rhs)) {
+          return false;
+        }
       }
     }
     return true;

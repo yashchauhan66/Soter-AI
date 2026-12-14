@@ -863,3 +863,21 @@ export interface OwaspComplianceReport {
   }>;
   generatedAt: string;
 }
+
+export interface GuardStreamOptions {
+  /** Minimum characters buffered before flushing on a natural boundary (default 180). */
+  chunkSize?: number;
+  /** Rolling tail overlap in characters inspected with each new window to catch split secrets/beacons (default 80). */
+  overlapChars?: number;
+  userId?: string;
+  sessionId?: string;
+  metadata?: Record<string, MetadataValue>;
+  allowedPiiEntities?: PiiEntityType[];
+  /** Optional hook invoked immediately when a mid-stream chunk is blocked. */
+  onBlock?: (event: GuardStreamEvent) => void;
+}
+
+export type GuardStreamEvent =
+  | { type: "chunk"; text: string; redacted: boolean; verdict: GuardResult }
+  | { type: "blocked"; text: string; verdict: GuardResult }
+  | { type: "done"; fullText: string; blocked: boolean; chunksChecked: number };

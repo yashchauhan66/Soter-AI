@@ -2,6 +2,8 @@ import { GuardClient } from "./client";
 import type {
   ClientOptions,
   GuardFinding,
+  GuardStreamEvent,
+  GuardStreamOptions,
   MetadataValue,
   SoterConfig,
   SoterProtectRequest,
@@ -109,5 +111,85 @@ export class Soter extends GuardClient {
           }
         : {}),
     };
+  }
+
+  /**
+   * Stream LLM output tokens through SoterAI Output Guard with low Time-To-First-Token.
+   * Buffers tokens into sentence/chunk windows with a rolling overlap tail so secrets,
+   * PII, or exfiltration beacons split across chunk boundaries are caught mid-stream.
+   */
+  async *guardStream(
+    tokens: AsyncIterable<string> | Iterable<string>,
+    options: GuardStreamOptions = {},
+  ): AsyncGenerator<GuardStreamEvent, void, unknown> {
+    const chunkSize = Math.max(40, options.chunkSize ?? 180);
+    const overlapChars = Math.max(0, options.overlapChars ?? 80);
+    let pending = "";
+    let overlapTail = "";
+    let fullText = "";
+    let chunksChecked = 0;
+
+    const inspectChunk = async (segment: string) => {
+      chunksChecked += 1;
+      const windowText = overlapTail ? `${overlapTail}${segment}` : segment;
+      const verdict = await this.guardOutput({
+        aiResponse: windowText,
+        userId: options.userId,
+        sessionId: options.sessionId,
+        metadata: { ...options.metadata, streamChunkIndex: chunksChecked },
+        ...(options.allowedPiiEntities ? { allowedPiiEntities: options.allowedPiiEntities } : {}),
+      });
+      if (this.shouldBlock(verdict)) {
+        const blockedEvent: GuardStreamEvent = {
+          type: "blocked",
+          text: this.getUserMessage(verdict, "OUTPUT"),
+          verdict,
+        };
+        options.onBlock?.(blockedEvent);
+        return { blocked: true as const, event: blockedEvent };
+      }
+      const redacted = verdict.action === "ALLOW_WITH_REDACTION" || verdict.action === "REWRITE";
+      let outText = segment;
+      if (redacted) {
+        const replacement = verdict.safeText ?? verdict.redactedText ?? windowText;
+        outText = overlapTail && replacement.startsWith(overlapTail)
+          ? replacement.slice(overlapTail.length)
+          : replacement;
+      }
+      overlapTail = overlapChars > 0 ? windowText.slice(-overlapChars) : "";
+      fullText += outText;
+      return {
+        blocked: false as const,
+        event: { type: "chunk" as const, text: outText, redacted, verdict },
+      };
+    };
+
+    for await (const token of tokens) {
+      if (!token) continue;
+      pending += token;
+      const boundary = pending.length >= chunkSize && /[\n.!?]\s*$/.test(pending);
+      const hardFlush = pending.length >= chunkSize * 2;
+      if (boundary || hardFlush) {
+        const segment = pending;
+        pending = "";
+        const checked = await inspectChunk(segment);
+        yield checked.event;
+        if (checked.blocked) {
+          yield { type: "done", fullText, blocked: true, chunksChecked };
+          return;
+        }
+      }
+    }
+
+    if (pending.length > 0) {
+      const checked = await inspectChunk(pending);
+      yield checked.event;
+      if (checked.blocked) {
+        yield { type: "done", fullText, blocked: true, chunksChecked };
+        return;
+      }
+    }
+
+    yield { type: "done", fullText, blocked: false, chunksChecked };
   }
 }

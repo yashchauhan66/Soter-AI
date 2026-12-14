@@ -205,6 +205,7 @@ export async function POST(request: Request) {
       ...(body.systemPromptContext ? { systemPromptContext: body.systemPromptContext } : {}),
       ...(typeof body.minTopicRelevance === "number" ? { minTopicRelevance: body.minTopicRelevance } : {}),
     };
+    const guardStartedAt = Date.now();
     const baseline = await augmentWithLlmJudge(
       await augmentWithMl(runInputGuard(body.message, decisionContext), body.message, "INPUT"),
       body.message,
@@ -295,6 +296,7 @@ export async function POST(request: Request) {
     // the body as well because the integration platforms (n8n, Make, Zapier) map
     // response *fields* into a workflow — a header is not reachable from a Make
     // module's Interface block at all.
+    const guardMs = Date.now() - guardStartedAt;
     const latencyMs = Date.now() - startedAt;
     return jsonResponse({ ...toPublicGuardResult(result), latencyMs }, {
       headers: {
@@ -305,6 +307,7 @@ export async function POST(request: Request) {
         // deliberately, because conflating them is how a fast engine gets
         // advertised with a slow number (see docs/LATENCY-SLA.md).
         "X-Soter-Latency-Ms": String(latencyMs),
+        "Server-Timing": `guard;dur=${guardMs}, total;dur=${latencyMs}`,
         ...(trust ? { "X-Soter-Trace-Id": trust.event.traceId, "X-Soter-Span-Id": trust.event.spanId } : {}),
       },
     });

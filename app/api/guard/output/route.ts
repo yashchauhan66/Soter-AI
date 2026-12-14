@@ -12,7 +12,7 @@ import { scheduleGuardResultPersistence } from "@/lib/guard/scheduledPersistence
 import { checkRedisRateLimit, peekMonthlyUsage, planLimit, planRpm } from "@/lib/rateLimit";
 import { outputGuardSchema } from "@/lib/validations";
 import { recordRequestMetric } from "@/lib/ops/monitoring";
-import { recordTrustEventSafe, trustTraceContextFromHeaders } from "@/lib/trust-events";
+import { recordTrustEventDeferred, trustTraceContextFromHeaders } from "@/lib/trust-events";
 import { evaluateGovernance, logAiUsageEvent } from "@/lib/usage-governance";
 import { dispatchGovernanceEnforcement } from "@/lib/usage-governance/notifications";
 
@@ -186,6 +186,7 @@ export async function POST(request: Request) {
     // "response" being screened is really third-party text (a tool result, a
     // retrieved passage) that the caller is about to hand back to a model.
     const decisionContext = body.source ? { provenance: body.source } : undefined;
+    const guardStartedAt = Date.now();
     const baseline = await augmentWithLlmJudge(
       await augmentWithMl(runOutputGuard(body.aiResponse, decisionContext), body.aiResponse, "OUTPUT"),
       body.aiResponse,
@@ -196,6 +197,7 @@ export async function POST(request: Request) {
       ? { ...mergePolicyAllowedPii(policy, explicitOutputPii), allowPiiOnOutput: true }
       : policy;
     const result = applyPolicy(body.aiResponse, baseline, effectivePolicy, "OUTPUT", decisionContext);
+    const guardMs = Date.now() - guardStartedAt;
     scheduleGuardResultPersistence({
       projectId: project.id,
       apiKeyId: apiKey.id,
@@ -205,7 +207,7 @@ export async function POST(request: Request) {
       requestMetadata: { ...body.metadata, sessionId: body.sessionId ?? null },
       projectContext: project,
     });
-    const trust = orgId ? await recordTrustEventSafe({
+    const trust = orgId ? recordTrustEventDeferred({
       organizationId: orgId,
       projectId: project.id,
       ...trustTraceContextFromHeaders(request),
@@ -228,6 +230,7 @@ export async function POST(request: Request) {
         "X-RateLimit-Remaining": String(rpm.remaining),
         // Server-side handling time only — see the note in guard/input/route.ts.
         "X-Soter-Latency-Ms": String(latencyMs),
+        "Server-Timing": `guard;dur=${guardMs}, total;dur=${latencyMs}`,
         ...(trust ? { "X-Soter-Trace-Id": trust.event.traceId, "X-Soter-Span-Id": trust.event.spanId } : {}),
       },
     });

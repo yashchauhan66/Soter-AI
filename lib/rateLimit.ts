@@ -6,6 +6,7 @@
 //   Redis is the fast, atomic source for plan checks; DB is the slower,
 //   queryable history.
 
+import { getLocalCache, setLocalCache } from "./localCache";
 import {
   AGENCY_LIMIT_PER_MONTH,
   AGENCY_RPM,
@@ -177,8 +178,15 @@ export async function recordMonthlyUsage(organizationId: string, projectId: stri
   };
 }
 
+const MONTHLY_USAGE_CACHE_TTL_MS = 10_000;
+
 export async function peekMonthlyUsage(organizationId: string, plan: string, limitOverride?: number | null): Promise<MonthlyUsage> {
   const orgKey = monthBucketKey(`org:${organizationId}`);
+  const limit = limitOverride && limitOverride > 0 ? limitOverride : planLimit(plan);
+  const cacheKey = `monthly-usage:${orgKey}:${limit}`;
+  const cached = getLocalCache<MonthlyUsage>(cacheKey);
+  if (cached) return cached;
+
   // AVAILABILITY: degrade to the fallback store when Redis is unreachable,
   // matching checkRedisRateLimit. A dead Redis must not turn authenticated
   // guard routes into hard 500s.
@@ -188,9 +196,8 @@ export async function peekMonthlyUsage(organizationId: string, plan: string, lim
   } catch {
     used = (await getFallbackRedis().get<number>(orgKey)) ?? 0;
   }
-  const limit = limitOverride && limitOverride > 0 ? limitOverride : planLimit(plan);
   const ratio = limit > 0 ? used / limit : 0;
-  return {
+  const usage: MonthlyUsage = {
     used,
     limit,
     remaining: Math.max(0, limit - used),
@@ -198,8 +205,11 @@ export async function peekMonthlyUsage(organizationId: string, plan: string, lim
     exceeded: used > limit,
     ratio,
   };
+  if (!usage.exceeded && ratio < 0.85) {
+    setLocalCache(cacheKey, usage, MONTHLY_USAGE_CACHE_TTL_MS);
+  }
+  return usage;
 }
-
 /**
  * Backwards-compatible per-project monthly usage. Phase 2 callers used the
  * DB usage_counter aggregate. Phase 3 prefers Redis; the DB is still updated

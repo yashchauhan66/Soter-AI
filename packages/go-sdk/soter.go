@@ -445,3 +445,125 @@ func newAPIError(status int, header http.Header, body []byte) *APIError {
 
 	return apiErr
 }
+
+// GuardStreamOptions configures sliding-window token stream inspection.
+type GuardStreamOptions struct {
+	ChunkSize    int
+	OverlapChars int
+	GuardOptions
+}
+
+// GuardStreamEvent is emitted for each safe/redacted chunk, mid-stream block, or final summary.
+type GuardStreamEvent struct {
+	Type          string
+	Text          string
+	Redacted      bool
+	Blocked       bool
+	ChunksChecked int
+	Verdict       *GuardResult
+}
+
+// GuardStream inspects a channel of LLM output tokens in sliding windows with low TTFT.
+func (c *Client) GuardStream(ctx context.Context, tokens <-chan string, opts GuardStreamOptions, emit func(GuardStreamEvent)) error {
+	chunkSize := opts.ChunkSize
+	if chunkSize < 40 {
+		chunkSize = 180
+	}
+	overlap := opts.OverlapChars
+	if overlap < 0 {
+		overlap = 0
+	}
+	if overlap == 0 && opts.OverlapChars == 0 {
+		overlap = 80
+	}
+
+	var pending strings.Builder
+	overlapTail := ""
+	var fullText strings.Builder
+	chunksChecked := 0
+
+	inspect := func(segment string) (bool, error) {
+		chunksChecked++
+		windowText := overlapTail + segment
+		verdict, err := c.GuardOutputWithOptions(ctx, windowText, opts.GuardOptions)
+		if err != nil {
+			return false, err
+		}
+		if !verdict.Allowed || verdict.Action == "BLOCK" || verdict.Action == "HUMAN_REVIEW" {
+			emit(GuardStreamEvent{
+				Type:          "blocked",
+				Text:          c.UserMessage(verdict, "OUTPUT"),
+				Blocked:       true,
+				ChunksChecked: chunksChecked,
+				Verdict:       verdict,
+			})
+			return true, nil
+		}
+		redacted := verdict.Action == "ALLOW_WITH_REDACTION" || verdict.Action == "REWRITE"
+		outText := segment
+		if redacted {
+			replacement := verdict.SafeText
+			if replacement == "" {
+				replacement = verdict.RedactedText
+			}
+			if replacement != "" {
+				if overlapTail != "" && strings.HasPrefix(replacement, overlapTail) {
+					outText = replacement[len(overlapTail):]
+				} else {
+					outText = replacement
+				}
+			}
+		}
+		if overlap > 0 {
+			if len(windowText) > overlap {
+				overlapTail = windowText[len(windowText)-overlap:]
+			} else {
+				overlapTail = windowText
+			}
+		}
+		fullText.WriteString(outText)
+		emit(GuardStreamEvent{
+			Type:          "chunk",
+			Text:          outText,
+			Redacted:      redacted,
+			ChunksChecked: chunksChecked,
+			Verdict:       verdict,
+		})
+		return false, nil
+	}
+
+	for tok := range tokens {
+		if tok == "" {
+			continue
+		}
+		pending.WriteString(tok)
+		cur := pending.String()
+		trimmed := strings.TrimRight(cur, " \t\r")
+		endsBoundary := len(trimmed) > 0 && strings.ContainsRune(".!?\n", rune(trimmed[len(trimmed)-1]))
+		if (len(cur) >= chunkSize && endsBoundary) || len(cur) >= chunkSize*2 {
+			pending.Reset()
+			blocked, err := inspect(cur)
+			if err != nil {
+				return err
+			}
+			if blocked {
+				emit(GuardStreamEvent{Type: "done", Text: fullText.String(), Blocked: true, ChunksChecked: chunksChecked})
+				return nil
+			}
+		}
+	}
+
+	if pending.Len() > 0 {
+		blocked, err := inspect(pending.String())
+		if err != nil {
+			return err
+		}
+		if blocked {
+			emit(GuardStreamEvent{Type: "done", Text: fullText.String(), Blocked: true, ChunksChecked: chunksChecked})
+			return nil
+		}
+	}
+
+	emit(GuardStreamEvent{Type: "done", Text: fullText.String(), Blocked: false, ChunksChecked: chunksChecked})
+	return nil
+}
