@@ -1,0 +1,54 @@
+﻿name: Publish SoterAI Framework Middlewares to npm
+
+on:
+  workflow_dispatch:
+    inputs:
+      dist_tag:
+        description: "Dist-tag to publish under"
+        type: choice
+        options:
+          - latest
+          - next
+        default: latest
+
+permissions:
+  contents: read
+  id-token: write
+
+concurrency:
+  group: publish-soterai-middlewares
+  cancel-in-progress: false
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        package_dir:
+          - packages/langchain-middleware
+          - packages/llamaindex-middleware
+          - packages/vercel-ai-sdk-middleware
+    defaults:
+      run:
+        working-directory: ${{ matrix.package_dir }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          registry-url: https://registry.npmjs.org
+
+      - name: Install dependencies
+        run: npm install --ignore-scripts
+
+      - name: Build and typecheck
+        run: npm run build && npm run typecheck
+
+      - name: Publish to npm
+        run: npm publish --provenance --access public --tag "${{ github.event.inputs.dist_tag || 'latest' }}"
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
