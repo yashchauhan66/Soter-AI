@@ -22,7 +22,7 @@ from .types import (
 
 DEFAULT_BASE_URL = "https://api.soterai.in"
 DEFAULT_TIMEOUT = 15.0
-USER_AGENT = "soter-python/0.2.3"
+USER_AGENT = "soter-python/0.2.4"
 
 DEFAULT_BLOCKED_RESPONSE = "I can't help with that request. Please rephrase your question and try again."
 DEFAULT_OUTPUT_BLOCKED_RESPONSE = "I'm unable to share this response right now. Please try asking in a different way."
