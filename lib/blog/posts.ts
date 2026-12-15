@@ -29,9 +29,9 @@ export const BLOG_POSTS: BlogPostMeta[] = [
   {
     slug: "how-ai-coding-tools-leak-secrets",
     title: "How to Prevent Secret Leaks from AI Coding Tools",
-    seoTitle: "Prevent Secret Leaks from AI Coding Tools",
+    seoTitle: "Prevent Secret Leaks in Cursor, Copilot & Windsurf (.env Vault)",
     description:
-      "Keep secrets out of AI coding tools with local scanning, redaction, narrow context, canaries and credential rotation before prompts leave your editor.",
+      "Stop AI coding tools from reading .env API keys and tokens. Mask secrets on disk, inject at runtime with SoterAI IDE Guard, and audit every AI prompt.",
     datePublished: "2026-07-06",
     excerpt:
       "AI coding assistants read more of your project than you think. Here is how credentials end up in prompts — and a practical, local-first checklist to reduce the risk.",
@@ -113,9 +113,9 @@ export const BLOG_POSTS: BlogPostMeta[] = [
   {
     slug: "pii-detection-indian-businesses-aadhaar-pan-gstin-compliance",
     title: "PII Detection for Indian Businesses: Aadhaar, PAN, GSTIN Compliance Guide",
-    seoTitle: "Aadhaar, PAN & GSTIN PII Redaction (DPDP)",
+    seoTitle: "Aadhaar, PAN & GSTIN PII Detection for AI Apps (DPDPA Guide)",
     description:
-      "Redact Aadhaar, PAN, GSTIN, UPI & IFSC before prompts hit LLMs. Practical Indian PII patterns, API examples, known limits & DPDP Act checklist.",
+      "Detect & redact Aadhaar, PAN, GSTIN and UPI IDs in real time before prompts hit LLMs. Practical DPDPA 2023 guide with Node.js & Python API examples.",
     datePublished: "2026-07-22",
     excerpt:
       "Indian businesses processing PII through AI need India-specific detection. This guide covers Aadhaar, PAN, GSTIN, UPI, and mobile number detection for AI compliance.",

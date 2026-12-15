@@ -4,9 +4,9 @@ import { FeatureLanding, type FeatureLandingData } from "@/components/marketing/
 import { LATENCY_SENTENCE } from "@/lib/sa/claims";
 
 export const metadata: Metadata = buildMetadata({
-  title: "LLM Jailbreak Detection for DAN and AI Attacks",
+  title: "LLM Jailbreak Detection: Block DAN & Multi-Turn Attacks",
   description:
-    "Detect LLM jailbreak attempts, DAN variants, role-play exploits, obfuscation, and multilingual AI attacks before they reach your application.",
+    "Real-time LLM jailbreak detection API & SDKs. Stop DAN prompts, role-play exploits, encoding obfuscation & multilingual attacks in ms ? test free live.",
   path: "/jailbreak-detection",
   keywords: [
     "jailbreak detection",
@@ -86,7 +86,7 @@ const data: FeatureLandingData = {
     { label: "Prompt Injection Protection", href: "/prompt-injection-protection" },
     { label: "LLM Firewall", href: "/llm-firewall" },
     { label: "LLM Security", href: "/llm-security" },
-    { label: "Benchmark", href: "/benchmarks" },
+    { label: "Benchmark", href: "/benchmark" },
   ],
 };
 

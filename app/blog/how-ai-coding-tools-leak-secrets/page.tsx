@@ -196,7 +196,8 @@ JWT_SIGNING_SECRET=CANARY-jwt-signing-secret-EXAMPLE`}</code></pre>
         belongs.
       </p>
       <p>
-        Whichever AI coding tool your team uses — VS Code, Cursor, or Windsurf — apply this checklist
+        Whichever AI coding tool your team uses — VS Code, Cursor, Windsurf, or Kiro — install{" "}
+        <Link href="/extensions/ide">SoterAI IDE Guard (local .env secret vault)</Link> in one click, and apply this checklist
         with the{" "}
         <Link href="/ai-platform-security">AI platform security guide</Link>, which covers Cascade
         context, MCP permissions, terminal commands, and the install links for every supported editor.

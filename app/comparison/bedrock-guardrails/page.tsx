@@ -3,9 +3,9 @@ import { VsCompetitor, type VsContent } from "@/components/marketing/VsCompetito
 import { buildMetadata } from "@/lib/seo/metadata";
 
 export const metadata: Metadata = buildMetadata({
-  title: "AWS Bedrock Guardrails Alternative vs SoterAI",
+  title: "AWS Bedrock Guardrails Alternative: SoterAI vs Bedrock",
   description:
-    "Amazon Bedrock Guardrails is AWS’s built-in guardrails service. Facts from AWS’s own docs, facts about SoterAI, and when each is the better choice.",
+    "Comparing AWS Bedrock Guardrails alternatives? Compare SoterAI vs Bedrock across multi-cloud LLMs, India PII redaction, MCP security, and self-hosted VPC.",
   path: "/comparison/bedrock-guardrails",
 });
 
