@@ -184,14 +184,14 @@ export default function Home() {
 
       <main className="sa-home soter-home">
         <div className="sa-page">
+          <div style={{ display: 'flex', justifyContent: 'center', paddingTop: 'var(--sa-space-5)', marginBottom: 'var(--sa-space-3)' }}>
+            <OnboardAgentPill />
+          </div>
+
           <section className="soter-home__hero" aria-labelledby="hero-title">
             <HomeIntro />
             <HeroDemo />
           </section>
-
-          <div style={{ display: 'flex', justifyContent: 'center', marginTop: 'var(--sa-space-4)', marginBottom: 'var(--sa-space-2)' }}>
-            <OnboardAgentPill />
-          </div>
 
           <section className="soter-home__ecosystem" aria-label="Supported AI models, IDEs and platforms">
             <p className="soter-home__ecosystem-label">Built for your production AI stack</p>
