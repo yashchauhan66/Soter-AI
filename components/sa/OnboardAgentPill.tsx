@@ -4,7 +4,7 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check, Copy, ExternalLink, Terminal, X } from 'lucide-react';
 
-type AgentTab = 'claude' | 'codex' | 'cursor' | 'windsurf';
+type AgentTab = 'claude' | 'codex' | 'cursor' | 'antigravity' | 'windsurf';
 
 const REMOTE_MCP_URL = 'https://soterai.in/api/mcp';
 
@@ -48,6 +48,19 @@ const AGENT_TABS: Array<{
         JSON.stringify({ url: REMOTE_MCP_URL })
       )}`,
     },
+  },
+  {
+    id: 'antigravity',
+    label: 'Antigravity',
+    subtitle: 'Add SoterAI Remote MCP in Google Antigravity (MCP Servers -> Manage MCP Servers -> View raw config: mcp_config.json).',
+    commandLabel: 'mcp_config.json',
+    code: `{
+  "mcpServers": {
+    "soterai": {
+      "serverUrl": "${REMOTE_MCP_URL}"
+    }
+  }
+}`,
   },
   {
     id: 'windsurf',
@@ -95,6 +108,16 @@ function CursorIcon() {
       <polygon points="12,2 21,7.2 12,12.2 3,7.2" fill="#52525B" />
       <polygon points="12,12.2 21,7.2 21,16.8 12,22" fill="#27272A" />
       <polygon points="12,4.5 18.5,8.2 12,12 12,19.5 12,12 5.5,8.2" fill="#FFFFFF" fillOpacity="0.92" />
+    </svg>
+  );
+}
+
+function AntigravityIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" fill="#18181B" />
+      <path d="M12 6.2L17.2 17.4H14.5L12 11.7L9.5 17.4H6.8L12 6.2Z" fill="#60A5FA" />
+      <circle cx="12" cy="15.2" r="1.4" fill="#F59E0B" />
     </svg>
   );
 }
@@ -149,6 +172,7 @@ export function OnboardAgentPill({ className = '' }: { className?: string }) {
           <ClaudeIcon />
           <CodexIcon />
           <CursorIcon />
+          <AntigravityIcon />
           <IdeIcon />
         </span>
       </button>
@@ -206,6 +230,7 @@ export function OnboardAgentPill({ className = '' }: { className?: string }) {
                       {tab.id === 'claude' && <ClaudeIcon />}
                       {tab.id === 'codex' && <CodexIcon />}
                       {tab.id === 'cursor' && <CursorIcon />}
+                      {tab.id === 'antigravity' && <AntigravityIcon />}
                       {tab.id === 'windsurf' && <IdeIcon />}
                       <span>{tab.label}</span>
                     </button>
