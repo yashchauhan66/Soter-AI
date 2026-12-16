@@ -1,0 +1,53 @@
+﻿{
+  "name": "@soterai/mcp-server",
+  "version": "0.1.0",
+  "description": "Official SoterAI MCP Server — give Claude, Cursor, Windsurf, Codex & AI agents instant runtime prompt-injection defense, PII/secret redaction, MCP risk scanning, and local secret auditing.",
+  "license": "Apache-2.0",
+  "type": "module",
+  "main": "dist/index.js",
+  "types": "dist/index.d.ts",
+  "bin": {
+    "soterai-mcp": "./dist/cli.js",
+    "soterai-mcp-server": "./dist/cli.js"
+  },
+  "files": [
+    "dist/",
+    "!dist/**/*.map",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "build": "tsc -p tsconfig.json",
+    "typecheck": "tsc --noEmit -p tsconfig.json",
+    "test": "npm run build && node --test test/mcp-server.test.mjs",
+    "start": "node dist/cli.js"
+  },
+  "engines": {
+    "node": ">=18.18.0"
+  },
+  "keywords": [
+    "soterai",
+    "mcp",
+    "mcp-server",
+    "model-context-protocol",
+    "ai-security",
+    "prompt-injection",
+    "pii-redaction",
+    "secret-scanner",
+    "cursor",
+    "claude",
+    "llm-firewall"
+  ],
+  "author": "Yash Chauhan <support@soterai.in>",
+  "homepage": "https://soterai.in/mcp-security",
+  "bugs": {
+    "url": "https://soterai.in/support"
+  },
+  "publishConfig": {
+    "access": "public"
+  },
+  "devDependencies": {
+    "typescript": "^5.7.2",
+    "@types/node": "^20.11.0"
+  }
+}
