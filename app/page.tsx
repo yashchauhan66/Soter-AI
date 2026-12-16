@@ -19,6 +19,7 @@ import { PLAYGROUND_CTA_LABEL } from '@/lib/marketing/cta';
 import { Faq, faqJsonLd, type FaqItem } from '@/components/sa/Faq';
 import { HeroDemo } from '@/components/sa/HeroDemo';
 import { HomeIntro } from '@/components/sa/HomeIntro';
+import { OnboardAgentPill } from '@/components/sa/OnboardAgentPill';
 import '@/components/sa/home-refresh.css';
 import { DataTable, SaLinkButton, StatusBadge } from '@/components/sa/primitives';
 import { SaRoot } from '@/components/sa/SaRoot';
@@ -187,6 +188,10 @@ export default function Home() {
             <HomeIntro />
             <HeroDemo />
           </section>
+
+          <div style={{ display: 'flex', justifyContent: 'center', marginTop: 'var(--sa-space-4)', marginBottom: 'var(--sa-space-2)' }}>
+            <OnboardAgentPill />
+          </div>
 
           <section className="soter-home__ecosystem" aria-label="Supported AI models, IDEs and platforms">
             <p className="soter-home__ecosystem-label">Built for your production AI stack</p>

@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { ArrowUpRight, CheckCircle2, Lock, ShieldAlert, ShieldCheck, Terminal } from 'lucide-react';
 import { Callout, StatusBadge } from '@/components/sa/primitives';
 import { SaRoot } from '@/components/sa/SaRoot';
+import { OnboardAgentPill } from '@/components/sa/OnboardAgentPill';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { SURFACES } from '@/lib/sa/surfaces';
@@ -117,6 +118,10 @@ export default function McpSecurityPage() {
                   >
                     Try prompt &amp; tool guard live
                   </Link>
+                </div>
+
+                <div className="mt-5">
+                  <OnboardAgentPill />
                 </div>
 
                 <ul className="mt-6 flex flex-wrap items-center gap-x-6 gap-y-2 font-mono text-xs text-[#5E574E]">
