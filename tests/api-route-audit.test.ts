@@ -52,6 +52,8 @@ const publicRoutes = new Map<string, RegExp[]>([
   ["/api/scanner/lead", [/enforcePublicRateLimit/, /request\.json\(/]],
   ["/api/mcp/risk/scan", [/enforcePublicRateLimit/, /schema\.parse|readJson\(/]],
   ["/api/mcp/risk/badge", [/image\/svg\+xml/, /mcpRiskBadgeSvg/]],
+  ["/api/oauth/register", [/createDynamicClientId/, /request\.json\(/]],
+  ["/api/oauth/token", [/verifyAuthorizationCode/, /verifyPkceS256/]],
   ["/api/extension/enroll", [/redeemEnrollmentToken/, /readJson/]],
   ["/api/extension/approval-claim", [/evaluateApprovalClaim/, /readJson/, /authenticateExtensionRequest\(/, /checkRateLimit\(/]],
   ["/api/extension/approval-status/[requestId]", [/agentApproval/, /findUnique/]],

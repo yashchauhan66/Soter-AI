@@ -17,7 +17,7 @@ export async function OPTIONS() {
 
 export async function POST(request: Request) {
   const ct = request.headers.get("content-type") || "";
-  let params: Record<string, string> = {};
+  const params: Record<string, string> = {};
   try {
     if (ct.includes("application/x-www-form-urlencoded")) {
       const form = await request.formData();

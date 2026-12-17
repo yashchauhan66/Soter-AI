@@ -1,5 +1,5 @@
 ﻿import { NextResponse } from "next/server";
-import { auth } from "@/auth";
+import { requireUser } from "@/lib/auth/guards";
 import { db } from "@/lib/db";
 import {
   createAuthorizationCode,
@@ -10,13 +10,14 @@ import {
 export const dynamic = "force-dynamic";
 
 export async function POST(request: Request) {
-  const session = await auth();
-  const userId = (session?.user as { id?: string } | undefined)?.id;
-  const email = session?.user?.email;
-
-  if (!userId || !email) {
+  let user: { id: string; email: string };
+  try {
+    user = await requireUser();
+  } catch {
     return NextResponse.json({ error: "unauthorized", message: "Sign in to SoterAI first." }, { status: 401 });
   }
+  const userId = user.id;
+  const email = user.email;
 
   const form = await request.formData();
   const decision = String(form.get("decision") ?? "");
