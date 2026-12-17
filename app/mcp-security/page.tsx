@@ -4,6 +4,7 @@ import { ArrowUpRight, CheckCircle2, Lock, ShieldAlert, ShieldCheck, Terminal } 
 import { Callout, StatusBadge } from '@/components/sa/primitives';
 import { SaRoot } from '@/components/sa/SaRoot';
 import { OnboardAgentPill } from '@/components/sa/OnboardAgentPill';
+import { OfficialConnectorsSection } from '@/components/sa/OfficialConnectorsSection';
 import { JsonLd } from '@/components/seo/JsonLd';
 import { buildMetadata } from '@/lib/seo/metadata';
 import { SURFACES } from '@/lib/sa/surfaces';
@@ -162,6 +163,8 @@ export default function McpSecurityPage() {
         </section>
 
         {/* â”€â”€ PERMISSION RISK MATRIX â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        <OfficialConnectorsSection />
+
         <section aria-labelledby="permissions-matrix" className="border-b border-[#E5DDD0] bg-[#FFFDF9] py-16 lg:py-20">
           <div className="container-page">
             <div className="max-w-3xl">
