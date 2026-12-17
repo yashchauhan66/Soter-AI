@@ -14,6 +14,7 @@ Self-hostable · Offline-capable · India-first PII detection · Reproducible be
   <a href="https://soterai.in"><img src="https://img.shields.io/badge/Live-soterai.in-1f6feb?style=flat-square&logo=googlechrome&logoColor=white" alt="Live site" /></a>
   <a href="https://soterai.in/playground"><img src="https://img.shields.io/badge/Playground-try%20it-00a67e?style=flat-square&logo=react&logoColor=white" alt="Playground" /></a>
   <a href="https://soterai.in/docs"><img src="https://img.shields.io/badge/Docs-read-6e7781?style=flat-square&logo=gitbook&logoColor=white" alt="Docs" /></a>
+  <a href="https://glama.ai/mcp/servers/yashchauhan66/Soter-AI"><img src="https://glama.ai/mcp/servers/yashchauhan66/Soter-AI/badges/score.svg" alt="SoterAI MCP server rated A on Glama" /></a>
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Proprietary-b42318?style=flat-square" alt="Proprietary — all rights reserved" /></a>
   <img src="https://img.shields.io/badge/repository-private-6e7781?style=flat-square&logo=github&logoColor=white" alt="Private repository" />
 </p>

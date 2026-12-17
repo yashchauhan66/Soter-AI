@@ -1,5 +1,7 @@
 ﻿# @soterai/mcp-server
 
+[![SoterAI MCP server rated A on Glama](https://glama.ai/mcp/servers/yashchauhan66/Soter-AI/badges/score.svg)](https://glama.ai/mcp/servers/yashchauhan66/Soter-AI) [![npm version](https://img.shields.io/npm/v/@soterai/mcp-server?style=flat-square)](https://www.npmjs.com/package/@soterai/mcp-server) [![Official MCP Registry](https://img.shields.io/badge/MCP%20Registry-io.github.yashchauhan66%2Fsoterai-1f6feb?style=flat-square)](https://soterai.in/mcp-security#official-connectors)
+
 Official **Model Context Protocol (MCP)** server for [SoterAI](https://soterai.in) — connect **Cursor, Claude Desktop, Claude Code, Windsurf, Codex, or VS Code** to SoterAI in 30 seconds so your AI assistant can automatically:
 
 - **Block prompt injections & jailbreaks** (`soterai_guard_input`)
