@@ -1,0 +1,105 @@
+﻿{
+  "openapi": "3.1.0",
+  "info": {
+    "title": "SoterAI Runtime AI Security & MCP Audit API",
+    "version": "1.0.0",
+    "description": "Defense-in-depth AI security control plane for prompt injection detection, jailbreak defense, PII/secret redaction (global + India DPDP: Aadhaar, PAN, GSTIN, UPI), and MCP server risk auditing.",
+    "contact": {
+      "name": "SoterAI Support",
+      "url": "https://soterai.in/support"
+    }
+  },
+  "servers": [
+    {
+      "url": "https://soterai.in",
+      "description": "SoterAI Production"
+    }
+  ],
+  "paths": {
+    "/api/scanner": {
+      "post": {
+        "operationId": "scanPromptForThreats",
+        "summary": "Scan a prompt, RAG chunk, or user message for prompt injection, jailbreaks, secrets, and PII",
+        "description": "Analyzes text for prompt injection, system prompt extraction, jailbreaks, secrets, and PII without requiring an API key.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["prompt"],
+                "properties": {
+                  "prompt": {
+                    "type": "string",
+                    "description": "The prompt, retrieved RAG chunk, or untrusted text to inspect."
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Security analysis verdict",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "riskScore": { "type": "number" },
+                    "riskTypes": { "type": "array", "items": { "type": "string" } },
+                    "action": { "type": "string", "enum": ["ALLOW", "REVIEW", "REDACT", "BLOCK"] },
+                    "findingsCount": { "type": "integer" },
+                    "labels": { "type": "array", "items": { "type": "string" } }
+                  }
+                }
+              }
+            }
+          }
+        }
+      }
+    },
+    "/api/mcp/risk/scan": {
+      "post": {
+        "operationId": "scanMcpServerRisk",
+        "summary": "Audit an MCP server's tool definitions for tool poisoning and permission risks",
+        "description": "Evaluates Model Context Protocol server metadata and tool descriptions for hidden prompt injections, over-privileged shell/filesystem capabilities, and schema risks.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["serverName", "tools"],
+                "properties": {
+                  "serverName": { "type": "string", "description": "Name of the MCP server" },
+                  "serverUrl": { "type": "string", "description": "Optional remote URL of the MCP server" },
+                  "repositoryUrl": { "type": "string", "description": "Optional repository URL" },
+                  "tools": {
+                    "type": "array",
+                    "items": {
+                      "type": "object",
+                      "required": ["name"],
+                      "properties": {
+                        "name": { "type": "string" },
+                        "description": { "type": "string" }
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "MCP risk scan result (LOW/MEDIUM/HIGH)"
+          },
+          "422": {
+            "description": "MCP risk scan result (CRITICAL risk detected)"
+          }
+        }
+      }
+    }
+  }
+}

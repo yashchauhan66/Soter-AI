@@ -28,7 +28,9 @@ const CSRF_EXEMPT_PREFIXES = [
   "/api/sso/saml/acs",    // SAML IdP sends form POST without Origin
   "/api/ai-assistant",    // public endpoint (rate limited per IP, no session required)
   "/api/scanner",         // public endpoint for lead generation
-  "/api/mcp",             // remote MCP JSON-RPC endpoint (API-key / public rate-limited, no session cookies)
+  "/api/mcp",
+  "/api/oauth/register",   // OAuth 2.1 Dynamic Client Registration (RFC 7591)
+  "/api/oauth/token",      // OAuth 2.1 PKCE token exchange             // remote MCP JSON-RPC endpoint (API-key / public rate-limited, no session cookies)
   "/api/extension/",      // browser extension: token-authenticated (x-soter-extension-token / x-api-key), no session cookie; Origin is chrome-extension://<id> which never matches NEXTAUTH_URL
 ];
 

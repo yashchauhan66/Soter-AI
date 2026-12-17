@@ -8,6 +8,7 @@ import { applyPolicy, loadProjectPolicy, mergePolicyAllowedPii } from "@/lib/gua
 import { toPublicGuardResult } from "@/lib/guard/publicResult";
 import { scanMcpServerRisk } from "@/lib/mcp-risk-scanner";
 import { enforcePublicRateLimit } from "@/lib/publicRateLimit";
+import { getOAuthIssuer, verifyOAuthAccessToken } from "@/lib/oauth/mcpOAuth";
 
 export const dynamic = "force-dynamic";
 
@@ -28,6 +29,12 @@ const MCP_TOOLS = [
     name: "soterai_guard_input",
     description:
       "Scan a user prompt, RAG retrieved chunk, or external tool output for prompt injection, jailbreaks, secrets, and PII before passing it to an LLM. Works with or without a SoterAI API key.",
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -45,6 +52,12 @@ const MCP_TOOLS = [
     name: "soterai_guard_output",
     description:
       "Scan an AI model's generated response before returning it to the user to catch leaked secrets, credentials, and PII (including India Aadhaar, PAN, GSTIN, UPI).",
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -62,6 +75,12 @@ const MCP_TOOLS = [
     name: "soterai_scan_mcp_server",
     description:
       "Audit an MCP server's tool definitions for tool poisoning, hidden prompt injections in descriptions, overly broad permissions, and schema risks.",
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -89,6 +108,12 @@ const MCP_TOOLS = [
     name: "soterai_audit_mcp_config",
     description:
       "Audit an mcp.json or claude_desktop_config.json configuration for plaintext secrets, unencrypted HTTP endpoints, raw shell commands, and root filesystem exposure.",
+    annotations: {
+      readOnlyHint: true,
+      destructiveHint: false,
+      idempotentHint: true,
+      openWorldHint: false,
+    },
     inputSchema: {
       type: "object",
       properties: {
@@ -180,6 +205,7 @@ export async function GET() {
       endpoint: "https://soterai.in/api/mcp",
       authentication: "Optional Bearer / x-soterai-api-key header (works free without key; API key unlocks project policies).",
       tools: MCP_TOOLS.map((t) => ({ name: t.name, description: t.description })),
+      oauthProtectedResource: `${getOAuthIssuer()}/.well-known/oauth-protected-resource`,
       docs: "https://soterai.in/mcp-security",
     },
     { headers: CORS_HEADERS }
@@ -235,10 +261,33 @@ export async function POST(request: Request) {
   }
 
   if (method === "tools/call") {
-    const hasKey = Boolean(request.headers.get("authorization") || request.headers.get("x-soterai-api-key"));
+    const rawAuthHeader = request.headers.get("authorization") || "";
+    const bearerToken = rawAuthHeader.toLowerCase().startsWith("bearer ")
+      ? rawAuthHeader.slice(7).trim()
+      : "";
+    const hasKey = Boolean(rawAuthHeader || request.headers.get("x-soterai-api-key"));
     let authProjectId: string | null = null;
 
-    if (hasKey) {
+    if (bearerToken.startsWith("soter_at_")) {
+      const oauth = verifyOAuthAccessToken(bearerToken);
+      if (!oauth) {
+        return NextResponse.json(
+          {
+            jsonrpc: "2.0",
+            id,
+            error: { code: -32001, message: "Invalid or expired OAuth access token." },
+          },
+          {
+            status: 401,
+            headers: {
+              ...CORS_HEADERS,
+              "WWW-Authenticate": `Bearer realm="soterai-mcp", resource_metadata="${getOAuthIssuer()}/.well-known/oauth-protected-resource"`,
+            },
+          }
+        );
+      }
+      authProjectId = oauth.projectId;
+    } else if (hasKey) {
       const auth = await authenticateApiKeyRequest(request);
       if (!auth.ok) {
         return NextResponse.json(
@@ -250,7 +299,13 @@ export async function POST(request: Request) {
               content: [{ type: "text", text: "Invalid SoterAI API key. Verify your key at https://soterai.in/dashboard or omit the key for public preview mode." }],
             },
           },
-          { headers: CORS_HEADERS }
+          {
+            status: 401,
+            headers: {
+              ...CORS_HEADERS,
+              "WWW-Authenticate": `Bearer realm="soterai-mcp", resource_metadata="${getOAuthIssuer()}/.well-known/oauth-protected-resource"`,
+            },
+          }
         );
       }
       authProjectId = auth.auth.project.id;

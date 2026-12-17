@@ -57,6 +57,8 @@ export const PUBLIC_API_PREFIXES = [
   "/api/blast-radius",
   "/api/memory",
   "/api/mcp",
+  "/api/oauth/register",
+  "/api/oauth/token",
   "/api/cost-firewall",
   "/api/legal-boundary",
   "/api/rag",
