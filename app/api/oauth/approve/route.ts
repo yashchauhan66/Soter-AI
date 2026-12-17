@@ -19,16 +19,37 @@ export async function POST(request: Request) {
   const userId = user.id;
   const email = user.email;
 
-  const form = await request.formData();
-  const decision = String(form.get("decision") ?? "");
-  const clientId = String(form.get("client_id") ?? "");
-  const redirectUri = String(form.get("redirect_uri") ?? "");
-  const state = String(form.get("state") ?? "");
-  const codeChallenge = String(form.get("code_challenge") ?? "");
-  const scope = String(form.get("scope") ?? "mcp:read mcp:guard mcp:audit");
+  const ct = request.headers.get("content-type") || "";
+  const wantsJson =
+    ct.includes("application/json") || (request.headers.get("accept") || "").includes("application/json");
+
+  let decision = "";
+  let clientId = "";
+  let redirectUri = "";
+  let state = "";
+  let codeChallenge = "";
+  let scope = "mcp:read mcp:guard mcp:audit";
+
+  if (ct.includes("application/json")) {
+    const body = (await request.json()) as Record<string, unknown>;
+    decision = String(body.decision ?? "");
+    clientId = String(body.client_id ?? "");
+    redirectUri = String(body.redirect_uri ?? "");
+    state = String(body.state ?? "");
+    codeChallenge = String(body.code_challenge ?? "");
+    scope = String(body.scope ?? "mcp:read mcp:guard mcp:audit");
+  } else {
+    const form = await request.formData();
+    decision = String(form.get("decision") ?? "");
+    clientId = String(form.get("client_id") ?? "");
+    redirectUri = String(form.get("redirect_uri") ?? "");
+    state = String(form.get("state") ?? "");
+    codeChallenge = String(form.get("code_challenge") ?? "");
+    scope = String(form.get("scope") ?? "mcp:read mcp:guard mcp:audit");
+  }
 
   if (!isValidRedirectUri(redirectUri)) {
-    return NextResponse.json({ error: "invalid_redirect_uri" }, { status: 400 });
+    return NextResponse.json({ error: "invalid_redirect_uri", message: "Invalid redirect_uri." }, { status: 400 });
   }
 
   const registered = verifyDynamicClientId(clientId);
@@ -41,6 +62,7 @@ export async function POST(request: Request) {
   if (decision !== "approve") {
     target.searchParams.set("error", "access_denied");
     if (state) target.searchParams.set("state", state);
+    if (wantsJson) return NextResponse.json({ redirectUrl: target.toString() });
     return NextResponse.redirect(target.toString(), 302);
   }
 
@@ -48,7 +70,6 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "invalid_request", message: "PKCE code_challenge is required." }, { status: 400 });
   }
 
-  // Resolve user's default project if they have one
   let projectId: string | null = null;
   try {
     const membership = await db.organizationMember.findFirst({
@@ -79,5 +100,9 @@ export async function POST(request: Request) {
 
   target.searchParams.set("code", code);
   if (state) target.searchParams.set("state", state);
+
+  if (wantsJson) {
+    return NextResponse.json({ redirectUrl: target.toString() });
+  }
   return NextResponse.redirect(target.toString(), 302);
 }

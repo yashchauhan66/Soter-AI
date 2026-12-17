@@ -2,6 +2,7 @@
 import { redirect } from "next/navigation";
 import { auth } from "@/auth";
 import { isValidRedirectUri, verifyDynamicClientId } from "@/lib/oauth/mcpOAuth";
+import { AuthorizeActions } from "./AuthorizeActions";
 
 export const dynamic = "force-dynamic";
 
@@ -69,30 +70,13 @@ export default async function OAuthAuthorizePage({ searchParams }: { searchParam
               </p>
             </div>
 
-            <form action="/api/oauth/approve" method="POST" className="mt-6 flex flex-col gap-2.5">
-              <input type="hidden" name="client_id" value={clientId} />
-              <input type="hidden" name="redirect_uri" value={redirectUri} />
-              <input type="hidden" name="state" value={state} />
-              <input type="hidden" name="code_challenge" value={codeChallenge} />
-              <input type="hidden" name="scope" value={scope} />
-
-              <button
-                type="submit"
-                name="decision"
-                value="approve"
-                className="w-full rounded-full bg-[#B23B0B] px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-[#993209]"
-              >
-                Approve &amp; Connect
-              </button>
-              <button
-                type="submit"
-                name="decision"
-                value="deny"
-                className="w-full rounded-full border border-[#D4C9B8] bg-white px-5 py-2.5 text-sm font-semibold text-[#4A443D] transition-colors hover:border-[#14110F] hover:text-[#14110F]"
-              >
-                Cancel
-              </button>
-            </form>
+            <AuthorizeActions
+              clientId={clientId}
+              redirectUri={redirectUri}
+              state={state}
+              codeChallenge={codeChallenge}
+              scope={scope}
+            />
           </>
         )}
 
