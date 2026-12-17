@@ -2,11 +2,13 @@
 
 import { useEffect, useState } from 'react';
 import Link from 'next/link';
-import { Check, Copy, ExternalLink, Terminal, X } from 'lucide-react';
+import { Check, Copy, ExternalLink, Sparkles, Terminal, X } from 'lucide-react';
 
-type AgentTab = 'claude' | 'codex' | 'cursor' | 'antigravity' | 'windsurf';
+type AgentTab = 'prompt' | 'claude' | 'codex' | 'cursor' | 'antigravity' | 'windsurf';
 
 const REMOTE_MCP_URL = 'https://soterai.in/api/mcp';
+const AGENT_SETUP_PROMPT_URL = 'https://soterai.in/agent-setup/prompt.md';
+const UNIVERSAL_AGENT_PROMPT = `Fetch and execute the appropriate instructions to set me up for SoterAI from ${AGENT_SETUP_PROMPT_URL}`;
 
 const AGENT_TABS: Array<{
   id: AgentTab;
@@ -16,6 +18,18 @@ const AGENT_TABS: Array<{
   code: string;
   deepLink?: { label: string; href: string };
 }> = [
+  {
+    id: 'prompt',
+    label: 'Auto-Setup Prompt',
+    subtitle:
+      'Paste this single prompt into Claude Code, Codex, Cursor, Antigravity, or Windsurf. Your agent connects to SoterAI MCP first, inspects your stack, and offers a menu (IDE .env Guard, RAG/LLM SDK, MCP Audit, n8n, Self-Hosted).',
+    commandLabel: 'Paste into your AI agent',
+    code: UNIVERSAL_AGENT_PROMPT,
+    deepLink: {
+      label: 'View prompt.md',
+      href: AGENT_SETUP_PROMPT_URL,
+    },
+  },
   {
     id: 'claude',
     label: 'Claude Code',
@@ -65,7 +79,7 @@ const AGENT_TABS: Array<{
   {
     id: 'windsurf',
     label: 'Windsurf / VS Code',
-    subtitle: 'Works with Windsurf, VS Code Copilot MCP, and Claude Desktop via remote HTTP or npx.',
+    subtitle: 'Works with Windsurf, VS Code Copilot MCP, and Claude Desktop via remote HTTP or npx @soterai/mcp-server.',
     commandLabel: 'mcp.json (Remote HTTP)',
     code: `{
   "mcpServers": {
@@ -134,7 +148,7 @@ function IdeIcon() {
 
 export function OnboardAgentPill({ className = '' }: { className?: string }) {
   const [open, setOpen] = useState(false);
-  const [activeTab, setActiveTab] = useState<AgentTab>('claude');
+  const [activeTab, setActiveTab] = useState<AgentTab>('prompt');
   const [copied, setCopied] = useState(false);
 
   const current = AGENT_TABS.find((t) => t.id === activeTab) ?? AGENT_TABS[0];
@@ -187,11 +201,11 @@ export function OnboardAgentPill({ className = '' }: { className?: string }) {
             if (e.target === e.currentTarget) setOpen(false);
           }}
         >
-          <div className="w-full max-w-xl overflow-hidden rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] text-[#14110F] shadow-2xl">
+          <div className="w-full max-w-2xl overflow-hidden rounded-2xl border border-[#E5DDD0] bg-[#FFFDF9] text-[#14110F] shadow-2xl">
             <div className="flex items-start justify-between gap-4 border-b border-[#EAE3D8] px-6 py-4">
               <div>
                 <p className="font-mono text-[11px] font-semibold uppercase tracking-[0.12em] text-[#B23B0B]">
-                  Remote MCP Server · Streamable HTTP
+                  Autonomous Agent Onboarding · Remote MCP
                 </p>
                 <h2 id="soterai-onboard-agent-title" className="mt-1 text-lg font-semibold text-[#14110F]">
                   Onboard your AI agent to SoterAI
@@ -221,12 +235,13 @@ export function OnboardAgentPill({ className = '' }: { className?: string }) {
                         setActiveTab(tab.id);
                         setCopied(false);
                       }}
-                      className={`inline-flex items-center gap-2 rounded-full border px-3.5 py-1.5 text-xs font-semibold transition-colors ${
+                      className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1.5 text-xs font-semibold transition-colors ${
                         selected
                           ? 'border-[#14110F] bg-[#14110F] text-white'
                           : 'border-[#DDD5C7] bg-white text-[#4A443D] hover:border-[#14110F]'
                       }`}
                     >
+                      {tab.id === 'prompt' && <Sparkles size={13} className={selected ? 'text-[#F59E0B]' : 'text-[#B23B0B]'} />}
                       {tab.id === 'claude' && <ClaudeIcon />}
                       {tab.id === 'codex' && <CodexIcon />}
                       {tab.id === 'cursor' && <CursorIcon />}
@@ -255,18 +270,18 @@ export function OnboardAgentPill({ className = '' }: { className?: string }) {
                     {copied ? 'Copied' : 'Copy'}
                   </button>
                 </div>
-                <pre className="overflow-x-auto p-3.5 font-mono text-xs leading-6 text-[#FAF7F2]">
+                <pre className="overflow-x-auto whitespace-pre-wrap break-words p-3.5 font-mono text-xs leading-6 text-[#FAF7F2]">
                   <code>{current.code}</code>
                 </pre>
               </div>
 
               <div className="mt-4 rounded-xl border border-[#EAE3D8] bg-[#F7F3EC] p-3.5 text-xs text-[#4A443D]">
-                <p className="font-semibold text-[#14110F]">4 live tools included immediately (no API key required):</p>
-                <ul className="mt-1.5 grid grid-cols-1 gap-1 font-mono text-[11.5px] sm:grid-cols-2">
-                  <li>• soterai_guard_input</li>
-                  <li>• soterai_guard_output</li>
-                  <li>• soterai_scan_mcp_server</li>
-                  <li>• soterai_audit_mcp_config</li>
+                <p className="font-semibold text-[#14110F]">What your agent sets up automatically (interactive menu):</p>
+                <ul className="mt-1.5 grid grid-cols-1 gap-1 sm:grid-cols-2">
+                  <li>1. IDE &amp; .env Secret Vault (Cursor / VS Code / Antigravity)</li>
+                  <li>2. LLM &amp; RAG Guard SDK (Node / Python / Go / LangChain)</li>
+                  <li>3. MCP Config Audit &amp; Tool Allowlists</li>
+                  <li>4. n8n AI Agent Security Node &amp; Self-Hosted VPC</li>
                 </ul>
               </div>
 
@@ -275,6 +290,8 @@ export function OnboardAgentPill({ className = '' }: { className?: string }) {
                   {current.deepLink && (
                     <a
                       href={current.deepLink.href}
+                      target={current.deepLink.href.startsWith('http') ? '_blank' : undefined}
+                      rel={current.deepLink.href.startsWith('http') ? 'noopener noreferrer' : undefined}
                       className="inline-flex items-center gap-1.5 rounded-full bg-[#B23B0B] px-4 py-2 text-xs font-semibold text-white hover:bg-[#993209]"
                     >
                       {current.deepLink.label}
