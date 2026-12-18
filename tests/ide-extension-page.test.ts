@@ -19,7 +19,7 @@ const manifest = JSON.parse(readFileSync('packages/vscode-extension/package.json
 
 test('IDE extension page release identity matches the packaged extension', () => {
   assert.equal(EXTENSION_ID, `${manifest.publisher}.${manifest.name}`);
-  assert.equal(EXTENSION_VERSION, '1.4.0');
+  assert.equal(EXTENSION_VERSION, '1.5.0');
   assert.match(VSCODE_MARKETPLACE_URL, new RegExp(`itemName=${EXTENSION_ID}$`));
   assert.equal(
     OPEN_VSX_URL,
