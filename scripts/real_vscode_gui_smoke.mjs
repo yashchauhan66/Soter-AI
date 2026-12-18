@@ -33,7 +33,6 @@ execFileSync(pyBin, [
 const extensionDevelopmentPath = path.join(extractDir, "extension");
 const extensionTestsPath = path.resolve("scripts/real_vscode_gui_suite.cjs");
 
-// Create a realistic sample project with a .env file containing a synthetic test secret
 fs.writeFileSync(
     path.join(workspaceDir, "package.json"),
     JSON.stringify({ name: "soterai-gui-smoke-app", version: "1.0.0", scripts: { dev: "node index.js" } }, null, 2) + "\n"
@@ -43,7 +42,6 @@ fs.writeFileSync(
     "DATABASE_URL=postgres://user:smoke_secret_token_9876543210@localhost:5432/appdb\nAPI_KEY=sk_test_soterai_smoke_0123456789abcdef\n"
 );
 
-// Pre-trust the workspace in VS Code user settings so trusted-workspace features activate
 const userSettingsDir = path.join(userDataDir, "User");
 fs.mkdirSync(userSettingsDir, { recursive: true });
 fs.writeFileSync(
@@ -56,8 +54,20 @@ fs.writeFileSync(
 );
 
 console.log(`=== Launching REAL Electron VS Code Desktop Host on ${process.platform}/${process.arch} ===`);
-const vscodeExecutablePath = await downloadAndUnzipVSCode("stable");
-console.log(`VS Code binary: ${vscodeExecutablePath}`);
+let vscodeExecutablePath = await downloadAndUnzipVSCode("stable");
+
+// VS Code >= 1.150 on macOS ships Contents/MacOS/Code instead of Contents/MacOS/Electron
+if (process.platform === "darwin" && !fs.existsSync(vscodeExecutablePath)) {
+    const macOsDir = path.dirname(vscodeExecutablePath);
+    if (fs.existsSync(macOsDir)) {
+        const candidates = fs.readdirSync(macOsDir).filter(name => ["Code", "Electron", "Visual Studio Code"].includes(name));
+        const resolved = candidates.map(name => path.join(macOsDir, name)).find(p => fs.existsSync(p));
+        if (resolved) {
+            vscodeExecutablePath = resolved;
+        }
+    }
+}
+console.log(`VS Code binary: ${vscodeExecutablePath} (exists=${fs.existsSync(vscodeExecutablePath)})`);
 
 try {
     await runTests({
