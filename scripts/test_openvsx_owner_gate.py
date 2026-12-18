@@ -9,7 +9,7 @@ class OwnerGateTests(unittest.TestCase):
         "GITHUB_REPOSITORY": "yashchauhan66/Soter-AI", "GITHUB_REPOSITORY_ID": "1269000705",
         "GITHUB_REPOSITORY_OWNER_ID": "194934009", "GITHUB_ACTOR_ID": "194934009",
         "SOLO_TRIGGERING_ACTOR": "yashchauhan66", "GITHUB_RUN_ATTEMPT": "1", "GITHUB_RUN_ID": "123",
-        "STABLE_VERSION": "1.4.0", "STABLE_SHA256": "b4920e029a9426d092555cd95c3a24a0ee18e06b438c593785a2ea6b3b937150",
+        "STABLE_VERSION": "1.5.0", "STABLE_SHA256": "a56f15d4fd879a514c74489501a79767fa753481d43e8641688ef7290a9d9a6f",
     }
     rule = {"type": "required_reviewers", "prevent_self_review": False,
             "reviewers": [{"type": "User", "reviewer": {"id": 194934009}}]}
