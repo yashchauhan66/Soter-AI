@@ -8,9 +8,9 @@ permissions:
 
 jobs:
   smoke-test:
-    name: Smoke Test (${{ matrix.os }})
+    name: OS Keychain & Real VS Code GUI (${{ matrix.os }})
     runs-on: ${{ matrix.os }}
-    timeout-minutes: 10
+    timeout-minutes: 15
     strategy:
       fail-fast: false
       matrix:
@@ -20,13 +20,23 @@ jobs:
         with:
           sparse-checkout: |
             /scripts/smoke_test_vsix_cross_platform.mjs
-            /output/soterai-1.4.0-stable/soterai-ide-guard-1.4.0.vsix
+            /scripts/real_vscode_gui_smoke.mjs
+            /scripts/real_vscode_gui_suite.cjs
+            /output/soterai-1.5.0-stable/soterai-ide-guard-1.5.0.vsix
           sparse-checkout-cone-mode: false
       - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: '22'
-      - name: Install secret-tool on Ubuntu for real libsecret verification
+      - name: Install secret-tool and xvfb on Ubuntu for real libsecret + VS Code GUI verification
         if: runner.os == 'Linux'
-        run: sudo apt-get update -qq && sudo apt-get install -y -qq libsecret-tools dbus-x11 gnome-keyring
-      - name: Run real VSIX smoke test on ${{ matrix.os }}
-        run: node scripts/smoke_test_vsix_cross_platform.mjs output/soterai-1.4.0-stable/soterai-ide-guard-1.4.0.vsix
+        run: sudo apt-get update -qq && sudo apt-get install -y -qq libsecret-tools dbus-x11 gnome-keyring xvfb libasound2t64 || sudo apt-get install -y -qq libsecret-tools dbus-x11 gnome-keyring xvfb
+      - name: Run OS Keychain, Bundle & CLI Shim smoke test on ${{ matrix.os }}
+        run: node scripts/smoke_test_vsix_cross_platform.mjs output/soterai-1.5.0-stable/soterai-ide-guard-1.5.0.vsix
+      - name: Install @vscode/test-electron
+        run: npm install --no-save @vscode/test-electron@2.4.1
+      - name: Run REAL Electron VS Code Desktop GUI test (Linux xvfb)
+        if: runner.os == 'Linux'
+        run: xvfb-run -a node scripts/real_vscode_gui_smoke.mjs output/soterai-1.5.0-stable/soterai-ide-guard-1.5.0.vsix
+      - name: Run REAL Electron VS Code Desktop GUI test (macOS / Windows)
+        if: runner.os != 'Linux'
+        run: node scripts/real_vscode_gui_smoke.mjs output/soterai-1.5.0-stable/soterai-ide-guard-1.5.0.vsix

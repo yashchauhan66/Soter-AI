@@ -6,7 +6,7 @@ import Module from "node:module";
 import os from "node:os";
 import path from "node:path";
 
-const vsixPath = path.resolve(process.argv[2] || "output/soterai-1.4.0-stable/soterai-ide-guard-1.4.0.vsix");
+const vsixPath = path.resolve(process.argv[2] || "output/soterai-1.5.0-stable/soterai-ide-guard-1.5.0.vsix");
 assert.ok(fs.existsSync(vsixPath), `VSIX not found: ${vsixPath}`);
 
 const workDir = fs.mkdtempSync(path.join(os.tmpdir(), "soterai-os-smoke-"));
@@ -33,7 +33,7 @@ const vsixManifest = fs.readFileSync(path.join(extractDir, "extension.vsixmanife
 // 2. Verify universal cross-platform manifest
 assert.equal(pkg.name, "soterai-ide-guard");
 assert.equal(pkg.displayName, "SoterAI IDE Guard");
-assert.equal(pkg.version, "1.4.0");
+assert.equal(pkg.version, "1.5.0");
 assert.ok(!vsixManifest.includes("TargetPlatform="), "Universal VSIX must not hard-lock TargetPlatform");
 console.log(`[PASS] Universal VSIX manifest verified (${pkg.displayName} v${pkg.version})`);
 
