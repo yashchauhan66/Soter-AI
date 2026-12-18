@@ -9,12 +9,12 @@ import subprocess
 
 REPOSITORY = "yashchauhan66/Soter-AI"
 OWNER_ID = 194934009
-STABLE_SHA256 = "969682b4c9d9292e016452ecbfc1fa3c672eaf9c885505fd6142505ec5698467"
+STABLE_SHA256 = "259a8d7190339671dcb67713834c5f58905dacfa0a59ed7d863d58adc41da8c4"
 
 
 def approval_comment(context):
     required = {
-        "CHANNEL": "stable", "STABLE_VERSION": "1.3.1", "STABLE_SHA256": STABLE_SHA256,
+        "CHANNEL": "stable", "STABLE_VERSION": "1.3.5", "STABLE_SHA256": STABLE_SHA256,
         "GITHUB_REPOSITORY": REPOSITORY, "GITHUB_REPOSITORY_ID": "1269000705",
         "GITHUB_REPOSITORY_OWNER_ID": str(OWNER_ID), "GITHUB_ACTOR_ID": str(OWNER_ID),
         "SOLO_TRIGGERING_ACTOR": REPOSITORY.split("/")[0], "GITHUB_RUN_ATTEMPT": "1",
@@ -22,8 +22,8 @@ def approval_comment(context):
     }
     run_id = context.get("GITHUB_RUN_ID", "")
     if any(context.get(name) != value for name, value in required.items()) or not re.fullmatch(r"[1-9][0-9]*", run_id):
-        raise ValueError("Solo approval requires a fresh owner dispatch of the pinned stable 1.3.1 on main")
-    return f"I accept QA and authorize Open VSX 1.3.1 {STABLE_SHA256} run {run_id}"
+        raise ValueError("Solo approval requires a fresh owner dispatch of the pinned stable 1.3.5 on main")
+    return f"I accept QA and authorize Open VSX 1.3.5 {STABLE_SHA256} run {run_id}"
 
 
 def environment_id(environment, branches):

@@ -1,9 +1,9 @@
 export const EXTENSION_ID = 'soterai.soterai-ide-guard';
-export const EXTENSION_VERSION = '1.3.1';
-export const EXTENSION_SHA256 = '969682b4c9d9292e016452ecbfc1fa3c672eaf9c885505fd6142505ec5698467';
+export const EXTENSION_VERSION = '1.3.5';
+export const EXTENSION_SHA256 = '259a8d7190339671dcb67713834c5f58905dacfa0a59ed7d863d58adc41da8c4';
 export const EXTENSION_VSIX_FILENAME = `soterai.soterai-ide-guard-${EXTENSION_VERSION}@win32-x64.vsix`;
 export const EXTENSION_VSIX_SIZE = '1.19 MB';
-export const EXTENSION_RELEASED_DATE = 'Dec 9, 2026';
+export const EXTENSION_RELEASED_DATE = 'Dec 18, 2026';
 export const EXTENSION_PUBLISHER = 'soterai';
 export const EXTENSION_LICENSE = 'Proprietary';
 export const EXTENSION_DISPLAY_NAME = 'SoterAI IDE Guard - AI Security & Secret Protection';

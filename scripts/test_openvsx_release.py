@@ -50,10 +50,10 @@ class PackageChecks(unittest.TestCase):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 release.inspect_package(self.package, self.candidate(**(stable | change)), channel="stable")
 
-    def test_audited_stable_131(self):
-        package = Path(__file__).resolve().parents[1] / "output/soterai-1.3.1-stable/soterai-ide-guard-1.3.1-win32-x64.vsix"
-        digest = "969682b4c9d9292e016452ecbfc1fa3c672eaf9c885505fd6142505ec5698467"
-        self.assertEqual(release.inspect_package(package, digest, channel="stable"), "1.3.1")
+    def test_audited_stable_135(self):
+        package = Path(__file__).resolve().parents[1] / "output/soterai-1.3.5-stable/soterai-ide-guard-1.3.5-win32-x64.vsix"
+        digest = "259a8d7190339671dcb67713834c5f58905dacfa0a59ed7d863d58adc41da8c4"
+        self.assertEqual(release.inspect_package(package, digest, channel="stable"), "1.3.5")
         with self.assertRaises(ValueError):
             release.inspect_package(package, digest, channel="pre-release")
         with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
