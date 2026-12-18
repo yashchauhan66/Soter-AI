@@ -1,6 +1,6 @@
 export const EXTENSION_ID = 'soterai.soterai-ide-guard';
-export const EXTENSION_VERSION = '1.3.5';
-export const EXTENSION_SHA256 = '259a8d7190339671dcb67713834c5f58905dacfa0a59ed7d863d58adc41da8c4';
+export const EXTENSION_VERSION = '1.3.6';
+export const EXTENSION_SHA256 = '91757ff71db25af11b325285d2c4728363e301559245397b06892098211caa38';
 export const EXTENSION_VSIX_FILENAME = `soterai.soterai-ide-guard-${EXTENSION_VERSION}@win32-x64.vsix`;
 export const EXTENSION_VSIX_SIZE = '1.19 MB';
 export const EXTENSION_RELEASED_DATE = 'Dec 18, 2026';
