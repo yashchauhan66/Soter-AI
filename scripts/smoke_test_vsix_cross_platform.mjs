@@ -77,7 +77,7 @@ if (process.platform === "darwin") {
   assert.equal(mode, 0o600, `Expected 0600 permissions on Linux fallback key, got ${mode.toString(8)}`);
   assert.equal(fs.readFileSync(keyFile, "utf8"), testKey);
   // 3. Verify POSIX shell PATH + child process hydration works identically to Windows
-  const shRun = spawnSync("/bin/sh", ["-c", "printf %s "$SOTERAI_SMOKE_SECRET""], {
+  const shRun = spawnSync('/bin/sh', ['-c', 'printf %s "$SOTERAI_SMOKE_SECRET"'], {
     env: { ...process.env, SOTERAI_SMOKE_SECRET: testKey },
     encoding: "utf8",
   });
