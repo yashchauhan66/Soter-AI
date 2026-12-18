@@ -36,7 +36,7 @@ class PackageChecks(unittest.TestCase):
             release.inspect_package(self.package, "0" * 64)
 
     def test_other_identities_targets_and_channels_are_refused(self):
-        for change in ({"publisher": "other"}, {"target": "universal"}, {"version": "1.2.4"}, {"channel": "false"}):
+        for change in ({"publisher": "other"}, {"target": "win32-x64"}, {"version": "1.2.4"}, {"channel": "false"}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 release.inspect_package(self.package, self.candidate(**change))
 
@@ -46,14 +46,14 @@ class PackageChecks(unittest.TestCase):
         with self.assertRaises(ValueError):
             release.inspect_package(self.package, self.candidate(**stable))
         for change in ({"channel": "true"}, {"channel": "false"}, {"preview": True}, {"flags": "Public Preview"},
-                       {"manifest_channel": "pre-release"}, {"target": "universal"}, {"publisher": "other"}):
+                       {"manifest_channel": "pre-release"}, {"target": "win32-x64"}, {"publisher": "other"}):
             with self.subTest(change=change), self.assertRaises(ValueError):
                 release.inspect_package(self.package, self.candidate(**(stable | change)), channel="stable")
 
-    def test_audited_stable_136(self):
-        package = Path(__file__).resolve().parents[1] / "output/soterai-1.3.6-stable/soterai-ide-guard-1.3.6-win32-x64.vsix"
-        digest = "91757ff71db25af11b325285d2c4728363e301559245397b06892098211caa38"
-        self.assertEqual(release.inspect_package(package, digest, channel="stable"), "1.3.6")
+    def test_audited_stable_140(self):
+        package = Path(__file__).resolve().parents[1] / "output/soterai-1.4.0-stable/soterai-ide-guard-1.4.0.vsix"
+        digest = "b4920e029a9426d092555cd95c3a24a0ee18e06b438c593785a2ea6b3b937150"
+        self.assertEqual(release.inspect_package(package, digest, channel="stable"), "1.4.0")
         with self.assertRaises(ValueError):
             release.inspect_package(package, digest, channel="pre-release")
         with self.assertRaisesRegex(ValueError, "SHA-256 mismatch"):
@@ -87,7 +87,7 @@ class RegistryChecks(unittest.TestCase):
             self.assertEqual(fetch.call_args.args, (self.download, release.MAX_VSIX))
 
     def test_public_hash_identity_and_channel_must_match(self):
-        for change, content in (({}, b"different"), ({"targetPlatform": "universal"}, self.artifact), ({"preRelease": False}, self.artifact)):
+        for change, content in (({}, b"different"), ({"targetPlatform": "win32-x64"}, self.artifact), ({"preRelease": False}, self.artifact)):
             payload = json.dumps(self.metadata | change).encode()
             with self.subTest(change=change), patch.object(release, "read_public", side_effect=[payload, content]), self.assertRaises(ValueError):
                 release.registry_state("1.2.3", self.digest)

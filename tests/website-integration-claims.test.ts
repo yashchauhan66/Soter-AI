@@ -220,8 +220,8 @@ test('IDE install targets are distinct from scoped VS Code runtime coverage', ()
   metadataFits(result.metadata, '/extensions/ide');
   hasLinks(result.html, ['/', '#editors', '/contact-sales', '/docs', '/support', 'mailto:support@soterai.in?subject=IDE%20Guard%20issue',
     'https://marketplace.visualstudio.com/items?itemName=soterai.soterai-ide-guard', 'https://open-vsx.org/extension/soterai/soterai-ide-guard',
-    'https://open-vsx.org/api/soterai/soterai-ide-guard/win32-x64/1.3.6/file/soterai.soterai-ide-guard-1.3.6@win32-x64.vsix',
-    'https://open-vsx.org/api/soterai/soterai-ide-guard/win32-x64/1.3.6/file/soterai.soterai-ide-guard-1.3.6@win32-x64.sha256']);
+    'https://open-vsx.org/api/soterai/soterai-ide-guard/1.4.0/file/soterai.soterai-ide-guard-1.4.0.vsix',
+    'https://open-vsx.org/api/soterai/soterai-ide-guard/1.4.0/file/soterai.soterai-ide-guard-1.4.0.sha256']);
   const targets = [
     ['Visual Studio Code', 'vscode', 'code'], ['Cursor', 'cursor', 'cursor'], ['Windsurf', 'windsurf', 'windsurf'],
     ['Kiro', 'kiro', 'kiro'], ['Antigravity', 'antigravity', 'antigravity'], ['VSCodium', 'vscodium', 'codium'],
@@ -238,7 +238,7 @@ test('IDE install targets are distinct from scoped VS Code runtime coverage', ()
   assert.match(result.html, /control-panel-protection\.png/);
   const application = schemaNodes(result.html).find((node) => node['@type'] === 'SoftwareApplication');
   assert.ok(application, 'preserve the software application schema');
-  assert.equal(application.softwareVersion, '1.3.6');
+  assert.equal(application.softwareVersion, '1.4.0');
 });
 
 test('Browser Guard preserves the Microsoft Edge install guide while disclosing limited Beta coverage', () => {

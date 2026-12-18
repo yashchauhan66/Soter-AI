@@ -1,7 +1,7 @@
 export const EXTENSION_ID = 'soterai.soterai-ide-guard';
-export const EXTENSION_VERSION = '1.3.6';
-export const EXTENSION_SHA256 = '91757ff71db25af11b325285d2c4728363e301559245397b06892098211caa38';
-export const EXTENSION_VSIX_FILENAME = `soterai.soterai-ide-guard-${EXTENSION_VERSION}@win32-x64.vsix`;
+export const EXTENSION_VERSION = '1.4.0';
+export const EXTENSION_SHA256 = 'b4920e029a9426d092555cd95c3a24a0ee18e06b438c593785a2ea6b3b937150';
+export const EXTENSION_VSIX_FILENAME = `soterai.soterai-ide-guard-${EXTENSION_VERSION}.vsix`;
 export const EXTENSION_VSIX_SIZE = '1.19 MB';
 export const EXTENSION_RELEASED_DATE = 'Dec 18, 2026';
 export const EXTENSION_PUBLISHER = 'soterai';
@@ -12,8 +12,8 @@ export const EXTENSION_SEARCH_NAME = 'SoterAI IDE Guard';
 export const VSCODE_MARKETPLACE_URL =
   'https://marketplace.visualstudio.com/items?itemName=soterai.soterai-ide-guard';
 export const OPEN_VSX_URL = 'https://open-vsx.org/extension/soterai/soterai-ide-guard';
-export const DIRECT_VSIX_URL = `https://open-vsx.org/api/soterai/soterai-ide-guard/win32-x64/${EXTENSION_VERSION}/file/soterai.soterai-ide-guard-${EXTENSION_VERSION}@win32-x64.vsix`;
-export const VSIX_SHA256_URL = `https://open-vsx.org/api/soterai/soterai-ide-guard/win32-x64/${EXTENSION_VERSION}/file/soterai.soterai-ide-guard-${EXTENSION_VERSION}@win32-x64.sha256`;
+export const DIRECT_VSIX_URL = `https://open-vsx.org/api/soterai/soterai-ide-guard/${EXTENSION_VERSION}/file/soterai.soterai-ide-guard-${EXTENSION_VERSION}.vsix`;
+export const VSIX_SHA256_URL = `https://open-vsx.org/api/soterai/soterai-ide-guard/${EXTENSION_VERSION}/file/soterai.soterai-ide-guard-${EXTENSION_VERSION}.sha256`;
 // The source repository is private (proprietary). Nothing on the public site
 // may link to it — see LICENSING.md. Issues come in through support instead.
 export const ISSUE_URL = 'mailto:support@soterai.in?subject=IDE%20Guard%20issue';

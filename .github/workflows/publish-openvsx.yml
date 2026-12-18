@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
     inputs:
       channel:
-        description: Stable 1.3.6 uses the pinned VSIX; pre-release uses a Cross-IDE Release run
+        description: Stable 1.4.0 uses the pinned VSIX; pre-release uses a Cross-IDE Release run
         type: choice
         options:
           - stable
@@ -24,7 +24,7 @@ on:
         type: boolean
         default: false
       solo_owner:
-        description: Stable 1.3.6 only - require the repository owner's personal approval and QA comment
+        description: Stable 1.4.0 only - require the repository owner's personal approval and QA comment
         type: boolean
         default: false
 
@@ -38,9 +38,9 @@ defaults:
 
 env:
   CHANNEL: ${{ inputs.channel }}
-  STABLE_VERSION: '1.3.6'
-  STABLE_VSIX: output/soterai-1.3.6-stable/soterai-ide-guard-1.3.6-win32-x64.vsix
-  STABLE_SHA256: 91757ff71db25af11b325285d2c4728363e301559245397b06892098211caa38
+  STABLE_VERSION: '1.4.0'
+  STABLE_VSIX: output/soterai-1.4.0-stable/soterai-ide-guard-1.4.0.vsix
+  STABLE_SHA256: b4920e029a9426d092555cd95c3a24a0ee18e06b438c593785a2ea6b3b937150
 
 jobs:
   verify:
@@ -107,7 +107,7 @@ jobs:
           [[ "$CHANNEL" != stable || "$version" == "$STABLE_VERSION" ]] || { echo 'Unexpected stable version.' >&2; exit 1; }
           state=$(python3 scripts/openvsx_release.py check "$version" "$EXPECTED_SHA256" --channel "$CHANNEL")
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          printf '\n`soterai.soterai-ide-guard@%s` | `win32-x64` | `%s`\n\nVSIX SHA-256: `%s`\n\nOpen VSX: **%s**\n' "$version" "$CHANNEL" "$EXPECTED_SHA256" "$state" >> "$GITHUB_STEP_SUMMARY"
+          printf '\n`soterai.soterai-ide-guard@%s` | `universal` | `%s`\n\nVSIX SHA-256: `%s`\n\nOpen VSX: **%s**\n' "$version" "$CHANNEL" "$EXPECTED_SHA256" "$state" >> "$GITHUB_STEP_SUMMARY"
           if [[ "$PUBLISH" == true && "$state" != absent ]]; then
             echo 'Already published. Refusing a duplicate upload.' >&2; exit 1
           fi
@@ -191,4 +191,4 @@ jobs:
       - name: Verify the bytes served by Open VSX
         run: |
           python3 scripts/openvsx_release.py confirm "$VERSION" "$EXPECTED_SHA256" --channel "$CHANNEL"
-          printf 'Verified public VSIX: `soterai.soterai-ide-guard@%s` (`win32-x64`, `%s`), SHA-256 `%s`.\n' "$VERSION" "$CHANNEL" "$EXPECTED_SHA256" >> "$GITHUB_STEP_SUMMARY"
+          printf 'Verified public VSIX: `soterai.soterai-ide-guard@%s` (`universal`, `%s`), SHA-256 `%s`.\n' "$VERSION" "$CHANNEL" "$EXPECTED_SHA256" >> "$GITHUB_STEP_SUMMARY"

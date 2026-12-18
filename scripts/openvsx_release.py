@@ -16,7 +16,7 @@ from zipfile import BadZipFile, ZipFile
 
 PUBLISHER = "soterai"
 EXTENSION = "soterai-ide-guard"
-TARGET = "win32-x64"
+TARGET = "universal"
 CHANNELS = ("pre-release", "stable")
 API = f"https://open-vsx.org/api/{PUBLISHER}/{EXTENSION}/{TARGET}"
 XML_NS = {"vsix": "http://schemas.microsoft.com/developer/vsx-schema/2011"}
@@ -55,10 +55,12 @@ def inspect_package(path, expected, *, channel="pre-release"):
         manifest = json.loads(archive.read("extension/package.json"))
         xml = ElementTree.fromstring(archive.read("extension.vsixmanifest"))
     version = release_version(manifest["version"])
-    identity = {"Publisher": PUBLISHER, "Id": EXTENSION, "Version": version, "TargetPlatform": TARGET}
+    identity = {"Publisher": PUBLISHER, "Id": EXTENSION, "Version": version}
     identities = xml.findall("vsix:Metadata/vsix:Identity", XML_NS)
+    target_attr = identities[0].get("TargetPlatform") if len(identities) == 1 else None
+    target_ok = (target_attr in (None, "universal")) if TARGET == "universal" else (target_attr == TARGET)
     if (manifest.get("publisher"), manifest.get("name")) != (PUBLISHER, EXTENSION) or (
-        len(identities) != 1 or any(identities[0].get(key) != value for key, value in identity.items())
+        len(identities) != 1 or not target_ok or any(identities[0].get(key) != value for key, value in identity.items())
     ):
         raise ValueError("Unexpected extension identity, version or target platform")
     properties = xml.findall("vsix:Metadata/vsix:Properties/vsix:Property[@Id='Microsoft.VisualStudio.Code.PreRelease']", XML_NS)

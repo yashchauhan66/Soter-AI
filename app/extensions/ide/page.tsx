@@ -57,7 +57,7 @@ const mcpSurface = SURFACES.find((surface) => surface.href === '/mcp-security')!
 export const metadata: Metadata = buildMetadata({
   title: 'SoterAI IDE Guard: Local AI Secret Vault',
   description:
-    'Install SoterAI IDE Guard v1.3.6 in one click for VS Code, Cursor, Windsurf, Kiro, Antigravity & VSCodium. Keep .env secrets masked on disk.',
+    'Install SoterAI IDE Guard v1.4.0 in one click for VS Code, Cursor, Windsurf, Kiro, Antigravity & VSCodium. Keep .env secrets masked on disk.',
   path: '/extensions/ide',
 });
 
