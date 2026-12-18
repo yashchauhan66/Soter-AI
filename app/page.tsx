@@ -172,10 +172,10 @@ const homeJsonLd = {
 export default function Home() {
   const numbers = NUMBERS_WITH_LIMITS.filter((n) => !n.blocked);
   const kpiCards = [
-    numbers.find((n) => n.test.startsWith('Regression run')) ?? numbers[0],
-    numbers.find((n) => n.test.startsWith('Benign controls (regression')) ?? numbers[1],
-    numbers.find((n) => n.test.startsWith('Analyzer latency')) ?? numbers[2],
-    numbers.find((n) => n.test.startsWith('Blind held-out')) ?? numbers[3],
+    numbers.find((n) => n.test.includes('SoterLLM v21 standalone ML')) ?? numbers[0],
+    numbers.find((n) => n.test.includes('balanced OOD set')) ?? numbers[1],
+    numbers.find((n) => n.test.includes('blind held-out')) ?? numbers[2],
+    numbers.find((n) => n.test.startsWith('Analyzer only')) ?? numbers[3],
   ].filter(Boolean);
 
   return (

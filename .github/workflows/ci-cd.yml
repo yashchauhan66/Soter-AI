@@ -356,7 +356,7 @@ jobs:
             # not reveal that, because a line that still equals a line of the secret
             # gets masked to *** in the log. Assigning the full value removes every
             # dependence on how the secret happens to be spelled.
-            ML_DIR="models/ml-classifier-v14"
+            ML_DIR="models/ml-classifier-v21"
             for pair in MODEL_PATH:model.onnx LABELS_PATH:labels.json CALIBRATION_PATH:calibration.json; do
               var="ML_ONNX_${pair%%:*}"
               file="${pair##*:}"
@@ -366,7 +366,7 @@ jobs:
                 printf '%s="%s"\n' "$var" "${ML_DIR}/${file}" >> "$REPO_DIR/.env.production"
               fi
             done
-            # v14 trained at max_length 256 (models/ml-classifier-v14/training_stats.json
+            # v21 trained at max_length 256 (models/ml-classifier-v21/training_stats.json
             # -> architecture.max_length). A secret that disagrees does not fail to load,
             # it silently tokenizes differently than training did, so pin it alongside
             # the paths rather than trusting the two to stay in step.
@@ -587,7 +587,7 @@ jobs:
               echo "     ($MODEL_BYTES bytes), so this is a load or verification failure,"
               echo "     not a missing artifact. Run 'npm run ml:health' on the host for"
               echo "     the reason (it names paths, so it is not exposed publicly)."
-              echo "     Rollback: point ML_ONNX_*_PATH at models/ml-classifier-v7 and redeploy."
+              echo "     Rollback: point ML_ONNX_*_PATH at models/ml-classifier-v14 and redeploy."
               echo "     The container is already live — this fails the run to make it"
               echo "     visible, it does not restore the previous version."
               exit 1

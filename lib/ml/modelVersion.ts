@@ -30,7 +30,7 @@
 export const DEFAULT_MODEL_DIR = "models/ml-classifier-v3";
 
 /** Newest trained artifact. Not the default — see the note above. */
-export const LATEST_MODEL_DIR = "models/ml-classifier-v14";
+export const LATEST_MODEL_DIR = "models/ml-classifier-v21";
 
 export const DEFAULT_MODEL_PATH = `${DEFAULT_MODEL_DIR}/model.onnx`;
 export const DEFAULT_LABELS_PATH = `${DEFAULT_MODEL_DIR}/labels.json`;

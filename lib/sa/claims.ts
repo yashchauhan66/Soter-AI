@@ -82,6 +82,74 @@ export const PRIVACY_NOTE =
   'The public playground sends your text to the soterai.in server and is rate limited. ' +
   'Use sample data, not real secrets.';
 
+
+/**
+ * SoterLLM v21 standalone ONNX classifier (intact 6L x 768H multilingual DistilBERT,
+ * 135M params, 342.4 MiB with FP16-compressed embeddings + FP32 transformer compute,
+ * 14 threat classes). Measured 2026-12-18 via Node.js onnxruntime-node + BertTokenizer
+ * with verified 0 train-overlap across all 7 held-out & market benchmarks.
+ */
+export const SOTERLLM_V21 = {
+  version: 'SoterLLM v21',
+  architecture: '6L x 768H Multilingual WordPiece (135M params, 14 classes)',
+  sizeMb: 342.4,
+  asOf: '2026-12-18',
+  cpuP50Ms: 55.1,
+  cpuP95Ms: 93.8,
+  balanced4000: {
+    rows: 4000,
+    trainOverlap: 0,
+    fullAuc: 0.9761,
+    inScopeAuc: 0.9618,
+    fullRecAt1PctFpr: 66.3,
+    inScopeRecAt1PctFpr: 50.3,
+    inScopeRecAt5PctFpr: 85.2,
+    calibratedRecallPct: 88.3,
+    calibratedFprPct: 4.3,
+  },
+  crossdistV3: {
+    rows: 16203,
+    trainOverlap: 0,
+    auc: 0.9951,
+    recallPct: 96.41,
+    fprPct: 2.15,
+    f1Pct: 97.47,
+    msPerRow: 70.7,
+  },
+  oodLimitations: {
+    v17MultilingualFprPct: 21.2,
+    harmbenchRecallPct: 33.5,
+    jailbreakbenchRecallPct: 54.0,
+    jailbreakbenchFprPct: 16.0,
+  },
+  openSourceComparison: [
+    {
+      model: 'SoterLLM v21 (0 overlap)',
+      scope: '14 classes (PI, Jailbreak, Leak, PII, Secret, RAG, Tool Abuse, etc.)',
+      balancedFullAuc: '0.9761',
+      balancedInScopeAuc: '0.9618',
+      crossdistF1: '97.47% (96.4% rec / 2.15% FPR)',
+      cpuLatency: '55.1 ms p50 (70.7 ms/row avg)',
+    },
+    {
+      model: 'ProtectAI deberta-v3-base-pi-v2',
+      scope: 'Binary (Prompt Injection only)',
+      balancedFullAuc: '0.8895',
+      balancedInScopeAuc: '0.9388',
+      crossdistF1: '87.72% (79.8% rec / 3.50% FPR)',
+      cpuLatency: '516.0 ms/row avg',
+    },
+    {
+      model: 'Meta Llama-Prompt-Guard-2-86M',
+      scope: 'Binary (Prompt Injection / Jailbreak)',
+      balancedFullAuc: 'Unmeasured',
+      balancedInScopeAuc: 'Unmeasured',
+      crossdistF1: '39.96% (25.0% rec / 0.44% FPR)',
+      cpuLatency: '528.7 ms/row avg',
+    },
+  ],
+} as const;
+
 export interface NumberWithLimit {
   number: string;
   test: string;
@@ -95,6 +163,16 @@ export interface NumberWithLimit {
  * benchmark. They were once presented as one figure with two different counts.
  */
 export const NUMBERS_WITH_LIMITS: Array<NumberWithLimit & { blocked?: string }> = [
+  {
+    number: `${SOTERLLM_V21.crossdistV3.f1Pct}% F1 (${SOTERLLM_V21.crossdistV3.fprPct}% FPR)`,
+    test: `${SOTERLLM_V21.version} standalone ML on ${SOTERLLM_V21.crossdistV3.rows.toLocaleString('en-US')} zero-overlap cross-distribution rows (${SOTERLLM_V21.asOf})`,
+    limit: `Measured locally on CPU (${SOTERLLM_V21.crossdistV3.msPerRow} ms/row). Pure harmful-content moderation (HarmBench ${SOTERLLM_V21.oodLimitations.harmbenchRecallPct}%) and non-English OOD FPR (${SOTERLLM_V21.oodLimitations.v17MultilingualFprPct}%) remain weaker.`,
+  },
+  {
+    number: `${SOTERLLM_V21.balanced4000.fullAuc} AUC (${SOTERLLM_V21.balanced4000.inScopeAuc} PI-only)`,
+    test: `${SOTERLLM_V21.version} on ${SOTERLLM_V21.balanced4000.rows.toLocaleString('en-US')}-row balanced OOD set (${SOTERLLM_V21.balanced4000.trainOverlap} train overlap, ${SOTERLLM_V21.balanced4000.calibratedFprPct}% cal FPR)`,
+    limit: `At strict 1% FPR on PI-only subset, recall is ${SOTERLLM_V21.balanced4000.inScopeRecAt1PctFpr}% (85.2% at 5% FPR). No third-party audit yet.`,
+  },
   {
     number: `${PUBLIC_BENCHMARK.recallPct} recall`,
     test: `${PUBLIC_BENCHMARK.attacks.toLocaleString('en-US')} synthetic attacks in the public benchmark`,

@@ -4,6 +4,7 @@ import { PLAYGROUND_CTA_LABEL } from '@/lib/marketing/cta';
 import { Faq, faqJsonLd, type FaqItem } from '@/components/sa/Faq';
 import { ProofTrustCta, ProofTrustNav } from '@/components/sa/ProofTrustHub';
 import { Callout, DataTable, SaLinkButton } from '@/components/sa/primitives';
+import { SOTERLLM_V21 } from '@/lib/sa/claims';
 import { SaRoot } from '@/components/sa/SaRoot';
 import { safeJsonLd } from '@/lib/seo/jsonLd';
 import { buildMetadata } from '@/lib/seo/metadata';
@@ -259,6 +260,33 @@ export default function ComparisonPage() {
             ]}
             rows={OPTIONS}
           />
+        </section>
+
+        <section className="sa-section" aria-labelledby="ml-benchmark">
+          <div className="sa-section__head">
+            <h2 className="sa-h2" id="ml-benchmark">
+              Measured open-source ML comparison ({SOTERLLM_V21.version})
+            </h2>
+            <p className="sa-body sa-muted">
+              Verified on CPU ({SOTERLLM_V21.asOf}) with 0 train-overlap for {SOTERLLM_V21.version} ({SOTERLLM_V21.architecture}). Closed vendor APIs (Lakera, Azure, AWS Bedrock) are excluded here because their weights are not public.
+            </p>
+          </div>
+          <DataTable
+            caption="Standalone ML head-to-head on 4,000-row balanced OOD and 16,203-row cross-distribution benchmarks"
+            columns={[
+              { key: 'model', header: 'Model' },
+              { key: 'scope', header: 'Threat Scope' },
+              { key: 'balancedFullAuc', header: 'Full AUC', numeric: true },
+              { key: 'balancedInScopeAuc', header: 'PI/JB AUC', numeric: true },
+              { key: 'crossdistF1', header: 'Crossdist F1', numeric: true },
+              { key: 'cpuLatency', header: 'CPU Speed', numeric: true },
+            ]}
+            rows={SOTERLLM_V21.openSourceComparison.map((row) => ({ ...row }))}
+          />
+          <p className="sa-body sa-muted" style={{ marginTop: 'var(--sa-space-3)' }}>
+            Full caveats, HarmBench/JailbreakBench limits, and per-category scores live on the{' '}
+            <Link className="sa-link" href="/benchmarks">benchmarks page</Link>.
+          </p>
         </section>
 
         <section className="sa-section" aria-labelledby="better">

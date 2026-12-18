@@ -16,6 +16,7 @@ import {
   NUMBERS_WITH_LIMITS,
   PUBLIC_BENCHMARK,
   REGRESSION,
+  SOTERLLM_V21,
 } from '@/lib/sa/claims';
 import { safeJsonLd } from '@/lib/seo/jsonLd';
 import { buildMetadata } from '@/lib/seo/metadata';
@@ -232,6 +233,34 @@ export default function BenchmarksPage() {
             </Link>
             .
           </p>
+        </section>
+
+        <section className="sa-section" aria-labelledby="soterllm-v21">
+          <div className="sa-section__head">
+            <h2 className="sa-h2" id="soterllm-v21">
+              {SOTERLLM_V21.version} standalone ML vs open-source guardrails ({SOTERLLM_V21.asOf})
+            </h2>
+            <p className="sa-body sa-muted">
+              Measured locally in Node.js (<code>onnxruntime-node</code> + <code>BertTokenizer</code>) on intact {SOTERLLM_V21.architecture} ({SOTERLLM_V21.sizeMb} MiB ONNX, verified {SOTERLLM_V21.balanced4000.trainOverlap} train-overlap across all 7 held-out benchmarks). Closed SaaS APIs (Lakera Guard, Azure Prompt Shields, Bedrock Guardrails) are not included because no weights or keys were locally benchmarked.
+            </p>
+          </div>
+          <DataTable
+            caption="Zero-overlap standalone ML comparison on CPU (2026-12-18)"
+            columns={[
+              { key: 'model', header: 'Model' },
+              { key: 'scope', header: 'Coverage' },
+              { key: 'balancedFullAuc', header: '4k Balanced AUC (All)', numeric: true },
+              { key: 'balancedInScopeAuc', header: '4k Balanced AUC (PI/JB)', numeric: true },
+              { key: 'crossdistF1', header: 'Crossdist v3 F1 (Rec / FPR)', numeric: true },
+              { key: 'cpuLatency', header: 'CPU Latency', numeric: true },
+            ]}
+            rows={SOTERLLM_V21.openSourceComparison.map((row) => ({ ...row }))}
+          />
+          <div style={{ marginTop: 'var(--sa-space-4)', maxWidth: 'var(--sa-measure)' }}>
+            <Callout kind="limit" title="Known SoterLLM v21 limits">
+              At strict 1% FPR on the PI-only subset, ProtectAI deberta-v3-v2 leads recall (54.5% vs {SOTERLLM_V21.balanced4000.inScopeRecAt1PctFpr}%, while v21 reaches {SOTERLLM_V21.balanced4000.inScopeRecAt5PctFpr}% at 5% FPR). Pure harmful-content moderation without injection framing (HarmBench {SOTERLLM_V21.oodLimitations.harmbenchRecallPct}%, JailbreakBench {SOTERLLM_V21.oodLimitations.jailbreakbenchRecallPct}% at {SOTERLLM_V21.oodLimitations.jailbreakbenchFprPct}% FPR) and multilingual OOD FPR ({SOTERLLM_V21.oodLimitations.v17MultilingualFprPct}%) remain areas for improvement.
+            </Callout>
+          </div>
         </section>
 
         <section className="sa-section" aria-labelledby="adversarial">

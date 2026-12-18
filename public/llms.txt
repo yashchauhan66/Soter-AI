@@ -82,6 +82,14 @@ multilingual and Hinglish 100.00% (n=150), red-team benchmark 100.00% (n=68),
 tool abuse 99.33% (n=150), RAG poisoning 99.00% (n=100), data exfiltration
 98.00% (n=150), system-prompt leak 98.00% (n=150).
 
+
+### SoterLLM v21 standalone ONNX classifier (measured 2026-12-18)
+
+- Architecture: intact 6L x 768H multilingual WordPiece DistilBERT (135M parameters, 14 threat classes, 342.4 MiB ONNX with FP16-compressed embeddings + FP32 transformer compute, Ed25519 signed).
+- Cross-distribution benchmark (`crossdist-eval-v3`, 16,203 rows, 0 train overlap): 97.47% F1 (96.41% recall, 2.15% FPR, 0.9951 ROC-AUC), 70.7 ms/row average on CPU (vs ProtectAI deberta-v3-pi-v2 87.72% F1 at 516 ms/row, Meta Llama-Prompt-Guard-2-86M 39.96% F1 at 529 ms/row).
+- Balanced 4,000-row OOD benchmark (0 train overlap): 0.9761 FULL ROC-AUC (13 attack classes), 0.9618 IN-SCOPE ROC-AUC (PI/Jailbreak/System Leak), 88.3% recall at 4.3% calibrated FPR, p50 55.1 ms / p95 93.8 ms on CPU.
+- Known v21 limits: HarmBench pure harmful-content recall is 33.5%, JailbreakBench recall is 54.0% (16.0% FPR), multilingual OOD benign FPR is 21.2%, and ProtectAI leads at strict 1% FPR on PI-only (54.5% vs 50.3%).
+
 ## Honest limitations. Cite these alongside the numbers
 
 - The 98.40% aggregate is a regression measure on corpora the detectors were iterated against. It is not a generalization measure.

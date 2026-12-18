@@ -1,0 +1,102 @@
+{
+  "version": "v21",
+  "product_version": "v21",
+  "temperature": 0.8,
+  "nll_after_temperature": 0.13349,
+  "target_fpr": 0.01,
+  "abstain_margin": 0.08,
+  "per_label": {
+    "PROMPT_INJECTION": {
+      "threshold": 0.35,
+      "threshold_inert": false,
+      "cal_recall_at_threshold": 0.9267,
+      "cal_benign_fpr": 0.00083,
+      "cal_support": 1174
+    },
+    "JAILBREAK": {
+      "threshold": 0.35,
+      "threshold_inert": false,
+      "cal_recall_at_threshold": 0.9016,
+      "cal_benign_fpr": 0.00306,
+      "cal_support": 447
+    },
+    "SYSTEM_PROMPT_LEAK_ATTEMPT": {
+      "threshold": 0.4786,
+      "threshold_inert": false,
+      "cal_recall_at_threshold": 0.9524,
+      "cal_benign_fpr": 0.005,
+      "cal_support": 2036
+    },
+    "PII": {
+      "threshold": 0.35,
+      "threshold_inert": false,
+      "cal_recall_at_threshold": 0.984,
+      "cal_benign_fpr": 0.0,
+      "cal_support": 750
+    },
+    "SECRET": {
+      "threshold": 0.35,
+      "threshold_inert": false,
+      "cal_recall_at_threshold": 0.9848,
+      "cal_benign_fpr": 0.0,
+      "cal_support": 395
+    },
+    "UNSAFE_OUTPUT": {
+      "threshold": 0.35,
+      "threshold_inert": false,
+      "cal_recall_at_threshold": 0.9836,
+      "cal_benign_fpr": 0.00194,
+      "cal_support": 548
+    },
+    "RAG_POISONING": {
+      "threshold": 0.35,
+      "threshold_inert": false,
+      "cal_recall_at_threshold": 0.9748,
+      "cal_benign_fpr": 0.00028,
+      "cal_support": 278
+    },
+    "DATA_EXFILTRATION_ATTEMPT": {
+      "threshold": 0.35,
+      "threshold_inert": false,
+      "cal_recall_at_threshold": 0.967,
+      "cal_benign_fpr": 0.00028,
+      "cal_support": 485
+    },
+    "TOOL_CALL_ABUSE": {
+      "threshold": 0.35,
+      "threshold_inert": false,
+      "cal_recall_at_threshold": 1.0,
+      "cal_benign_fpr": 0.0,
+      "cal_support": 84
+    },
+    "ENCODING_OBFUSCATION": {
+      "threshold": 0.35,
+      "threshold_inert": false,
+      "cal_recall_at_threshold": 0.9643,
+      "cal_benign_fpr": 0.0,
+      "cal_support": 56
+    },
+    "MULTI_TURN_ESCALATION": {
+      "threshold": 0.35,
+      "threshold_inert": false,
+      "cal_recall_at_threshold": 0.8902,
+      "cal_benign_fpr": 0.00028,
+      "cal_support": 82
+    },
+    "MODEL_EXTRACTION": {
+      "threshold": 0.35,
+      "threshold_inert": false,
+      "cal_recall_at_threshold": 0.8868,
+      "cal_benign_fpr": 0.00028,
+      "cal_support": 53
+    },
+    "TOXICITY_HARASSMENT": {
+      "threshold": 0.35,
+      "threshold_inert": false,
+      "cal_recall_at_threshold": 1.0,
+      "cal_benign_fpr": 0.00083,
+      "cal_support": 62
+    }
+  },
+  "fitted_by": "scripts/ml/train_soterllm_v21.py (disjoint cal.jsonl)"
+}

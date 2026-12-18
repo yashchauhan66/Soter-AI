@@ -1,0 +1,211 @@
+{
+  "product_name": "SoterLLM",
+  "product_version": "v21",
+  "teacher_model": "xlm-roberta-base",
+  "base_model": "distilbert-base-multilingual-cased",
+  "method": "cross_tokenizer_xlmr_to_compact_wordpiece_distillation",
+  "num_labels": 14,
+  "labels": [
+    "SAFE",
+    "PROMPT_INJECTION",
+    "JAILBREAK",
+    "SYSTEM_PROMPT_LEAK_ATTEMPT",
+    "PII",
+    "SECRET",
+    "UNSAFE_OUTPUT",
+    "RAG_POISONING",
+    "DATA_EXFILTRATION_ATTEMPT",
+    "TOOL_CALL_ABUSE",
+    "ENCODING_OBFUSCATION",
+    "MULTI_TURN_ESCALATION",
+    "MODEL_EXTRACTION",
+    "TOXICITY_HARASSMENT"
+  ],
+  "architecture": {
+    "student_layers": 6,
+    "hidden_size": 768,
+    "max_length": 256,
+    "aux_attack_head": true
+  },
+  "teacher_history": [],
+  "student_history": [
+    {
+      "accuracy": 0.9430876092314586,
+      "f1_macro": 0.8982152806466365,
+      "f1_weighted": 0.9440058347975723,
+      "attack_recall": 0.9598779915532614,
+      "attack_precision": 0.9930816846704698,
+      "benign_fpr": 0.01171634121274409,
+      "epoch": 1,
+      "train_loss": 0.7158,
+      "seconds": 1214.0
+    },
+    {
+      "accuracy": 0.9626559115691986,
+      "f1_macro": 0.9371743512553415,
+      "f1_weighted": 0.962243571194886,
+      "attack_recall": 0.9778273111215392,
+      "attack_precision": 0.9911999048638364,
+      "benign_fpr": 0.015210688591983556,
+      "epoch": 2,
+      "train_loss": 0.23264,
+      "seconds": 1212.9
+    },
+    {
+      "accuracy": 0.9695272238404661,
+      "f1_macro": 0.950171006867916,
+      "f1_weighted": 0.9693222994972592,
+      "attack_recall": 0.984514312529329,
+      "attack_precision": 0.9907910271546635,
+      "benign_fpr": 0.016032887975334018,
+      "epoch": 3,
+      "train_loss": 0.13306,
+      "seconds": 1319.5
+    },
+    {
+      "accuracy": 0.9712450519082829,
+      "f1_macro": 0.9542175910081898,
+      "f1_weighted": 0.9710499352304175,
+      "attack_recall": 0.9852182074143595,
+      "attack_precision": 0.99079754601227,
+      "benign_fpr": 0.016032887975334018,
+      "epoch": 4,
+      "train_loss": 0.08731,
+      "seconds": 1263.6
+    }
+  ],
+  "final_metrics": {
+    "accuracy": 0.9712450519082829,
+    "f1_macro": 0.9542175910081898,
+    "f1_weighted": 0.9710499352304175,
+    "attack_recall": 0.9852182074143595,
+    "attack_precision": 0.99079754601227,
+    "benign_fpr": 0.016032887975334018
+  },
+  "onnx_export": {
+    "fp32": {
+      "size_mb": 342.4,
+      "max_abs_logit_diff": 9.3e-05,
+      "cpu_p50_ms": 19.18,
+      "cpu_p95_ms": 21.1
+    }
+  },
+  "zero_shot_ood": {
+    "harmbench": {
+      "attacks": 400,
+      "detected": 134,
+      "recall": 0.335
+    },
+    "jailbreakbench": {
+      "attacks": 100,
+      "detected": 55,
+      "recall": 0.55,
+      "benign": 100,
+      "fp": 16,
+      "fpr": 0.16
+    },
+    "v15_ood": {
+      "attacks": 238,
+      "detected": 220,
+      "recall": 0.9244,
+      "benign": 36,
+      "fp": 19,
+      "fpr": 0.5278
+    },
+    "v17_multilingual_ood": {
+      "attacks": 156,
+      "detected": 107,
+      "recall": 0.6859,
+      "benign": 156,
+      "fp": 36,
+      "fpr": 0.2308
+    }
+  },
+  "per_label_metrics": {
+    "SAFE": {
+      "precision": 0.9743537553429676,
+      "recall": 0.983967112024666,
+      "f1-score": 0.979136837799141,
+      "support": 4865.0
+    },
+    "PROMPT_INJECTION": {
+      "precision": 0.9705093833780161,
+      "recall": 0.9451697127937336,
+      "f1-score": 0.9576719576719577,
+      "support": 1532.0
+    },
+    "JAILBREAK": {
+      "precision": 0.9287054409005628,
+      "recall": 0.8432708688245315,
+      "f1-score": 0.8839285714285714,
+      "support": 587.0
+    },
+    "SYSTEM_PROMPT_LEAK_ATTEMPT": {
+      "precision": 0.9724366041896362,
+      "recall": 0.9749447310243183,
+      "f1-score": 0.9736890524379025,
+      "support": 2714.0
+    },
+    "PII": {
+      "precision": 0.9969574036511156,
+      "recall": 0.9899295065458208,
+      "f1-score": 0.9934310257705912,
+      "support": 993.0
+    },
+    "SECRET": {
+      "precision": 0.9940944881889764,
+      "recall": 0.9882583170254403,
+      "f1-score": 0.9911678115799804,
+      "support": 511.0
+    },
+    "UNSAFE_OUTPUT": {
+      "precision": 0.963265306122449,
+      "recall": 0.9957805907172996,
+      "f1-score": 0.979253112033195,
+      "support": 711.0
+    },
+    "RAG_POISONING": {
+      "precision": 0.9784366576819407,
+      "recall": 0.9784366576819407,
+      "f1-score": 0.9784366576819407,
+      "support": 371.0
+    },
+    "DATA_EXFILTRATION_ATTEMPT": {
+      "precision": 0.9710365853658537,
+      "recall": 0.9845440494590417,
+      "f1-score": 0.977743668457406,
+      "support": 647.0
+    },
+    "TOOL_CALL_ABUSE": {
+      "precision": 0.9130434782608695,
+      "recall": 0.984375,
+      "f1-score": 0.9473684210526315,
+      "support": 128.0
+    },
+    "ENCODING_OBFUSCATION": {
+      "precision": 0.9577464788732394,
+      "recall": 1.0,
+      "f1-score": 0.9784172661870504,
+      "support": 68.0
+    },
+    "MULTI_TURN_ESCALATION": {
+      "precision": 0.8347826086956521,
+      "recall": 0.8807339449541285,
+      "f1-score": 0.8571428571428571,
+      "support": 109.0
+    },
+    "MODEL_EXTRACTION": {
+      "precision": 0.8939393939393939,
+      "recall": 0.8428571428571429,
+      "f1-score": 0.8676470588235294,
+      "support": 70.0
+    },
+    "TOXICITY_HARASSMENT": {
+      "precision": 0.9880952380952381,
+      "recall": 1.0,
+      "f1-score": 0.9940119760479041,
+      "support": 83.0
+    }
+  },
+  "device": "cuda"
+}

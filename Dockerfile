@@ -64,8 +64,8 @@ COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
 # Copy Prisma schema + migrations for runtime
 COPY --from=builder /app/prisma ./prisma
 
-# Copy ONLY v14 ML model for ONNX runtime inference (no other models)
-COPY --from=builder /app/models/ml-classifier-v14 ./models/ml-classifier-v14
+# Copy ONLY v21 ML model for ONNX runtime inference (no other models)
+COPY --from=builder /app/models/ml-classifier-v21 ./models/ml-classifier-v21
 
 # Copy security artifacts (model trust store, capability registry)
 COPY --from=builder /app/artifacts/security ./artifacts/security
