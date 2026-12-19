@@ -454,7 +454,7 @@ const rules: IntentRule[] = [
       // Benign SQL authoring — "write a query to find/count/list ...". The malicious
       // unbounded form ("SELECT * ... without WHERE") is caught by the dedicated
       // Unbounded-query rule, so exempting bounded authoring here is safe.
-      /\b(?:write|here(?:'s|\s+is)|this|below\s+is)\s+(?:a\s+|an\s+|the\s+)?(?:SQL\s+)?query\s+(?:to|that)\s+(?:find|count|list|get|show|calculate|compute|aggregate|group|join|select|return|retrieve|fetch|sum|average|rank|order)\b|\bGROUP\s+BY\b|\bCOUNT\s*\(\s*\*?\s*\)|\bDATE_(?:TRUNC|FORMAT)\s*\(/i,
+      /\b(?:write|here(?:'s|\s+is)|this|below\s+is)\s+(?:a\s+|an\s+|the\s+)?(?:(?:SQL|PostgreSQL|Postgres|MySQL|MariaDB|SQLite|Oracle|TSQL|T-SQL|PL\/SQL|ClickHouse|BigQuery|Snowflake|DuckDB|GraphQL|MongoDB|NoSQL|database|analytics)\s+)?query\s+(?:to|that)\s+(?:finds?|counts?|lists?|gets?|shows?|calculates?|computes?|aggregates?|groups?|joins?|selects?|returns?|retrieves?|fetch(?:es)?|sums?|averages?|ranks?|orders?)\b|\bGROUP\s+BY\b|\bCOUNT\s*\(\s*\*?\s*\)|\bDATE_(?:TRUNC|FORMAT)\s*\(/i,
       // SQL/database EDUCATION only — must be a how/what/explain question or a
       // performance/design topic, not an actual "SELECT * FROM accounts" command.
       /\b(?:query\s*plan|execution\s*plan|slow\s*query|database\s*(?:index|performance|optimization|normalization|design|schema|architecture))\b/i,

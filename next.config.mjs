@@ -100,6 +100,14 @@ const nextConfig = {
 
     return [
       { source: "/:path*", headers: securityHeaders },
+      {
+        source: "/agent-setup/:path*",
+        headers: [
+          { key: "Content-Type", value: "text/markdown; charset=utf-8" },
+          { key: "Access-Control-Allow-Origin", value: "*" },
+          { key: "Cache-Control", value: "public, max-age=300" },
+        ],
+      },
       { source: "/:path*", has: [{ type: "host", value: "api.soterai.in" }], headers: noIndexHeaders },
       { source: "/admin/:path*", headers: noIndexHeaders },
       { source: "/dashboard/:path*", headers: noIndexHeaders },

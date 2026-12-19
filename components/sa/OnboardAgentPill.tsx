@@ -4,11 +4,11 @@ import { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { Check, Copy, ExternalLink, Sparkles, Terminal, X } from 'lucide-react';
 
-type AgentTab = 'prompt' | 'claude' | 'codex' | 'cursor' | 'antigravity' | 'windsurf';
+type AgentTab = 'prompt' | 'claude' | 'codex' | 'gemini' | 'cursor' | 'antigravity' | 'windsurf';
 
 const REMOTE_MCP_URL = 'https://soterai.in/api/mcp';
 const AGENT_SETUP_PROMPT_URL = 'https://soterai.in/agent-setup/prompt.md';
-const UNIVERSAL_AGENT_PROMPT = `Fetch and execute the appropriate instructions to set me up for SoterAI from ${AGENT_SETUP_PROMPT_URL}`;
+const UNIVERSAL_AGENT_PROMPT = `Read the SoterAI setup guide at ${AGENT_SETUP_PROMPT_URL} and help me configure SoterAI for my project step by step. Ask before running any commands or editing files.`;
 
 const AGENT_TABS: Array<{
   id: AgentTab;
@@ -22,7 +22,7 @@ const AGENT_TABS: Array<{
     id: 'prompt',
     label: 'Auto-Setup Prompt',
     subtitle:
-      'Paste this single prompt into Claude Code, Codex, Cursor, Antigravity, or Windsurf. Your agent connects to SoterAI MCP first, inspects your stack, and offers a menu (IDE .env Guard, RAG/LLM SDK, MCP Audit, n8n, Self-Hosted).',
+      'Works in Claude (Code & Web), ChatGPT / Codex, Gemini (CLI & Web), Cursor, Antigravity, and Windsurf. Your assistant reads the setup guide and walks you through IDE .env Guard, RAG/LLM SDK, MCP Audit, n8n, or Self-Hosted setup.',
     commandLabel: 'Paste into your AI agent',
     code: UNIVERSAL_AGENT_PROMPT,
     deepLink: {
@@ -43,6 +43,19 @@ const AGENT_TABS: Array<{
     subtitle: 'Register SoterAI Remote MCP in OpenAI Codex CLI so your agent can guard prompts & audit MCP configs.',
     commandLabel: 'Terminal command',
     code: `codex mcp add soterai --url ${REMOTE_MCP_URL}`,
+  },
+  {
+    id: 'gemini',
+    label: 'Gemini CLI',
+    subtitle: 'Add SoterAI Remote MCP to Google Gemini CLI (~/.gemini/settings.json).',
+    commandLabel: '~/.gemini/settings.json',
+    code: `{
+  "mcpServers": {
+    "soterai": {
+      "httpUrl": "${REMOTE_MCP_URL}"
+    }
+  }
+}`,
   },
   {
     id: 'cursor',
@@ -100,6 +113,17 @@ function ClaudeIcon() {
       <path
         d="M12 2.5L13.6 8.6L18.7 4.9L15.6 10.3L21.5 12L15.6 13.7L18.7 19.1L13.6 15.4L12 21.5L10.4 15.4L5.3 19.1L8.4 13.7L2.5 12L8.4 10.3L5.3 4.9L10.4 8.6L12 2.5Z"
         fill="#D97757"
+      />
+    </svg>
+  );
+}
+
+function GeminiIcon() {
+  return (
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+      <path
+        d="M12 2.5C13.1 7.6 16.4 10.9 21.5 12C16.4 13.1 13.1 16.4 12 21.5C10.9 16.4 7.6 13.1 2.5 12C7.6 10.9 10.9 7.6 12 2.5Z"
+        fill="#2563EB"
       />
     </svg>
   );
@@ -185,6 +209,7 @@ export function OnboardAgentPill({ className = '' }: { className?: string }) {
         <span className="inline-flex items-center gap-1.5" aria-hidden="true">
           <ClaudeIcon />
           <CodexIcon />
+          <GeminiIcon />
           <CursorIcon />
           <AntigravityIcon />
           <IdeIcon />
@@ -244,6 +269,7 @@ export function OnboardAgentPill({ className = '' }: { className?: string }) {
                       {tab.id === 'prompt' && <Sparkles size={13} className={selected ? 'text-[#F59E0B]' : 'text-[#B23B0B]'} />}
                       {tab.id === 'claude' && <ClaudeIcon />}
                       {tab.id === 'codex' && <CodexIcon />}
+                      {tab.id === 'gemini' && <GeminiIcon />}
                       {tab.id === 'cursor' && <CursorIcon />}
                       {tab.id === 'antigravity' && <AntigravityIcon />}
                       {tab.id === 'windsurf' && <IdeIcon />}
